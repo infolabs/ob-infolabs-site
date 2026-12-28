@@ -65,11 +65,16 @@ class Publication(PublicationMixin, Entity):
         data = super().get_summary_extra(context=context)
         if self.pk and hasattr(self, "terms"):
             try:
+                all_terms = list(self.terms.all())
+                ribbon_genre_names = {
+                    str(getattr(t, "name", "") or "").strip()
+                    for t in all_terms
+                    if getattr(t, "active", True) and str(getattr(t, "path", "") or "").startswith("publication-genre/zhanr/")
+                }
                 primary_rubrics: list[str] = []
-                genre_rubrics: list[str] = []
                 origin_rubrics: list[str] = []
                 seen: set[str] = set()
-                for t in self.terms.all():
+                for t in all_terms:
                     if not getattr(t, "active", True) or getattr(t, "parent_id", None) is None:
                         continue
                     t_path = str(getattr(t, "path", "") or "")
@@ -83,30 +88,24 @@ class Publication(PublicationMixin, Entity):
                         "content-shape/",
                         "publication-rel/",
                         "gradient/",
-                        "publication-genre/bannery",
+                        "publication-genre/",
                     )):
                         continue
-                    if t_path in (
-                        "emocionalnaya-okraska/default",
-                        "publication-genre/instagram",
-                        "publication-genre/custom-logo",
-                    ):
+                    if t_path == "emocionalnaya-okraska/default":
                         continue
                     vc_tokens = set(str(getattr(t, "view_class", "") or "").split())
                     if vc_tokens & {"hidden", "hide-in-tags"}:
                         continue
                     t_name = str(getattr(t, "name", "") or "").strip()
-                    if not t_name or t_name in seen:
+                    if not t_name or t_name in seen or t_name in ribbon_genre_names:
                         continue
                     seen.add(t_name)
                     if t_path.startswith("publication-origin/"):
                         if not t_path.endswith("/own"):
                             origin_rubrics.append(t_name)
-                    elif t_path.startswith("publication-genre/"):
-                        genre_rubrics.append(t_name)
                     else:
                         primary_rubrics.append(t_name)
-                data["rubrics"] = (primary_rubrics + genre_rubrics + origin_rubrics)[:3]
+                data["rubrics"] = (primary_rubrics + origin_rubrics)[:3]
             except Exception:
                 pass
         return data
