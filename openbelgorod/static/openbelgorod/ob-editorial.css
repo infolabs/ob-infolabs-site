@@ -559,7 +559,7 @@ html[data-ob-theme="wb"] .ob-icon-btn.is-active {
    3. Newspaper Front Page (home.html)
    ========================================================================== */
 .ob-frontpage {
-  padding: 1.5rem 0 3rem;
+  padding: 1.05rem 0 3rem;
 }
 
 .ob-section-rule {
@@ -953,9 +953,17 @@ html[data-ob-calm="1"] .ob-skyline-svg .ob-skyline__wheel {
 /* Front-page Interactive «Белый город» Panorama Stage & Dedicated Micro-Rubric Shelf */
 .ob-city-hero {
   position: relative;
-  background: linear-gradient(180deg, var(--ob-card) 0%, var(--ob-paper) 100%);
-  border-bottom: 1px solid var(--ob-rule);
+  background:
+    linear-gradient(180deg, rgba(13, 41, 60, 0.038) 0%, rgba(13, 41, 60, 0) 62%),
+    linear-gradient(180deg, var(--ob-paper-alt) 0%, var(--ob-paper) 100%);
+  border-bottom: 0;
   overflow: hidden;
+}
+html[data-ob-theme="bw"] .ob-city-hero,
+html[data-ob-theme="wb"] .ob-city-hero,
+html[data-ob-theme="blue"] .ob-city-hero {
+  background: var(--ob-paper-alt);
+  border-bottom: 1px solid var(--ob-rule);
 }
 
 .ob-city-hero__stage {
@@ -979,12 +987,9 @@ html[data-ob-theme="wb"] .ob-city-hero__stage { opacity: 0.48; }
 }
 
 .ob-city-hero__shelf {
-  background: var(--ob-card);
-  border-top: 1px solid var(--ob-rule);
-  padding: 0.52rem 0;
-}
-.ob-city-hero__shelf:first-child {
+  background: transparent;
   border-top: 0;
+  padding: 0.68rem 0 0.45rem;
 }
 
 .ob-city-hero__bar {
@@ -1010,14 +1015,16 @@ html[data-ob-theme="wb"] .ob-city-hero__stage { opacity: 0.48; }
   gap: 0.42rem;
   padding: 0.25rem 0.68rem 0.25rem 0.3rem;
   border-radius: 999px;
-  background: var(--ob-paper);
+  background: var(--ob-card);
   border: 1px solid var(--ob-rule);
+  box-shadow: 0 1px 3px rgba(13, 41, 60, 0.04);
   white-space: nowrap;
-  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 .ob-micro-chip:hover {
   border-color: var(--ob-eyes);
   background: var(--ob-eyes-soft);
+  box-shadow: 0 3px 8px rgba(13, 41, 60, 0.08);
   transform: translateY(-1px);
 }
 .ob-micro-chip__icon {
@@ -1025,7 +1032,7 @@ html[data-ob-theme="wb"] .ob-city-hero__stage { opacity: 0.48; }
   height: 26px;
   border-radius: 50%;
   border: 1px solid var(--ob-rule);
-  background: var(--ob-card);
+  background: var(--ob-paper);
   color: var(--ob-navy);
   display: inline-flex;
   align-items: center;
@@ -1037,6 +1044,7 @@ html[data-ob-theme="wb"] .ob-city-hero__stage { opacity: 0.48; }
   height: 14.5px;
 }
 .ob-micro-chip:hover .ob-micro-chip__icon {
+  background: var(--ob-card);
   border-color: var(--ob-eyes);
 }
 .ob-micro-chip__label {
