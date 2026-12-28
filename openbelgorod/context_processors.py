@@ -78,9 +78,7 @@ def media_portal_context(request) -> dict:
             ("/biznes/ofis-dnya/", "Офис дня", "ofis-dnya"),
             ("/eda/recept-dnya/", "Рецепт дня", "recept-dnya"),
             ("/obyasnyaem/infografika/", "Инфографика", "infografika"),
-            ("/kultura/horoshie-manery/", "Хорошие манеры", "etiket-dnya"),
             ("/likbez/po-russki/", "По-русски", "po-russki"),
-            ("/kultura/yazyk-simvolov/", "Язык символов", "yazyk-simvolov"),
         ],
         "ob_editorial_links": [
             ("/rekomenduem/", "Рекомендуем"),

@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="{% static 'openbelgorod/fonts/fonts.css' %}?v=1">
 <link rel="stylesheet" href="{% static 'lib/font-awesome/css/font-awesome.min.css' %}">
 <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
-<link rel="stylesheet" href="{% static 'openbelgorod/ob-editorial.css' %}?v=5">
+<link rel="stylesheet" href="{% static 'openbelgorod/ob-editorial.css' %}?v=6">
 {% endblock %}
 
 {% block header %}
@@ -62,10 +62,6 @@
         <span>Белгородская область</span>
       </div>
       <div class="ob-masthead-links">
-        <a class="ob-lucky-top" href="/random/" title="Открыть случайную публикацию из архива">
-          {% include "partials/ob_microrubric_svg.html" with icon="die" %}
-          <span>Мне повезёт!</span>
-        </a>
         <a href="/rekomenduem/">Рекомендуем</a>
         <a href="/chitaemoe/">Читаемое</a>
         <a href="/avtory/">Авторы</a>
@@ -284,5 +280,5 @@
 {% block scripts %}
 <script src="{% static 'edw_publisher/forms.js' %}?v=3" defer></script>
 <script src="{% static 'edw_publisher/gallery.js' %}?v=1" defer></script>
-<script src="{% static 'openbelgorod/site.js' %}?v=5" defer></script>
+<script src="{% static 'openbelgorod/site.js' %}?v=6" defer></script>
 {% endblock %}

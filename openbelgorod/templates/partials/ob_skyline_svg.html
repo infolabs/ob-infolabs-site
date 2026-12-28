@@ -5,8 +5,8 @@ city trees & vintage streetlamp, «Небосвод Белогорья» hot-air
 domed belfry rotonda, modern city blocks, and Chalk Hills (Меловые горы).
 {% endcomment %}
 <svg class="ob-skyline-svg{% if interactive %} ob-skyline-svg--interactive{% endif %}"
-     viewBox="0 0 1200 220"
-     preserveAspectRatio="xMaxYMax slice"
+     viewBox="0 0 1200 212"
+     preserveAspectRatio="{% if interactive %}xMidYMax meet{% else %}xMaxYMax meet{% endif %}"
      aria-hidden="true"
      focusable="false">
   <g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">

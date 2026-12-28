@@ -6,27 +6,31 @@
 {% block content %}
 {% ob_frontpage_data as fp %}
 
-{# === ФИРМЕННАЯ ИНТЕРАКТИВНАЯ ПАНОРАМА «БЕЛЫЙ ГОРОД» И МИКРОРУБРИКИ === #}
-<section class="ob-city-hero" data-ob-sky-scene aria-label="Спецрубрики «Открытого Белгорода»">
-  <div class="ob-city-hero__skyline" aria-hidden="true">
-    {% include "partials/ob_skyline_svg.html" with interactive=1 %}
+{# === ФИРМЕННАЯ ИНТЕРАКТИВНАЯ ПАНОРАМА «БЕЛЫЙ ГОРОД» И ПОЛКА МИКРОРУБРИК === #}
+<section class="ob-city-hero" data-ob-sky-scene aria-label="Панорама Белгорода и спецрубрики издания">
+  <div class="container">
+    <div class="ob-city-hero__stage" aria-hidden="true">
+      {% include "partials/ob_skyline_svg.html" with interactive=1 %}
+    </div>
   </div>
-  <div class="container position-relative">
-    <div class="ob-city-hero__inner">
-      <div class="ob-city-hero__micro-track" role="navigation" aria-label="Фирменные микрорубрики">
-        {% for m_url, m_title, m_icon in ob_microrubric_strip %}
-          <a class="ob-micro-chip" href="{{ m_url }}">
-            <span class="ob-micro-chip__icon">
-              {% include "partials/ob_microrubric_svg.html" with icon=m_icon %}
-            </span>
-            <span class="ob-micro-chip__label">{{ m_title }}</span>
-          </a>
-        {% endfor %}
+  <div class="ob-city-hero__shelf">
+    <div class="container">
+      <div class="ob-city-hero__bar">
+        <nav class="ob-city-hero__nav" aria-label="Фирменные микрорубрики">
+          {% for m_url, m_title, m_icon in ob_microrubric_strip %}
+            <a class="ob-micro-chip" href="{{ m_url }}">
+              <span class="ob-micro-chip__icon">
+                {% include "partials/ob_microrubric_svg.html" with icon=m_icon %}
+              </span>
+              <span class="ob-micro-chip__label">{{ m_title }}</span>
+            </a>
+          {% endfor %}
+        </nav>
+        <a class="ob-lucky-btn ob-lucky-btn--hero" href="/random/" title="Открыть случайную интересную историю из архива">
+          {% include "partials/ob_microrubric_svg.html" with icon="die" %}
+          <span>Мне повезёт!</span>
+        </a>
       </div>
-      <a class="ob-lucky-btn ob-lucky-btn--hero" href="/random/" title="Открыть случайную интересную историю из архива">
-        {% include "partials/ob_microrubric_svg.html" with icon="die" %}
-        <span>Мне повезёт!</span>
-      </a>
     </div>
   </div>
 </section>
