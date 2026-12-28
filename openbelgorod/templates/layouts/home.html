@@ -13,7 +13,7 @@
       <div class="ob-city-hero__bar">
         <nav class="ob-city-hero__nav" aria-label="Фирменные микрорубрики">
           {% for m_url, m_title, m_icon in ob_microrubric_strip %}
-            <a class="ob-micro-chip" href="{{ m_url }}">
+            <a class="ob-micro-chip" href="{{ m_url }}" title="{{ m_title }}" aria-label="{{ m_title }}">
               <span class="ob-micro-chip__icon">
                 {% include "partials/ob_microrubric_svg.html" with icon=m_icon %}
               </span>
@@ -26,7 +26,7 @@
   </div>
 </section>
 
-<div class="ob-frontpage pb-0">
+<div class="ob-frontpage">
   <div class="container">
     <h1 class="visually-hidden">Открытый Белгород — главная полоса городской интернет-газеты</h1>
 
@@ -438,30 +438,5 @@
       <a class="ob-archive-pill ob-archive-pill--all" href="/vse-publikacii/">Весь архив →</a>
     </nav>
   </div>
-
-  {# === ПОЛОСА 6Б: Архитектурная врезка «Не пропустите главное / Предложить тему» над подвалом === #}
-  <section class="ob-city-pitch" aria-label="Связь с редакцией и социальные сети">
-    <div class="ob-city-pitch__skyline" aria-hidden="true">
-      {% include "partials/ob_skyline_svg.html" %}
-    </div>
-    <div class="container position-relative">
-      <div class="ob-city-pitch__card">
-        <div class="ob-city-pitch__kicker">Открытая городская редакция · Белгород</div>
-        <h2 class="ob-city-pitch__title">Не пропустите главное и предлагайте свои темы</h2>
-        <p class="ob-city-pitch__text">
-          Знаете важную городскую историю, локальный проект или героя для рубрики «Земляк дня»?
-          Напишите дежурному редактору или следите за выпусками «Открытого Белгорода» в соцсетях.
-        </p>
-        <div class="ob-city-pitch__actions">
-          <a class="ob-btn ob-btn--primary" href="/contacts/">Предложить тему редакции</a>
-          {% for s_url, s_label, s_icon in ob_social_links %}
-            <a class="ob-btn ob-btn--ghost" href="{{ s_url }}" target="_blank" rel="noopener noreferrer">
-              <i class="fa {{ s_icon }} me-1" aria-hidden="true"></i>{{ s_label }}
-            </a>
-          {% endfor %}
-        </div>
-      </div>
-    </div>
-  </section>
 </div>
 {% endblock %}

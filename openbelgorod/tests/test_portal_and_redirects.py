@@ -220,7 +220,10 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
         assert "1 материал" in h_html
         assert "/gorod/1521.html" in h_html
         assert "ob-archive-rubrics" in h_html
-        assert "ob-city-pitch" in h_html
+        assert "ob-footer-pitch" in h_html
+        assert "ob-city-pitch" not in h_html
+        assert h_html.count("https://vk.com/open_bel") == 1
+        assert h_html.count("https://t.me/open_bel") == 1
 
     # Robots.txt disallows indexing on demo stand
     r_rob = client.get("/robots.txt", HTTP_HOST="ob.infolabs.ru")
@@ -370,11 +373,10 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     assert "Мне повезёт!" in html_art
     assert "{#" not in html_art and "#}" not in html_art
 
-    # Verify homepage omits top hero panorama & «Мне повезёт!» while keeping bottom city-pitch frame
+    # Verify homepage omits panorama & «Мне повезёт!» while keeping global footer pitch
     r_home_sky = client.get("/", HTTP_HOST="ob.infolabs.ru").content.decode("utf-8")
-    assert "ob-city-hero__stage" not in r_home_sky
-    assert 'data-ob-sky-mode="drift"' not in r_home_sky
-    assert "ob-city-pitch__skyline" in r_home_sky
+    assert "data-ob-sky-ribbon" not in r_home_sky
+    assert "ob-footer-pitch" in r_home_sky
     assert "Мне повезёт!" not in r_home_sky
     assert "{#" not in r_home_sky and "#}" not in r_home_sky
 
