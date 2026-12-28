@@ -264,9 +264,21 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
     assert r_md.status_code == 200
     assert "text/markdown" in r_md["Content-Type"]
 
+    # Simulate legacy Alder structural root & view-layout terms attached to author: must never leak as competencies
+    cat_root = Term.objects.create(slug="publication-genre", name="Категория", semantic_rule=Term.OR_RULE)
+    subj_root = Term.objects.create(slug="publication-subject", name="Тематика", semantic_rule=Term.OR_RULE)
+    vl_root = Term.objects.create(slug="view-layout", name="Представление", semantic_rule=Term.XOR_RULE)
+    vl_per = Term.objects.create(slug="person-layout", parent=vl_root, name="Персона", semantic_rule=Term.OR_RULE)
+    author.terms.add(cat_root, subj_root, vl_per)
+
     r_au = client.get("/avtory/valeriya-ignatova/", HTTP_HOST="ob.infolabs.ru")
     assert r_au.status_code == 200
-    assert "Валерия Игнатова" in r_au.content.decode("utf-8")
+    au_html = r_au.content.decode("utf-8")
+    assert "Валерия Игнатова" in au_html
+    assert "mk-cv-tag--link" in au_html
+    assert 'href="/gorod/"' in au_html
+    for bad_tag in (">Категория<", ">Тематика<", ">Персона<"):
+        assert bad_tag not in au_html
 
     r_red = client.get("/extra/gorod/", HTTP_HOST="ob.infolabs.ru")
     assert r_red.status_code == 301

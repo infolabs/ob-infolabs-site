@@ -138,6 +138,19 @@ _SECTION_LABELS: dict[str, tuple[str, str]] = {
     "/puteshestviya/za-tri-morya/": ("За три моря", "/puteshestviya/za-tri-morya/"),
 }
 
+_TERM_SLUG_TO_SECTION: dict[str, tuple[str, str]] = {
+    sec_path.strip("/").rsplit("/", 1)[-1]: val
+    for sec_path, val in _SECTION_LABELS.items()
+    if sec_path.strip("/")
+}
+_TERM_SLUG_TO_SECTION.update(
+    {
+        "culture": ("Культура", "/kultura/"),
+        "vystavki": ("Выставки", "/kultura/vysyavki/"),
+        "etiket-dnya": ("Хорошие манеры", "/kultura/horoshie-manery/"),
+    }
+)
+
 
 @register.filter(name="ob_accent_quotes")
 def ob_accent_quotes(value: str) -> str:
@@ -413,15 +426,65 @@ def ob_rubric_info(pub) -> dict[str, str]:
         for t in terms_iter:
             t_slug = getattr(t, "slug", "") or ""
             t_path = getattr(t, "path", "") or ""
-            cand_sec = f"/{t_slug}/"
-            if cand_sec in _SECTION_LABELS:
-                label, href = _SECTION_LABELS[cand_sec]
+            if t_slug in _TERM_SLUG_TO_SECTION:
+                label, href = _TERM_SLUG_TO_SECTION[t_slug]
                 return {"label": label, "url": href}
-            if t_slug == "novost" or t_path.endswith("/novost"):
+            if t_slug in ("novost", "news") or t_path.endswith(("/novost", "/news")):
                 has_news_genre = True
         if has_news_genre:
             return {"label": "Новости", "url": "/novosti/"}
     return {"label": "Материал", "url": "/vse-publikacii/"}
+
+
+@register.simple_tag
+def ob_author_rubrics(person, limit: int = 8) -> list[dict[str, Any]]:
+    """Aggregate real editorial rubrics (with article counts and links) for an author profile."""
+    if person is None or not getattr(person, "pk", None):
+        return []
+
+    from collections import defaultdict
+    from django.db.models import prefetch_related_objects
+    from edw_publisher import related as pub_related
+
+    pubs = list(pub_related.person_related_publications(person, blocks=[], limit=500))
+    buckets: dict[tuple[str, str], set[int]] = defaultdict(set)
+    if pubs:
+        prefetch_related_objects(pubs, "terms")
+        for pub in pubs:
+            matched_any = False
+            prefetched = getattr(pub, "_prefetched_objects_cache", {})
+            terms_iter = prefetched["terms"] if "terms" in prefetched else pub.terms.all()
+            for t in terms_iter:
+                if not getattr(t, "active", True) or int(getattr(t, "level", 0) or 0) < 1:
+                    continue
+                t_path = getattr(t, "path", "") or ""
+                if not (t_path.startswith("publication-subject/") or t_path.startswith("microrubric/")):
+                    continue
+                t_slug = getattr(t, "slug", "") or ""
+                if t_slug in _TERM_SLUG_TO_SECTION:
+                    buckets[_TERM_SLUG_TO_SECTION[t_slug]].add(pub.pk)
+                    matched_any = True
+            if not matched_any:
+                sec = getattr(pub, "section_path", "") or ""
+                if sec in _SECTION_LABELS:
+                    buckets[_SECTION_LABELS[sec]].add(pub.pk)
+
+    ranked = sorted(buckets.items(), key=lambda kv: (-len(kv[1]), kv[0][0]))
+    out: list[dict[str, Any]] = [
+        {"label": label, "url": url, "count": len(pids)}
+        for (label, url), pids in ranked[:limit]
+    ]
+    seen_labels = {item["label"] for item in out}
+
+    # Preserve any genuine editorial specialization terms under person-competency/*
+    if len(out) < limit and hasattr(person, "terms"):
+        for t in person.terms.filter(active=True, level__gte=1, path__startswith="person-competency/").order_by("name"):
+            if t.name not in seen_labels:
+                out.append({"label": t.name, "url": "", "count": 0})
+                seen_labels.add(t.name)
+                if len(out) >= limit:
+                    break
+    return out
 
 
 @register.simple_tag

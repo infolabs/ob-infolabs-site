@@ -633,6 +633,8 @@ class Command(BaseCommand):
                     ],
                 )
         TermModel.objects.rebuild()
+        # Technical entity-wrapper & visual mood/gradient roots must not emit public ATTR_MARK badges
+        TermModel.objects.filter(slug__in=("person_wrapper", "emocionalnaya-okraska", "gradient")).update(attributes=0)
         _reset_pg_sequences(min_entity_seq=5000)
 
         ent_root, _ = TermModel.objects.get_or_create(
@@ -1083,10 +1085,17 @@ class Command(BaseCommand):
             {k.id: k.slug for k in genre_parent.get_children()} if genre_parent else {}
         )
         generic_genre_slugs = {"article", "news"}
+        root_term_ids = set(TermModel.objects.filter(level=0).values_list("id", flat=True))
+        person_layout_tids = set(
+            TermModel.objects.filter(path__startswith="view-layout/person-layout").values_list("id", flat=True)
+        )
+        person_entity_ids = set(Person.objects.values_list("id", flat=True))
         term_pairs = 0
         for eid, tids in ent_terms_raw.items():
             if eid in valid_entity_ids:
-                clean_tids = [t for t in tids if t in valid_term_ids]
+                clean_tids = [t for t in tids if t in valid_term_ids and t not in root_term_ids]
+                if eid in person_entity_ids:
+                    clean_tids = [t for t in clean_tids if t not in person_layout_tids]
                 g_tids = [t for t in clean_tids if t in genre_children_by_id]
                 if len(g_tids) > 1:
                     specific = [t for t in g_tids if genre_children_by_id[t] not in generic_genre_slugs]

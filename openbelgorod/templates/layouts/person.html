@@ -87,12 +87,20 @@
 
     <aside class="col-lg-4">
       <div class="ob-sticky-rail">
-        {% if competencies %}
+        {% ob_author_rubrics person as author_rubrics %}
+        {% if author_rubrics %}
           <div class="ob-sidebar-box">
             <h3 class="ob-sidebar-box__title">Темы и рубрики</h3>
             <div class="d-flex flex-wrap gap-2">
-              {% for comp in competencies %}
-                <span class="mk-cv-tag">{{ comp }}</span>
+              {% for rub in author_rubrics %}
+                {% if rub.url %}
+                  <a class="mk-cv-tag mk-cv-tag--link" href="{{ rub.url }}">
+                    <span>{{ rub.label }}</span>
+                    {% if rub.count %}<span class="mk-cv-tag__count">{{ rub.count }}</span>{% endif %}
+                  </a>
+                {% else %}
+                  <span class="mk-cv-tag">{{ rub.label }}</span>
+                {% endif %}
               {% endfor %}
             </div>
           </div>

@@ -2367,12 +2367,32 @@ html[data-ob-theme] .edw-gallery__backdrop {
 .mk-cv-tag {
   display: inline-flex;
   align-items: center;
-  padding: 0.2rem 0.58rem;
-  border-radius: 6px;
-  background: var(--ob-eyes-soft);
+  gap: 0.36rem;
+  padding: 0.24rem 0.62rem;
+  border-radius: var(--ob-radius-sm);
+  background: var(--ob-paper);
+  border: 1px solid var(--ob-rule);
   color: var(--ob-navy);
   font-size: 0.78rem;
   font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+a.mk-cv-tag--link:hover,
+a.mk-cv-tag--link:focus-visible {
+  background: var(--ob-navy);
+  border-color: var(--ob-navy);
+  color: #FFFFFF;
+}
+.mk-cv-tag__count {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ob-muted);
+  transition: color 0.16s ease;
+}
+a.mk-cv-tag--link:hover .mk-cv-tag__count,
+a.mk-cv-tag--link:focus-visible .mk-cv-tag__count {
+  color: rgba(255, 255, 255, 0.78);
 }
 
 /* ==========================================================================
