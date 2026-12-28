@@ -364,6 +364,21 @@ def ob_rubric_info(pub) -> dict[str, str]:
     if sec in _SECTION_LABELS:
         label, href = _SECTION_LABELS[sec]
         return {"label": label, "url": href}
+    if pub is not None and getattr(pub, "pk", None):
+        prefetched = getattr(pub, "_prefetched_objects_cache", {})
+        terms_iter = prefetched["terms"] if "terms" in prefetched else pub.terms.all()
+        has_news_genre = False
+        for t in terms_iter:
+            t_slug = getattr(t, "slug", "") or ""
+            t_path = getattr(t, "path", "") or ""
+            cand_sec = f"/{t_slug}/"
+            if cand_sec in _SECTION_LABELS:
+                label, href = _SECTION_LABELS[cand_sec]
+                return {"label": label, "url": href}
+            if t_slug == "novost" or t_path.endswith("/novost"):
+                has_news_genre = True
+        if has_news_genre:
+            return {"label": "Новости", "url": "/novosti/"}
     return {"label": "Материал", "url": "/vse-publikacii/"}
 
 
@@ -475,7 +490,7 @@ def _select_frontpage_authors(limit: int = 8) -> list[dict]:
         pub.pk: pub
         for pub in Publication.objects.filter(pk__in=all_from_ids, active=True)
         .filter(live_q())
-        .only("id", "title", "section_path", "published_at", "status")
+        .only("id", "title", "section_path", "published_at", "publish_at", "created_at", "status")
     }
 
     pubs_by_author: dict[int, list[Publication]] = {pid: [] for pid in cand_ids}
@@ -513,13 +528,19 @@ def _select_frontpage_authors(limit: int = 8) -> list[dict]:
         ),
         reverse=True,
     )
-    return enriched[:limit]
+    selected = enriched[:limit]
+    latest_objs = [item["latest_pub"] for item in selected if item["latest_pub"] is not None]
+    if latest_objs:
+        from django.db.models import prefetch_related_objects
+
+        prefetch_related_objects(latest_objs, "terms")
+    return selected
 
 
 @register.simple_tag
 def ob_frontpage_data() -> dict:
     """Assemble and cache (60s) the newspaper front-page zones from semantic DataMarts."""
-    cache_key = "ob:frontpage:v4"
+    cache_key = "ob:frontpage:v5"
     cached_ids = cache.get(cache_key)
     if cached_ids is not None:
         all_pub_ids: set[int] = set()

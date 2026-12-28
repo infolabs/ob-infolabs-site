@@ -219,6 +219,8 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
         assert "ob-columnist-card" in h_html
         assert "1 материал" in h_html
         assert "/gorod/1521.html" in h_html
+        assert "Свежая публикация" not in h_html
+        assert '<span class="ob-columnist-card__latest-rubric">Город</span>' in h_html
         assert "ob-archive-rubrics" in h_html
         assert "ob-footer-banner" in h_html
         assert h_html.split("<body", 1)[1].count("https://vk.com/open_bel") == 1
@@ -383,6 +385,9 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     assert "{#" not in html_art and "#}" not in html_art
 
     # Verify homepage omits top hero panorama & «Мне повезёт!» while rendering pre_footer skyline & footer_top pitch
+    from django.core.cache import cache
+
+    cache.clear()
     r_home_sky = client.get("/", HTTP_HOST="ob.infolabs.ru").content.decode("utf-8")
     assert "ob-city-hero__stage" not in r_home_sky
     assert "ob-footer-skyline" in r_home_sky

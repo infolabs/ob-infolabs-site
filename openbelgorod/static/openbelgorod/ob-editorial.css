@@ -3876,6 +3876,29 @@ html[data-ob-theme="blue"] .ob-opinion-card {
   letter-spacing: 0.06em;
   color: var(--ob-muted);
 }
+.ob-columnist-card__latest-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.68rem;
+  line-height: 1.3;
+  margin-bottom: 0.06rem;
+}
+.ob-columnist-card__latest-rubric {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ob-accent);
+}
+.ob-columnist-card__latest-dot {
+  color: var(--ob-muted);
+  opacity: 0.65;
+}
+.ob-columnist-card__latest-date {
+  font-weight: 500;
+  color: var(--ob-muted);
+}
 .ob-columnist-card__latest-title {
   font-size: 0.85rem;
   font-weight: 600;

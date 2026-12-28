@@ -393,8 +393,15 @@
                 </div>
               </a>
               {% if latest %}
+                {% ob_rubric_info latest as latest_rub %}
                 <a class="ob-columnist-card__latest" href="{{ latest.get_detail_url }}">
-                  <span class="ob-columnist-card__latest-kicker">Свежая публикация</span>
+                  <span class="ob-columnist-card__latest-meta">
+                    <span class="ob-columnist-card__latest-rubric">{{ latest_rub.label }}</span>
+                    {% if latest.date_published %}
+                      <span class="ob-columnist-card__latest-dot" aria-hidden="true">·</span>
+                      <time class="ob-columnist-card__latest-date" datetime="{{ latest.date_published|date:'Y-m-d' }}">{{ latest.date_published|date:"j E Y" }}</time>
+                    {% endif %}
+                  </span>
                   <span class="ob-columnist-card__latest-title">{{ latest.title|truncatechars:78 }}</span>
                 </a>
               {% else %}
