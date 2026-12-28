@@ -670,4 +670,24 @@
     window.addEventListener("resize", syncReelButtons, { passive: true });
     syncReelButtons();
   });
+
+  // 4. Resilient one-shot recovery for /media/ thumbnails if a transient 502 occurs during container reload
+  window.addEventListener(
+    "error",
+    function (e) {
+      var img = e && e.target;
+      if (!img || img.tagName !== "IMG") return;
+      var rawSrc = img.getAttribute("src") || "";
+      if (!rawSrc || rawSrc.indexOf("/media/") === -1) return;
+      var tries = parseInt(img.getAttribute("data-ob-retry") || "0", 10) || 0;
+      if (tries >= 2) return;
+      img.setAttribute("data-ob-retry", String(tries + 1));
+      var baseSrc = rawSrc.replace(/([?&])_obr=\d+(&|$)/, "$1").replace(/[?&]$/, "");
+      var sep = baseSrc.indexOf("?") === -1 ? "?" : "&";
+      window.setTimeout(function () {
+        img.setAttribute("src", baseSrc + sep + "_obr=" + (tries + 1));
+      }, tries === 0 ? 1200 : 2800);
+    },
+    true
+  );
 })();

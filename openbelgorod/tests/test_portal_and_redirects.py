@@ -493,6 +493,14 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
         block_type="rich_text",
         data=block_registry.validate("rich_text", {"html": "<p>Текст репортажа о волонтёрах.</p>"}),
     )
+    im_c2 = _make_filer_img("card_2.jpg", 400, 500, (90, 90, 110))
+    im_c3 = _make_filer_img("card_3.jpg", 400, 500, (100, 100, 120))
+    ContentBlock.objects.create(
+        entity=pub_dup,
+        position=2,
+        block_type="gallery",
+        data=block_registry.validate("gallery", {"items": [{"file_id": im_c2.pk}, {"file_id": im_c3.pk}]}),
+    )
 
     call_command("restructure_publication_media")
     # Second run must be strictly idempotent
@@ -510,3 +518,5 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     assert "insta_volontery_kovid" in hero_part
     assert "volontery_kovid_gl" in body_part
     assert "insta_volontery_kovid" not in body_part
+    assert 'data-orientation="portrait"' in body_part
+    assert 'loading="eager" decoding="async"' in body_part

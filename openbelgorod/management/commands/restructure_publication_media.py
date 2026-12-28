@@ -260,6 +260,27 @@ class Command(BaseCommand):
                 ):
                     b0 = blks[0]
                     items0 = [dict(it) for it in ((b0.data or {}).get("items") or []) if str(it.get("file_id", "")).isdigit()]
+                    # If any slide in entitygallery:<pk> already belongs to a body gallery (e.g. card 1 of a carousel),
+                    # keep it in the body gallery rather than stealing card 1 into hero_thumb!
+                    body_gallery_idents = {
+                        _img_identity(int(it["file_id"]), img_map)
+                        for gb in blks[1:]
+                        if gb.block_type == "gallery"
+                        for it in ((gb.data or {}).get("items") or [])
+                        if str(it.get("file_id", "")).isdigit()
+                    }
+                    non_body_items0 = [
+                        it for it in items0 if _img_identity(int(it["file_id"]), img_map) not in body_gallery_idents
+                    ]
+                    if non_body_items0 and len(non_body_items0) < len(items0):
+                        items0 = non_body_items0
+                        pub_modified = True
+                        if len(items0) == 1:
+                            b0.block_type = "figure"
+                            b0.data = _build_figure_data(items0[0], pub_title, img_map, align="wide")
+                            stats["galleries_collapsed_to_figure"] += 1
+                            if not dry_run:
+                                b0.save(update_fields=["block_type", "data"])
                     if len(items0) == 2:
                         pair = _classify_pair(items0[0], items0[1], img_map)
                         if pair is not None:

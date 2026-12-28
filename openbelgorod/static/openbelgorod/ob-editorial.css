@@ -1802,9 +1802,90 @@ html[data-ob-calm="1"] .ob-hero-vignette {
   }
 }
 
-/* Gallery Stage Viewport Synchronization (1 303 blocks) */
+/* Gallery Stage Viewport & Unified 6px Editorial Controls (1 303 blocks) */
 .edw-gallery__stage {
   max-height: var(--ob-gallery-max-h);
+  border-radius: var(--ob-radius);
+}
+.edw-gallery__badge {
+  height: 34px;
+  padding: 0 11px;
+  border-radius: var(--ob-radius-sm);
+  background: var(--ob-paper);
+  border: 1px solid var(--ob-rule);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.edw-gallery__modes {
+  height: 34px;
+  padding: 2px;
+  gap: 2px;
+  box-sizing: border-box;
+  border-radius: var(--ob-radius-sm);
+  background: var(--ob-card);
+  border: 1px solid var(--ob-rule);
+}
+.edw-gallery__mode-btn {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+}
+.edw-gallery__mode-btn:hover:not(.is-active) {
+  background: var(--ob-paper);
+}
+.edw-gallery__expand-btn {
+  height: 34px;
+  padding: 0 13px;
+  box-sizing: border-box;
+  border-radius: var(--ob-radius-sm);
+  background: var(--ob-card);
+  border: 1px solid var(--ob-rule);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.edw-gallery__expand-btn:hover {
+  border-color: var(--ob-navy);
+  background: var(--ob-paper);
+  color: var(--ob-navy);
+}
+.edw-gallery__filmstrip {
+  align-items: flex-end;
+  gap: 8px;
+  padding: 4px 3px 8px;
+}
+.edw-gallery__thumb {
+  width: 92px;
+  height: 66px;
+  border-radius: var(--ob-radius-sm);
+  border: 1.5px solid var(--ob-rule);
+  background: var(--ob-card);
+  opacity: 0.76;
+}
+.edw-gallery__thumb[data-orientation="portrait"] {
+  width: 62px;
+  height: 78px;
+}
+.edw-gallery__thumb[data-orientation="square"] {
+  width: 70px;
+  height: 70px;
+}
+.edw-gallery__thumb[data-orientation="portrait"] img,
+.edw-gallery__thumb[data-orientation="square"] img {
+  object-fit: cover !important;
+  object-position: center top;
+  padding: 0 !important;
+}
+.edw-gallery__thumb.is-active {
+  opacity: 1;
+  border-color: var(--ob-navy);
+  box-shadow: 0 0 0 2px var(--ob-card), 0 0 0 3.5px var(--ob-eyes);
+}
+html[data-ob-theme] .edw-gallery__backdrop {
+  display: none !important;
 }
 
 /* Responsive Video & Map Embeds (.blk-embed — 43 blocks) */
