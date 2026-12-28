@@ -252,7 +252,12 @@ class Command(BaseCommand):
                 if existing_ht:
                     hero_thumb_fid = int(existing_ht)
 
-                if blks and blks[0].block_type == "gallery" and (blks[0].legacy_ref or "").startswith("entitygallery:"):
+                if (
+                    existing_ht is None
+                    and blks
+                    and blks[0].block_type == "gallery"
+                    and (blks[0].legacy_ref or "").startswith("entitygallery:")
+                ):
                     b0 = blks[0]
                     items0 = [dict(it) for it in ((b0.data or {}).get("items") or []) if str(it.get("file_id", "")).isdigit()]
                     if len(items0) == 2:

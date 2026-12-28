@@ -495,6 +495,8 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     )
 
     call_command("restructure_publication_media")
+    # Second run must be strictly idempotent
+    call_command("restructure_publication_media")
 
     b0_after = ContentBlock.objects.get(entity=pub_dup, position=0)
     assert b0_after.block_type == "figure"
