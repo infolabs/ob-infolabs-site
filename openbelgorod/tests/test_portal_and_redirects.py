@@ -284,7 +284,22 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     grad_orange = Term.objects.create(slug="gradient-2", parent=grad_root, name="2 Оранжевый", semantic_rule=Term.OR_RULE)
 
     home = Page.objects.create(title="Открытый Белгород", menu_title="Главная", slug="", parent=None, is_published=True, layout_key="home")
-    sec = Page.objects.create(title="Город", menu_title="Город", slug="gorod", parent=home, is_published=True)
+    sec = Page.objects.create(
+        title="Город",
+        menu_title="Город",
+        slug="gorod",
+        parent=home,
+        is_published=True,
+        lead="Рубрика «Город»: благоустройство, транспорт, архитектура и дворы Белгорода.",
+    )
+    sec_opinion = Page.objects.create(
+        title="Точка зрения",
+        menu_title="Точка зрения",
+        slug="tochka-zreniya",
+        parent=home,
+        is_published=True,
+        lead="Рубрика «Точка зрения»: авторские колонки и мнения экспертов.",
+    )
 
     now = timezone.now()
     pub = Publication.objects.create(
@@ -326,8 +341,14 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     html_sec = r_sec.content.decode("utf-8")
     assert 'data-ob-sky-mode="random-static"' in html_sec
     assert "ob-breadcrumbs__home" in html_sec and "ob-breadcrumbs__home" in html_art
+    assert "Городская среда · Репортажи и проекты" in html_sec
+    assert '<p class="ob-page-lead">Благоустройство, транспорт, архитектура и дворы Белгорода.</p>' in html_sec
     assert "/random/?section=" in html_sec
     assert "{#" not in html_sec and "#}" not in html_sec
+
+    html_op = client.get(sec_opinion.path, HTTP_HOST="ob.infolabs.ru").content.decode("utf-8")
+    assert "Авторские колонки и экспертные мнения" in html_op
+    assert "Рубрика издания · Открытый Белгород" not in html_op
 
     # Verify /random/ redirects with Cache-Control: no-store to a live article
     r_rnd = client.get("/random/", HTTP_HOST="ob.infolabs.ru")

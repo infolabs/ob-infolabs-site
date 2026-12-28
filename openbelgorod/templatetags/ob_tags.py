@@ -15,7 +15,66 @@ register = template.Library()
 
 _QUOTE_RE = re.compile(r"(«[^»]{1,90}»)")
 _TAG_STRIP_RE = re.compile(r"<[^>]+>")
-_EDITORIAL_SERVICE_PATHS = {"/about/", "/contacts/", "/avtory/", "/personal-data/", "/search/"}
+_REDUNDANT_LEAD_PREFIX_RE = re.compile(
+    r"^(?:Фирменная\s+рубрика|Спецрубрика|Спецформат|Спецпроект|Подрубрика|Рубрика)\s+«[^»]+»:\s*",
+    re.IGNORECASE,
+)
+_EDITORIAL_SERVICE_PATHS = {
+    "/about/",
+    "/contacts/",
+    "/avtory/",
+    "/personal-data/",
+    "/pravila-ispolzovaniya/",
+    "/search/",
+}
+
+_PAGE_KICKERS: dict[str, str] = {
+    # Primary top navigation rubrics
+    "/novosti/": "Картина дня · Хроника региона",
+    "/gorod/": "Городская среда · Репортажи и проекты",
+    "/territoriya/": "Районы и малые города · Белгородская область",
+    "/istoriya/": "Краеведение, архивы и наследие",
+    "/kultura/": "Искусство, сцена и культурный код",
+    "/obyasnyaem/": "Журналистика данных · Разборы и карточки",
+    "/tochka-zreniya/": "Авторские колонки и экспертные мнения",
+    # Secondary rubrics in drawer
+    "/biznes/": "Экономика, предприниматели и инвестиции",
+    "/eda/": "Гастрономия и локальные вкусы",
+    "/zdorove/": "Медицина, профилактика и здоровый ритм",
+    "/razvlecheniya/": "Афиша, события и городской досуг",
+    "/rabota/": "Карьера, профессии и рынок труда",
+    "/likbez/": "Образовательные разборы · Просто о сложном",
+    "/puteshestviya/": "Маршруты выходного дня и путеводители",
+    "/more/": "Форматы и жанры городской журналистики",
+    # Signature micro-rubrics & sub-sections
+    "/istoriya/zemlyak-dnya/": "Фирменная рубрика · Люди в истории края",
+    "/obyasnyaem/cifra-dnya/": "Спецформат · Регион в одном показателе",
+    "/obyasnyaem/infografika/": "Наглядная статистика · Схемы и карты",
+    "/biznes/delo/": "Бизнес · Кейсы местных предпринимателей",
+    "/biznes/ofis-dnya/": "Спецформат · Рабочие пространства города",
+    "/eda/recept-dnya/": "Спецформат · Пошаговая кулинария",
+    "/eda/delo-vkusa/": "Гастрономические обзоры и места",
+    "/rabota/rekrut-privet/": "Спецрубрика · Карьерные советы и HR-кейсы",
+    "/likbez/po-russki/": "Спецформат · Живой русский язык",
+    "/puteshestviya/za-tri-morya/": "Путевые заметки · Опыт белгородцев",
+    "/kultura/horoshie-manery/": "Спецрубрика · Современный городской этикет",
+    "/kultura/yazyk-simvolov/": "Спецпроект · Геральдика и знаки Белгородчины",
+    "/kultura/muzei/": "Культура · Музейные фонды и экспозиции",
+    "/kultura/teatr/": "Культура · Премьеры, рецензии и закулисье",
+    "/kultura/muzyka/": "Культура · Концерты, фестивали и сцена",
+    "/kultura/literatura/": "Культура · Книги, авторы и чтения",
+    "/kultura/vysyavki/": "Культура · Вернисажи и галереи",
+    # Editorial collections, authors & legal pages
+    "/rekomenduem/": "Выбор редакции · Главные истории",
+    "/chitaemoe/": "Выбор читателей · Популярные материалы",
+    "/vse-publikacii/": "Полный каталог публикаций издания",
+    "/read/": "Дайджест социальных сетей @open_bel",
+    "/avtory/": "Команда редакции и колумнисты",
+    "/about/": "Редакция · Сетевое издание 12+",
+    "/contacts/": "Связь с редакцией · Предложить тему",
+    "/personal-data/": "Правовая информация · Официальный документ",
+    "/pravila-ispolzovaniya/": "Правовая информация · Условия цитирования",
+}
 
 _VALID_EMOTIONS: dict[str, str] = {
     "default": "Стандартная улыбка",
@@ -97,6 +156,42 @@ def ob_is_editorial_page(path: str) -> bool:
 @register.filter(name="ob_page_micro_icon")
 def ob_page_micro_icon(path: str) -> str:
     return _SECTION_MICRO_ICONS.get((path or "").strip(), "")
+
+
+@register.filter(name="ob_page_kicker")
+def ob_page_kicker(page_or_path) -> str:
+    """Return a distinct editorial kicker for every rubric, special format, or service page."""
+    if isinstance(page_or_path, str):
+        path = page_or_path.strip()
+        page_obj = None
+    else:
+        page_obj = page_or_path
+        path = (getattr(page_obj, "path", "") or "").strip()
+
+    if path in _PAGE_KICKERS:
+        return _PAGE_KICKERS[path]
+
+    if path in _EDITORIAL_SERVICE_PATHS:
+        return "Редакция · Сетевое издание 12+"
+
+    parent = getattr(page_obj, "parent", None) if page_obj is not None else None
+    if parent is not None and not getattr(parent, "is_home", False):
+        parent_label = getattr(parent, "menu_title", "") or getattr(parent, "title", "")
+        if parent_label:
+            return f"{parent_label} · Тематическая подрубрика"
+
+    return "Тематический раздел издания"
+
+
+@register.filter(name="ob_clean_section_lead")
+def ob_clean_section_lead(value: str) -> str:
+    """Strip redundant 'Рубрика «Title»: ' prefix below <h1>Title</h1> and capitalize sentence start."""
+    if not value:
+        return ""
+    cleaned = _REDUNDANT_LEAD_PREFIX_RE.sub("", str(value).strip()).strip()
+    if len(cleaned) > 1 and cleaned[0].islower():
+        cleaned = cleaned[0].upper() + cleaned[1:]
+    return cleaned
 
 
 @register.simple_tag

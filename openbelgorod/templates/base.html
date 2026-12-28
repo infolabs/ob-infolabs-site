@@ -18,13 +18,13 @@
       if (p.t && p.t !== "default") r.setAttribute("data-ob-theme", p.t);
       if (p.c === "1") r.setAttribute("data-ob-calm", "1");
       if (p.o === "1") r.setAttribute("data-ob-a11y-open", "1");
-    } catch (e) {}
+    } catch (e) { }
   })();
 </script>
 <link rel="stylesheet" href="{% static 'openbelgorod/fonts/fonts.css' %}?v=1">
 <link rel="stylesheet" href="{% static 'lib/font-awesome/css/font-awesome.min.css' %}">
 <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
-<link rel="stylesheet" href="{% static 'openbelgorod/ob-editorial.css' %}?v=9">
+<link rel="stylesheet" href="{% static 'openbelgorod/ob-editorial.css' %}?v=10">
 {% endblock %}
 
 {% block header %}
@@ -47,7 +47,8 @@
     <div class="ob-a11y-group">
       <button type="button" class="ob-a11y-btn" data-a11y-calm>Без иллюстраций</button>
       <button type="button" class="ob-a11y-btn" data-a11y-reset>Сбросить</button>
-      <button type="button" class="ob-a11y-btn" data-close-a11y aria-label="Скрыть панель настроек" title="Скрыть панель">✕</button>
+      <button type="button" class="ob-a11y-btn" data-close-a11y aria-label="Скрыть панель настроек"
+        title="Скрыть панель">✕</button>
     </div>
   </div>
 </div>
@@ -75,58 +76,69 @@
     <div class="container ob-navbar__inner">
       <a class="ob-brand" href="/" aria-label="Открытый Белгород — на главную">
         <svg class="ob-brand__svg" viewBox="0 0 460 156" role="img" aria-label="Открытый Белгород" focusable="false">
-          <circle cx="52" cy="84" r="36" fill="none" stroke="var(--ob-eyes)" stroke-width="17"/>
-          <circle class="ob-pupil" cx="52" cy="84" r="10.5" fill="var(--ob-eyes)"/>
-          <path d="M107 84 V52 C107 24 129 14 156 19 C165 20.8 171 23 174 24.5" fill="none" stroke="var(--ob-eyes)" stroke-width="17" stroke-linecap="round"/>
-          <circle cx="143" cy="84" r="36" fill="none" stroke="var(--ob-eyes)" stroke-width="17"/>
-          <circle class="ob-pupil" cx="143" cy="84" r="10.5" fill="var(--ob-eyes)"/>
-          <path d="M77 134 Q97.5 153 118 134" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/>
-          <text x="208" y="75" font-family="'Golos Text', 'PT Sans', Arial, sans-serif" font-size="37" font-weight="500" letter-spacing="1.6" fill="currentColor">ОТКРЫТЫИ</text>
-          <rect x="424" y="38" width="21" height="5" rx="2.5" fill="var(--ob-eyes)"/>
-          <text x="207" y="121" font-family="'Golos Text', 'PT Sans', Arial, sans-serif" font-size="40.5" font-weight="700" letter-spacing="0.8" fill="currentColor">БЕЛГОРОД</text>
+          <circle cx="52" cy="84" r="36" fill="none" stroke="var(--ob-eyes)" stroke-width="17" />
+          <circle class="ob-pupil" cx="52" cy="84" r="10.5" fill="var(--ob-eyes)" />
+          <path d="M107 84 V52 C107 24 129 14 156 19 C165 20.8 171 23 174 24.5" fill="none" stroke="var(--ob-eyes)"
+            stroke-width="17" stroke-linecap="round" />
+          <circle cx="143" cy="84" r="36" fill="none" stroke="var(--ob-eyes)" stroke-width="17" />
+          <circle class="ob-pupil" cx="143" cy="84" r="10.5" fill="var(--ob-eyes)" />
+          <path d="M77 134 Q97.5 153 118 134" fill="none" stroke="currentColor" stroke-width="6.5"
+            stroke-linecap="round" />
+          <text x="208" y="75" font-family="'Golos Text', 'PT Sans', Arial, sans-serif" font-size="37" font-weight="500"
+            letter-spacing="1.6" fill="currentColor">ОТКРЫТЫИ</text>
+          <rect x="424" y="38" width="21" height="5" rx="2.5" fill="var(--ob-eyes)" />
+          <text x="207" y="121" font-family="'Golos Text', 'PT Sans', Arial, sans-serif" font-size="40.5"
+            font-weight="700" letter-spacing="0.8" fill="currentColor">БЕЛГОРОД</text>
         </svg>
       </a>
 
       <nav aria-label="Основные рубрики">
         <ul class="ob-nav-primary">
           {% for r_url, r_title in ob_top_rubrics %}
-            <li>
-              <a class="ob-nav-link{% if request.path == r_url or r_url != '/' and r_url in request.path %} is-active{% endif %}" href="{{ r_url }}">{{ r_title }}</a>
-            </li>
+          <li>
+            <a class="ob-nav-link{% if request.path == r_url or r_url != '/' and r_url in request.path %} is-active{% endif %}"
+              href="{{ r_url }}">{{ r_title }}</a>
+          </li>
           {% endfor %}
           <li>
-            <a class="ob-nav-link{% if '/kultura/' in request.path %} is-active{% endif %}" href="/kultura/">Культура</a>
+            <a class="ob-nav-link{% if '/kultura/' in request.path %} is-active{% endif %}"
+              href="/kultura/">Культура</a>
           </li>
           <li class="ob-nav-item--secondary">
-            <a class="ob-nav-link{% if '/obyasnyaem/' in request.path %} is-active{% endif %}" href="/obyasnyaem/">Объясняем</a>
+            <a class="ob-nav-link{% if '/obyasnyaem/' in request.path %} is-active{% endif %}"
+              href="/obyasnyaem/">Объясняем</a>
           </li>
           <li class="ob-nav-item--secondary">
-            <a class="ob-nav-link{% if '/tochka-zreniya/' in request.path %} is-active{% endif %}" href="/tochka-zreniya/">Точка зрения</a>
+            <a class="ob-nav-link{% if '/tochka-zreniya/' in request.path %} is-active{% endif %}"
+              href="/tochka-zreniya/">Точка зрения</a>
           </li>
         </ul>
       </nav>
 
       <div class="ob-header-actions">
-        <button type="button" class="ob-icon-btn" data-toggle-rubrics aria-expanded="false" aria-controls="ob-rubric-drawer">
+        <button type="button" class="ob-icon-btn" data-toggle-rubrics aria-expanded="false"
+          aria-controls="ob-rubric-drawer">
           <i class="fa fa-bars" aria-hidden="true"></i>
           <span>Рубрики</span>
         </button>
 
         {% knowledge_search_config as ks_cfg %}
         {% if ks_cfg.public_ui_enabled %}
-          <button type="button" class="ob-icon-btn" data-open-knowledge-search aria-label="Поиск по изданию (Cmd+K)" title="Умный поиск по статьям (⌘K / Ctrl+K)">
-            <i class="fa fa-search" aria-hidden="true"></i>
-            <span class="d-none d-xl-inline">Поиск</span>
-            <kbd class="ob-kbd d-none d-xxl-inline">⌘K</kbd>
-          </button>
+        <button type="button" class="ob-icon-btn" data-open-knowledge-search aria-label="Поиск по изданию (Cmd+K)"
+          title="Умный поиск по статьям (⌘K / Ctrl+K)">
+          <i class="fa fa-search" aria-hidden="true"></i>
+          <span class="d-none d-xl-inline">Поиск</span>
+          <kbd class="ob-kbd d-none d-xxl-inline">⌘K</kbd>
+        </button>
         {% else %}
-          <a class="ob-icon-btn" href="/search/" aria-label="Поиск по сайту">
-            <i class="fa fa-search" aria-hidden="true"></i>
-            <span class="d-none d-xl-inline">Поиск</span>
-          </a>
+        <a class="ob-icon-btn" href="/search/" aria-label="Поиск по сайту">
+          <i class="fa fa-search" aria-hidden="true"></i>
+          <span class="d-none d-xl-inline">Поиск</span>
+        </a>
         {% endif %}
 
-        <button type="button" class="ob-icon-btn" data-toggle-a11y aria-expanded="false" aria-controls="ob-a11y-panel" title="Версия для слабовидящих и размер шрифта (ГОСТ Р 52872)">
+        <button type="button" class="ob-icon-btn" data-toggle-a11y aria-expanded="false" aria-controls="ob-a11y-panel"
+          title="Версия для слабовидящих и размер шрифта (ГОСТ Р 52872)">
           <span>Аа</span>
         </button>
       </div>
@@ -140,10 +152,10 @@
           <div class="ob-drawer-heading">Все рубрики издания</div>
           <ul class="ob-drawer-list">
             {% for r_url, r_title in ob_top_rubrics %}
-              <li><a href="{{ r_url }}">{{ r_title }}</a></li>
+            <li><a href="{{ r_url }}">{{ r_title }}</a></li>
             {% endfor %}
             {% for r_url, r_title in ob_extra_rubrics %}
-              <li><a href="{{ r_url }}">{{ r_title }}</a></li>
+            <li><a href="{{ r_url }}">{{ r_title }}</a></li>
             {% endfor %}
           </ul>
         </div>
@@ -151,10 +163,10 @@
           <div class="ob-drawer-heading">Спецформаты и микрорубрики</div>
           <div class="ob-special-pills">
             {% for s_url, s_title, s_desc in ob_special_formats %}
-              <a class="ob-special-pill" href="{{ s_url }}">
-                <strong>{{ s_title }}</strong>
-                <span>{{ s_desc }}</span>
-              </a>
+            <a class="ob-special-pill" href="{{ s_url }}">
+              <strong>{{ s_title }}</strong>
+              <span>{{ s_desc }}</span>
+            </a>
             {% endfor %}
           </div>
         </div>
@@ -162,7 +174,7 @@
           <div class="ob-drawer-heading">Навигация</div>
           <ul class="ob-drawer-list" style="grid-template-columns:1fr;">
             {% for e_url, e_title in ob_editorial_links %}
-              <li><a href="{{ e_url }}">{{ e_title }}</a></li>
+            <li><a href="{{ e_url }}">{{ e_title }}</a></li>
             {% endfor %}
           </ul>
         </div>
@@ -178,10 +190,12 @@
     <div class="row g-4">
       <div class="col-lg-4">
         <a href="/" class="d-inline-block">
-          <img class="ob-footer__logo" src="{% static 'openbelgorod/brand/logo-openbelgorod-white.svg' %}" alt="Открытый Белгород">
+          <img class="ob-footer__logo" src="{% static 'openbelgorod/brand/logo-openbelgorod-white.svg' %}"
+            alt="Открытый Белгород">
         </a>
         <p class="small mb-2" style="opacity:0.84;max-width:340px;">
-          {{ ob_brand_tagline }}. Референсный демонстрационный медиапортал на открытой платформе <strong>edw-publisher</strong>.
+          {{ ob_brand_tagline }}. Референсный демонстрационный медиапортал на открытой платформе
+          <strong>edw-publisher</strong>.
         </p>
         <p class="small mb-0" style="opacity:0.65;">
           Возрастная категория информационной продукции: {{ ob_age_badge }}
@@ -192,7 +206,7 @@
         <h3 class="ob-footer__heading">Рубрики</h3>
         <ul class="ob-footer__list">
           {% for r_url, r_title in ob_top_rubrics %}
-            <li><a href="{{ r_url }}">{{ r_title }}</a></li>
+          <li><a href="{{ r_url }}">{{ r_title }}</a></li>
           {% endfor %}
           <li><a href="/kultura/">Культура</a></li>
           <li><a href="/obyasnyaem/">Объясняем</a></li>
@@ -205,7 +219,7 @@
         <h3 class="ob-footer__heading">Спецрубрики</h3>
         <ul class="ob-footer__list">
           {% for s_url, s_title, s_desc in ob_special_formats %}
-            <li><a href="{{ s_url }}">{{ s_title }}</a></li>
+          <li><a href="{{ s_url }}">{{ s_title }}</a></li>
           {% endfor %}
           <li><a href="/vse-publikacii/">Архив публикаций</a></li>
         </ul>
@@ -219,7 +233,8 @@
           <li><a href="/contacts/">Контакты</a></li>
           <li><a href="/personal-data/">Персональные данные</a></li>
           {% for soc_url, soc_title, soc_icon in ob_social_links %}
-            <li><a href="{{ soc_url }}" target="_blank" rel="noopener"><i class="fa {{ soc_icon }} me-1" aria-hidden="true"></i>{{ soc_title }}</a></li>
+          <li><a href="{{ soc_url }}" target="_blank" rel="noopener"><i class="fa {{ soc_icon }} me-1"
+                aria-hidden="true"></i>{{ soc_title }}</a></li>
           {% endfor %}
         </ul>
       </div>
@@ -229,7 +244,8 @@
       <span>© 2018–{% now "Y" %} «Открытый Белгород» · Демо-стенд сетевого СМИ</span>
       <span class="ob-footer__credit">
         <span>Открытая платформа</span>
-        <a href="https://infolabs.ru/" target="_blank" rel="noopener" aria-label="Инфолабс (infolabs.ru)" title="Инфолабс — разработчик платформы">
+        <a href="https://infolabs.ru/" target="_blank" rel="noopener" aria-label="Инфолабс (infolabs.ru)"
+          title="Инфолабс — разработчик платформы">
           <img class="ob-infolabs-logo" src="{% static 'openbelgorod/brand/infolabs-logo-white.svg' %}" alt="INFOLABS">
         </a>
         <a href="https://github.com/infolabs/edw-publisher" target="_blank" rel="noopener">edw-publisher</a>
@@ -240,11 +256,13 @@
   </div>
 </footer>
 
-<div class="ob-modal" id="ob-kb-modal" role="dialog" aria-modal="true" aria-label="Умный поиск по статьям «Открытого Белгорода»">
+<div class="ob-modal" id="ob-kb-modal" role="dialog" aria-modal="true"
+  aria-label="Умный поиск по статьям «Открытого Белгорода»">
   <div class="ob-modal__box">
     <form action="/search/" method="get" class="ob-kb-head">
       <i class="fa fa-search text-muted" aria-hidden="true"></i>
-      <input type="search" name="q" data-kb-input placeholder="История Белгорода, цифра дня, культура, земляк дня, бизнес…" autocomplete="off">
+      <input type="search" name="q" data-kb-input
+        placeholder="История Белгорода, цифра дня, культура, земляк дня, бизнес…" autocomplete="off">
       <button type="button" class="ob-kb-chip" data-kb-close>ESC</button>
     </form>
     <div class="ob-kb-body">
@@ -252,11 +270,15 @@
       <div data-kb-suggestions>
         <div class="small fw-semibold text-muted mb-2">Примеры запросов по архиву издания</div>
         <div class="ob-kb-examples">
-          <button type="button" class="ob-kb-chip" data-kb-example="история Белгорода и архитектура">История Белгорода и архитектура</button>
+          <button type="button" class="ob-kb-chip" data-kb-example="история Белгорода и архитектура">История Белгорода и
+            архитектура</button>
           <button type="button" class="ob-kb-chip" data-kb-example="земляк дня известные уроженцы">Земляк дня</button>
-          <button type="button" class="ob-kb-chip" data-kb-example="цифра дня и инфографика региона">Цифра дня и инфографика</button>
-          <button type="button" class="ob-kb-chip" data-kb-example="музеи театры и выставки">Музеи, театры и выставки</button>
-          <button type="button" class="ob-kb-chip" data-kb-example="офис дня и местный бизнес">Офис дня и бизнес</button>
+          <button type="button" class="ob-kb-chip" data-kb-example="цифра дня и инфографика региона">Цифра дня и
+            инфографика</button>
+          <button type="button" class="ob-kb-chip" data-kb-example="музеи театры и выставки">Музеи, театры и
+            выставки</button>
+          <button type="button" class="ob-kb-chip" data-kb-example="офис дня и местный бизнес">Офис дня и
+            бизнес</button>
           <button type="button" class="ob-kb-chip" data-kb-example="рецепт дня и гастрономия">Рецепт дня</button>
         </div>
       </div>
@@ -268,7 +290,8 @@
   </div>
 </div>
 
-<button type="button" class="ob-to-top" data-ob-to-top aria-label="Прокрутить страницу наверх" title="Наверх" aria-hidden="true" tabindex="-1" hidden>
+<button type="button" class="ob-to-top" data-ob-to-top aria-label="Прокрутить страницу наверх" title="Наверх"
+  aria-hidden="true" tabindex="-1" hidden>
   <svg class="ob-to-top__ring" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
     <circle class="ob-to-top__track" cx="24" cy="24" r="21.5"></circle>
     <circle class="ob-to-top__progress" data-ob-to-top-ring cx="24" cy="24" r="21.5"></circle>

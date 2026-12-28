@@ -1322,16 +1322,21 @@ html[data-ob-calm="1"] .ob-hero-vignette {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.38rem;
+  gap: 0.42rem;
   list-style: none;
   margin: 0 0 0.85rem;
   padding: 0;
   font-size: 0.82rem;
+  line-height: 1.3;
   color: var(--ob-muted);
+}
+.ob-breadcrumbs > li {
+  display: inline-flex;
+  align-items: center;
 }
 .ob-breadcrumbs li + li::before {
   content: "/";
-  margin-right: 0.38rem;
+  margin-right: 0.42rem;
   opacity: 0.5;
 }
 .ob-breadcrumbs a {
@@ -1344,11 +1349,12 @@ html[data-ob-calm="1"] .ob-hero-vignette {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transform: translateY(-0.5px);
+  line-height: 1;
+  transform: translateY(-0.2px);
 }
 .ob-breadcrumbs__home svg {
-  width: 14.5px;
-  height: 14.5px;
+  width: 13.5px;
+  height: 13.5px;
   display: block;
 }
 

@@ -14,15 +14,7 @@
     <div class="ob-rubric-header-grid">
       <div class="ob-rubric-header-grid__main">
         {% include "partials/breadcrumbs.html" %}
-        <div class="ob-kicker">
-          {% if is_editorial %}
-            Редакция · Открытый Белгород
-          {% elif page.parent and not page.parent.is_home %}
-            {{ page.parent.menu_title|default:page.parent.title }} · Открытый Белгород
-          {% else %}
-            Рубрика издания · Открытый Белгород
-          {% endif %}
-        </div>
+        <div class="ob-kicker">{{ page|ob_page_kicker }}</div>
         <div class="d-flex align-items-center gap-3">
           {% if micro_icon %}
             <span class="ob-micro-emblem" aria-hidden="true">
@@ -32,7 +24,7 @@
           <h1 class="ob-page-title">{{ page.title|ob_accent_quotes }}</h1>
         </div>
         {% if page.lead %}
-          <p class="ob-page-lead">{{ page.lead }}</p>
+          <p class="ob-page-lead">{{ page.lead|ob_clean_section_lead }}</p>
         {% endif %}
         {% if children %}
           <nav class="ob-subnav" aria-label="Подразделы рубрики «{{ page.title }}»">
