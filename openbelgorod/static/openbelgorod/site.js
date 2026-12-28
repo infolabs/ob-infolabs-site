@@ -736,4 +736,104 @@
       }, { passive: true });
     });
   }
+
+  // 6. «Живое окно» Cursor Pan & Two-Layer Parallax on Homepage Lead Story (.ob-lead-card__media)
+  var leadMediaNodes = Array.prototype.slice.call(document.querySelectorAll(".ob-lead-card__media"));
+  if (supportsHover && leadMediaNodes.length) {
+    var BASE_OX = 50;
+    var BASE_OY = 22;
+    leadMediaNodes.forEach(function (mediaEl) {
+      var panRaf = 0;
+      var activePan = false;
+      var curOx = BASE_OX, targetOx = BASE_OX;
+      var curOy = BASE_OY, targetOy = BASE_OY;
+      var curNx = 0, targetNx = 0;
+      var curNy = 0, targetNy = 0;
+      var curScale = 1, targetScale = 1;
+
+      function tickLeadPan() {
+        panRaf = 0;
+        if (!canAnimate()) {
+          mediaEl.classList.remove("is-panning");
+          return;
+        }
+        var lerp = activePan ? 0.14 : 0.11;
+        curOx += (targetOx - curOx) * lerp;
+        curOy += (targetOy - curOy) * lerp;
+        curNx += (targetNx - curNx) * lerp;
+        curNy += (targetNy - curNy) * lerp;
+        curScale += (targetScale - curScale) * lerp;
+
+        mediaEl.style.setProperty("--lead-ox", curOx.toFixed(2) + "%");
+        mediaEl.style.setProperty("--lead-oy", curOy.toFixed(2) + "%");
+        mediaEl.style.setProperty("--lead-tx", (-curNx * 6.5).toFixed(2) + "px");
+        mediaEl.style.setProperty("--lead-ty", (-curNy * 5.5).toFixed(2) + "px");
+        mediaEl.style.setProperty("--lead-scale", curScale.toFixed(4));
+        mediaEl.style.setProperty("--lead-emo-x", (curNx * 4.2).toFixed(2) + "px");
+        mediaEl.style.setProperty("--lead-emo-y", (curNy * 3.4).toFixed(2) + "px");
+
+        var settled =
+          !activePan &&
+          Math.abs(targetOx - curOx) < 0.08 &&
+          Math.abs(targetOy - curOy) < 0.08 &&
+          Math.abs(targetScale - curScale) < 0.002;
+
+        if (settled) {
+          mediaEl.classList.remove("is-panning");
+          mediaEl.style.setProperty("--lead-ox", BASE_OX + "%");
+          mediaEl.style.setProperty("--lead-oy", BASE_OY + "%");
+          mediaEl.style.setProperty("--lead-tx", "0px");
+          mediaEl.style.setProperty("--lead-ty", "0px");
+          mediaEl.style.setProperty("--lead-emo-x", "0px");
+          mediaEl.style.setProperty("--lead-emo-y", "0px");
+          return;
+        }
+        panRaf = window.requestAnimationFrame(tickLeadPan);
+      }
+
+      function ensureLeadRaf() {
+        if (!panRaf && canAnimate()) {
+          mediaEl.classList.add("is-panning");
+          panRaf = window.requestAnimationFrame(tickLeadPan);
+        }
+      }
+
+      mediaEl.addEventListener("pointerenter", function (ev) {
+        if (!canAnimate() || ev.pointerType === "touch") return;
+        var card = mediaEl.closest(".ob-lead-card");
+        if (!activePan && card && card.matches(":hover")) {
+          curScale = Math.max(curScale, 1.025);
+        }
+        activePan = true;
+        targetScale = 1.05;
+        ensureLeadRaf();
+      }, { passive: true });
+
+      mediaEl.addEventListener("pointermove", function (ev) {
+        if (!canAnimate() || ev.pointerType === "touch") return;
+        var rect = mediaEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var nx = Math.max(-1, Math.min(1, ((ev.clientX - rect.left) / rect.width) * 2 - 1));
+        var ny = Math.max(-1, Math.min(1, ((ev.clientY - rect.top) / rect.height) * 2 - 1));
+        activePan = true;
+        targetNx = nx;
+        targetNy = ny;
+        targetOx = 50 + nx * 42;
+        targetOy = Math.max(2, Math.min(72, 28 + ny * 26));
+        targetScale = 1.05;
+        ensureLeadRaf();
+      }, { passive: true });
+
+      mediaEl.addEventListener("pointerleave", function () {
+        activePan = false;
+        targetNx = 0;
+        targetNy = 0;
+        targetOx = BASE_OX;
+        targetOy = BASE_OY;
+        var card = mediaEl.closest(".ob-lead-card");
+        targetScale = card && card.matches(":hover") ? 1.025 : 1;
+        ensureLeadRaf();
+      }, { passive: true });
+    });
+  }
 })();

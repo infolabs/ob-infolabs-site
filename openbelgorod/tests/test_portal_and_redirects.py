@@ -287,8 +287,10 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
     assert "min-height: 0;" in mono_block
     assert "line-height: 1;" in mono_block
     assert "rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))" in css_text
+    assert "object-position: var(--lead-ox, 50%) var(--lead-oy, 22%);" in css_text
     js_text = (Path(__file__).resolve().parents[1] / "static" / "openbelgorod" / "site.js").read_text("utf-8")
     assert "MAX_VIGNETTE_TILT" in js_text
+    assert "tickLeadPan" in js_text
 
     r_red = client.get("/extra/gorod/", HTTP_HOST="ob.infolabs.ru")
     assert r_red.status_code == 301
