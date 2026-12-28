@@ -519,7 +519,7 @@ def _select_frontpage_authors(limit: int = 8) -> list[dict]:
 @register.simple_tag
 def ob_frontpage_data() -> dict:
     """Assemble and cache (60s) the newspaper front-page zones from semantic DataMarts."""
-    cache_key = "ob:frontpage:v3"
+    cache_key = "ob:frontpage:v4"
     cached_ids = cache.get(cache_key)
     if cached_ids is not None:
         all_pub_ids: set[int] = set()
@@ -619,7 +619,7 @@ def ob_frontpage_data() -> dict:
     subleads = heroes[1:3]
     seen.update(p.pk for p in subleads)
 
-    news = _dm_pubs("novosti", 8, exclude_ids=seen)
+    news = _dm_pubs("novosti", 7, exclude_ids=seen)
     seen.update(p.pk for p in news)
 
     special_specs = [
