@@ -226,7 +226,7 @@
   });
 
   // Wrap legacy rich_text tables in .table-responsive automatically for mobile safety
-  document.querySelectorAll(".blk-rich-text table, .rich-text table").forEach(function (tbl) {
+  document.querySelectorAll(".blk-text table, .blk-rich-text table, .rich-text table").forEach(function (tbl) {
     if (tbl.parentElement && !tbl.parentElement.classList.contains("table-responsive")) {
       var wrap = document.createElement("div");
       wrap.className = "table-responsive";

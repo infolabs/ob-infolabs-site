@@ -14,6 +14,8 @@ from openbelgorod.models import DataMart, Person, Publication
 register = template.Library()
 
 _QUOTE_RE = re.compile(r"(«[^»]{1,90}»)")
+_TAG_STRIP_RE = re.compile(r"<[^>]+>")
+_EDITORIAL_SERVICE_PATHS = {"/about/", "/contacts/", "/avtory/", "/personal-data/", "/search/"}
 
 _SECTION_LABELS: dict[str, tuple[str, str]] = {
     "/novosti/": ("Новости", "/novosti/"),
@@ -57,6 +59,42 @@ def ob_accent_quotes(value: str) -> str:
     escaped = str(conditional_escape(value))
     out = _QUOTE_RE.sub(r'<em class="ob-serif-quote">\1</em>', escaped)
     return mark_safe(out)
+
+
+@register.filter(name="ob_is_editorial_page")
+def ob_is_editorial_page(path: str) -> bool:
+    return (path or "").strip() in _EDITORIAL_SERVICE_PATHS
+
+
+@register.simple_tag
+def ob_reading_minutes(blocks, lead: str = "") -> int:
+    """Estimate reading time in minutes (~185 Russian words/min) across blocks and lead."""
+    chunks: list[str] = [str(lead or "")]
+    for b in blocks or ():
+        data = getattr(b, "data", None) or (b.get("data") if isinstance(b, dict) else None) or {}
+        if isinstance(data, dict):
+            for key in ("html", "text", "markdown"):
+                val = data.get(key)
+                if val:
+                    chunks.append(_TAG_STRIP_RE.sub(" ", str(val)))
+    words = len(" ".join(chunks).split())
+    return max(1, round(words / 185))
+
+
+@register.simple_tag
+def ob_latest_wire(exclude_id: int | None = None, limit: int = 6) -> list[Publication]:
+    """Return latest published news wire items for the fast-news layout sidebar."""
+    excl = {int(exclude_id)} if exclude_id else None
+    items = _dm_pubs("novosti", limit, exclude_ids=excl)
+    if len(items) < limit:
+        extra = (
+            Publication.objects.filter(active=True)
+            .filter(live_q())
+            .exclude(pk__in=({int(exclude_id)} if exclude_id else set()) | {p.pk for p in items})
+            .order_by("-published_at")[: limit - len(items)]
+        )
+        items.extend(extra)
+    return items
 
 
 @register.simple_tag

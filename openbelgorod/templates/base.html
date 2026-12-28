@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="{% static 'openbelgorod/fonts/fonts.css' %}?v=1">
 <link rel="stylesheet" href="{% static 'lib/font-awesome/css/font-awesome.min.css' %}">
 <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
-<link rel="stylesheet" href="{% static 'openbelgorod/ob-editorial.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'openbelgorod/ob-editorial.css' %}?v=4">
 {% endblock %}
 
 {% block header %}
@@ -65,7 +65,7 @@
         <a href="/rekomenduem/">Рекомендуем</a>
         <a href="/chitaemoe/">Читаемое</a>
         <a href="/avtory/">Авторы</a>
-        <a href="/about/">О проекте</a>
+        <a class="d-none d-xl-inline" href="/about/">О проекте</a>
         <a href="/contacts/">Контакты</a>
       </div>
     </div>
@@ -270,5 +270,5 @@
 {% block scripts %}
 <script src="{% static 'edw_publisher/forms.js' %}?v=3" defer></script>
 <script src="{% static 'edw_publisher/gallery.js' %}?v=1" defer></script>
-<script src="{% static 'openbelgorod/site.js' %}?v=3" defer></script>
+<script src="{% static 'openbelgorod/site.js' %}?v=4" defer></script>
 {% endblock %}

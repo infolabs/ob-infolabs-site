@@ -7,19 +7,17 @@
 <section class="ob-page-header">
   <div class="container">
     {% include "partials/breadcrumbs.html" %}
-    <div class="d-flex flex-wrap align-items-center gap-4 mt-2">
+    <div class="ob-author-hero">
       {% if photo_url %}
-        <img src="{{ photo_url }}" alt="{{ person.name }}" style="width:128px;height:128px;border-radius:50%;object-fit:cover;border:2px solid var(--ob-eyes);flex-shrink:0;">
+        <img class="ob-author-hero__photo" src="{{ photo_url }}" alt="{{ person.name }}">
       {% else %}
-        <div style="width:120px;height:120px;border-radius:50%;background:var(--ob-navy);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:var(--ob-font-serif);font-size:2.2rem;font-weight:700;flex-shrink:0;">
-          {{ person.initials }}
-        </div>
+        <div class="ob-author-hero__monogram" aria-hidden="true">{{ person.initials }}</div>
       {% endif %}
-      <div style="flex:1;min-width:240px;">
+      <div class="ob-author-hero__body">
         <div class="ob-kicker">Автор издания · Открытый Белгород</div>
         <h1 class="ob-page-title">{{ person.name }}</h1>
         {% if person.position %}
-          <p class="fw-semibold mb-0 mt-2" style="color:var(--ob-eyes);">{{ person.position }}</p>
+          <p class="ob-author-hero__role">{{ person.position }}</p>
         {% endif %}
         {% if person.headline and person.headline != person.position %}
           <p class="ob-page-lead mt-2">{{ person.headline }}</p>
@@ -44,7 +42,7 @@
       {% if related_publications %}
         <div class="ob-section-rule ob-section-rule--first">
           <h2 class="ob-section-rule__title">Публикации автора</h2>
-          <span class="small text-muted">Показаны свежие материалы</span>
+          <span class="small text-muted">Свежие материалы в архиве</span>
         </div>
         <div class="row g-3">
           {% for item in related_publications %}
@@ -72,6 +70,9 @@
                     {% if item.date_published %}
                       <time datetime="{{ item.date_published|date:'Y-m-d' }}">{{ item.date_published|date:"d E Y" }}</time>
                     {% endif %}
+                    {% if item.statistic %}
+                      <span><i class="fa fa-eye me-1" aria-hidden="true"></i>{{ item.statistic }}</span>
+                    {% endif %}
                   </div>
                 </div>
               </article>
@@ -82,22 +83,24 @@
     </div>
 
     <aside class="col-lg-4">
-      {% if competencies %}
-        <div class="ob-sidebar-box">
-          <h3 class="ob-sidebar-box__title">Темы и рубрики</h3>
-          <div class="d-flex flex-wrap gap-2">
-            {% for comp in competencies %}
-              <span class="mk-cv-tag">{{ comp }}</span>
-            {% endfor %}
+      <div class="ob-sticky-rail">
+        {% if competencies %}
+          <div class="ob-sidebar-box">
+            <h3 class="ob-sidebar-box__title">Темы и рубрики</h3>
+            <div class="d-flex flex-wrap gap-2">
+              {% for comp in competencies %}
+                <span class="mk-cv-tag">{{ comp }}</span>
+              {% endfor %}
+            </div>
           </div>
+        {% endif %}
+        <div class="ob-sidebar-box">
+          <h3 class="ob-sidebar-box__title">Редакция</h3>
+          <p class="small text-muted mb-3">
+            Все журналисты, фотографы и колумнисты городского издания «Открытый Белгород».
+          </p>
+          <a href="/avtory/" class="ob-btn w-100">Все авторы издания →</a>
         </div>
-      {% endif %}
-      <div class="ob-sidebar-box">
-        <h3 class="ob-sidebar-box__title">Редакция</h3>
-        <p class="small text-muted mb-3">
-          Все журналисты, фотографы и колумнисты городского издания «Открытый Белгород».
-        </p>
-        <a href="/avtory/" class="ob-btn w-100">Все авторы издания →</a>
       </div>
     </aside>
   </div>

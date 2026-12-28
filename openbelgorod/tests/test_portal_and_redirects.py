@@ -198,7 +198,23 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
     assert client.get(sec.path, HTTP_HOST="ob.infolabs.ru").status_code == 200
     r_art = client.get("/gorod/1521.html", HTTP_HOST="ob.infolabs.ru")
     assert r_art.status_code == 200
-    assert "Текст большого городского репортажа" in r_art.content.decode("utf-8")
+    body_art = r_art.content.decode("utf-8")
+    assert "Текст большого городского репортажа" in body_art
+    assert "geo-capsule" not in body_art
+    assert "мин чтения" in body_art
+
+    # Verify distinct longread & news layouts also render cleanly without duplicate geo_capsule
+    pub1.layout_key = "longread"
+    pub1.save()
+    r_lr = client.get("/gorod/1521.html", HTTP_HOST="ob.infolabs.ru")
+    assert r_lr.status_code == 200
+    assert "ob-longread-masthead" in r_lr.content.decode("utf-8")
+
+    pub1.layout_key = "news"
+    pub1.save()
+    r_nw = client.get("/gorod/1521.html", HTTP_HOST="ob.infolabs.ru")
+    assert r_nw.status_code == 200
+    assert "ob-news-body" in r_nw.content.decode("utf-8")
 
     r_md = client.get("/gorod/1521.md", HTTP_HOST="ob.infolabs.ru")
     assert r_md.status_code == 200

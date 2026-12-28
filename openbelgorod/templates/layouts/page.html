@@ -9,7 +9,9 @@
   <div class="container">
     {% include "partials/breadcrumbs.html" %}
     <div class="ob-kicker">
-      {% if page.parent and not page.parent.is_home %}
+      {% if page.path|ob_is_editorial_page %}
+        Редакция · Открытый Белгород
+      {% elif page.parent and not page.parent.is_home %}
         {{ page.parent.menu_title|default:page.parent.title }} · Открытый Белгород
       {% else %}
         Рубрика издания · Открытый Белгород
@@ -30,7 +32,7 @@
 </section>
 {% endif %}
 
-<div class="py-3">
+<div class="ob-page-blocks py-3">
   {% render_blocks blocks %}
 </div>
 {% endblock %}
