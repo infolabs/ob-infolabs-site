@@ -483,13 +483,28 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     ContentBlock.objects.create(
         entity=contacts_page,
         position=0,
+        block_type="callout",
+        data=block_registry.validate(
+            "callout",
+            {
+                "style": "warning",
+                "title": "Важно: это демонстрационный стенд сетевого СМИ, а не действующее издание",
+                "text": "Сайт не является действующим средством массовой информации.",
+            },
+        ),
+    )
+    ContentBlock.objects.create(
+        entity=contacts_page,
+        position=1,
         block_type="form_embed",
         data=block_registry.validate(
             "form_embed",
-            {"form_slug": editorial_form.slug, "title": "Предложить тему или отправить сообщение"},
+            {"form_slug": editorial_form.slug, "title": "Демонстрация формы обратной связи с антиспам-фильтром"},
         ),
     )
     html_contacts = client.get("/contacts/", HTTP_HOST="ob.infolabs.ru").content.decode("utf-8")
+    assert "Демо-стенд сетевого СМИ · Контактная информация" in html_contacts
+    assert "демонстрационный стенд сетевого СМИ" in html_contacts
     assert 'href="/personal-data/"' in html_contacts
     assert "Политикой обработки персональных данных</a>" in html_contacts
     assert "&lt;a " not in html_contacts and "&lt;/a&gt;" not in html_contacts
