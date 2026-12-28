@@ -741,12 +741,6 @@ html[data-ob-theme="wb"] .ob-icon-btn.is-active {
 }
 
 /* Live News Wire Column */
-@media (min-width: 992px) {
-  .ob-col-divider-start {
-    border-left: 1px solid var(--ob-rule);
-    padding-left: 1.5rem;
-  }
-}
 
 .ob-wire-panel {
   background: var(--ob-card);
