@@ -2558,6 +2558,9 @@ html[data-ob-calm="1"] .ob-hero-vignette {
 .ex-data-mart-container .hide-in-ribbon {
   display: none !important;
 }
+.ex-data-mart-container .ex-ribbons .ex-ribbon {
+  border-radius: 0 var(--ob-radius-sm) var(--ob-radius-sm) 0 !important;
+}
 .ex-data-mart-container .entities.ex-tiles .ex-catalog-item:hover .ex-wrap-thumbnail img {
   transform: scale(1.03) !important;
 }

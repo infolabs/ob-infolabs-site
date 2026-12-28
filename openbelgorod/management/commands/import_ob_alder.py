@@ -609,6 +609,11 @@ class Command(BaseCommand):
             for t in legacy_terms:
                 slug = t["slug"]
                 path = t["path"] or slug
+                sem_rule = (
+                    TermModel.XOR_RULE
+                    if path == "publication-genre/zhanr"
+                    else int(t["semantic_rule"])
+                )
                 pg.execute(
                     f"""
                     INSERT INTO "{term_tbl}"
@@ -618,7 +623,7 @@ class Command(BaseCommand):
                     VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
                     """,
                     [
-                        int(t["id"]), t["name"], slug, path, int(t["semantic_rule"]),
+                        int(t["id"]), t["name"], slug, path, sem_rule,
                         int(t["attributes"]), int(t["specification_mode"]),
                         _parse_dt(t.get("created_at")) or now,
                         _parse_dt(t.get("updated_at")) or now,
@@ -1073,10 +1078,20 @@ class Command(BaseCommand):
         )
 
         # 8. Entity terms (10 949 editorial pairs), relations (3 838), characteristics (67), EntityRelatedDataMart (12)
+        genre_parent = TermModel.objects.filter(path="publication-genre/zhanr").first()
+        genre_children_by_id = (
+            {k.id: k.slug for k in genre_parent.get_children()} if genre_parent else {}
+        )
+        generic_genre_slugs = {"article", "news"}
         term_pairs = 0
         for eid, tids in ent_terms_raw.items():
             if eid in valid_entity_ids:
                 clean_tids = [t for t in tids if t in valid_term_ids]
+                g_tids = [t for t in clean_tids if t in genre_children_by_id]
+                if len(g_tids) > 1:
+                    specific = [t for t in g_tids if genre_children_by_id[t] not in generic_genre_slugs]
+                    keep_g = specific[0] if specific else g_tids[0]
+                    clean_tids = [t for t in clean_tids if t not in genre_children_by_id or t == keep_g]
                 if clean_tids:
                     EntityModel.objects.get(pk=eid).terms.add(*clean_tids)
                     term_pairs += len(clean_tids)
