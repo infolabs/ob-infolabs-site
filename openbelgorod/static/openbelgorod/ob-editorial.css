@@ -2016,6 +2016,21 @@ html[data-ob-calm="1"] .ob-hero-vignette {
   color: var(--ob-ink);
   margin-bottom: 0.38rem;
 }
+.pub-form-consent > label {
+  line-height: 1.5;
+  color: var(--ob-ink-soft) !important;
+}
+.pub-form-consent a {
+  color: var(--ob-navy) !important;
+  font-weight: 600;
+  text-decoration: underline !important;
+  text-decoration-color: rgba(45, 147, 196, 0.55) !important;
+  text-underline-offset: 3px;
+}
+.pub-form-consent a:hover {
+  color: var(--ob-accent) !important;
+  text-decoration-color: currentColor !important;
+}
 .il-form-control {
   display: block;
   width: 100%;

@@ -409,3 +409,38 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     assert r_rnd.status_code == 302
     assert r_rnd["Location"] == "/gorod/1901.html"
     assert "no-store" in r_rnd["Cache-Control"]
+
+    # Verify /contacts/ renders consent privacy-policy link as clickable HTML (no escaped <a ...>)
+    from edw_publisher.forms_builder import get_form_definition_model
+
+    FormDef = get_form_definition_model()
+    editorial_form = FormDef.objects.create(
+        slug="editorial-feedback",
+        title="Написать в редакцию «Открытого Белгорода»",
+        submit_label="Отправить сообщение в редакцию",
+        require_consent=True,
+        consent_label=(
+            "Даю согласие на обработку указанных контактных данных для обратной связи с редакцией "
+            "в соответствии с [Политикой обработки персональных данных](/personal-data/)"
+        ),
+        is_active=True,
+    )
+    contacts_page = Page.objects.create(
+        slug="contacts",
+        title="Контакты",
+        parent=home,
+        is_published=True,
+    )
+    ContentBlock.objects.create(
+        entity=contacts_page,
+        position=0,
+        block_type="form_embed",
+        data=block_registry.validate(
+            "form_embed",
+            {"form_slug": editorial_form.slug, "title": "Предложить тему или отправить сообщение"},
+        ),
+    )
+    html_contacts = client.get("/contacts/", HTTP_HOST="ob.infolabs.ru").content.decode("utf-8")
+    assert 'href="/personal-data/"' in html_contacts
+    assert "Политикой обработки персональных данных</a>" in html_contacts
+    assert "&lt;a " not in html_contacts and "&lt;/a&gt;" not in html_contacts
