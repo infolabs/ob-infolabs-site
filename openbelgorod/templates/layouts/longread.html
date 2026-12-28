@@ -87,7 +87,7 @@
 
       <div class="ob-split-hero__aside">
         {% if hdr_media.has_cover %}
-          <figure class="ob-hero-vignette{% if mood.gradient %} ob-hero-vignette--{{ mood.gradient }}{% endif %}">
+          <figure class="ob-hero-vignette{% if hdr_media.is_square %} ob-hero-vignette--square{% endif %}{% if mood.gradient %} ob-hero-vignette--{{ mood.gradient }}{% endif %}">
             <a class="ob-hero-vignette__frame edw-lightbox-trigger"
                href="{{ hdr_media.full_url }}"
                data-edw-lightbox="entity-figures"

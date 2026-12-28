@@ -451,3 +451,60 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     assert 'href="/personal-data/"' in html_contacts
     assert "Политикой обработки персональных данных</a>" in html_contacts
     assert "&lt;a " not in html_contacts and "&lt;/a&gt;" not in html_contacts
+
+    # Verify restructure_publication_media splits cropped/square thumbnail into right-hand hero & large photo into body
+    from io import BytesIO
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    from django.core.management import call_command
+    from filer.models import Image as FilerImage
+    from PIL import Image as PILImage
+
+    def _make_filer_img(name: str, w: int, h: int, color: tuple[int, int, int]) -> FilerImage:
+        buf = BytesIO()
+        PILImage.new("RGB", (w, h), color).save(buf, format="JPEG")
+        uf = SimpleUploadedFile(name, buf.getvalue(), content_type="image/jpeg")
+        return FilerImage.objects.create(original_filename=name, file=uf)
+
+    im_main = _make_filer_img("volontery_kovid_gl.jpg", 600, 400, (40, 90, 140))
+    im_crop = _make_filer_img("insta_volontery_kovid.jpg", 400, 400, (45, 95, 145))
+
+    pub_dup = Publication.objects.create(
+        id=1902,
+        title="Герои нашего времени: волонтёры",
+        lead="Команды волонтёров помогают жителям региона.",
+        status="published",
+        published_at=now,
+        publish_at=now,
+        section_path="/gorod/",
+    )
+    EntityImageModel = Publication.entityimage_set.rel.related_model
+    EntityImageModel.objects.create(entity=pub_dup, image=im_main, order=1, key="")
+    EntityImageModel.objects.create(entity=pub_dup, image=im_crop, order=8, key="")
+    ContentBlock.objects.create(
+        entity=pub_dup,
+        position=0,
+        block_type="gallery",
+        legacy_ref="entitygallery:1902",
+        data=block_registry.validate("gallery", {"items": [{"file_id": im_main.pk}, {"file_id": im_crop.pk}]}),
+    )
+    ContentBlock.objects.create(
+        entity=pub_dup,
+        position=1,
+        block_type="rich_text",
+        data=block_registry.validate("rich_text", {"html": "<p>Текст репортажа о волонтёрах.</p>"}),
+    )
+
+    call_command("restructure_publication_media")
+
+    b0_after = ContentBlock.objects.get(entity=pub_dup, position=0)
+    assert b0_after.block_type == "figure"
+    assert int(b0_after.data["file_id"]) == im_main.pk
+    ht_ei = EntityImageModel.objects.get(entity=pub_dup, key="hero_thumb")
+    assert ht_ei.image_id == im_crop.pk
+
+    html_dup = client.get("/gorod/1902.html", HTTP_HOST="ob.infolabs.ru").content.decode("utf-8")
+    assert "ob-hero-vignette--square" in html_dup
+    hero_part, body_part = html_dup.split('<article class="ob-article-body">', 1)
+    assert "insta_volontery_kovid" in hero_part
+    assert "volontery_kovid_gl" in body_part
+    assert "insta_volontery_kovid" not in body_part

@@ -234,35 +234,74 @@ def ob_pub_mood(pub) -> dict[str, str]:
     }
 
 
-def _resolve_image_urls(img_or_file) -> tuple[str, str, str]:
-    """Return (full_url, stage_url, thumb_url) safely for a FilerImage or FieldFile."""
+def _resolve_image_urls(img_or_file) -> tuple[str, str, str, bool]:
+    """Return (full_url, stage_url, thumb_url, is_square) safely for a FilerImage or FieldFile."""
     from easy_thumbnails.files import get_thumbnailer
 
     file_field = getattr(img_or_file, "file", img_or_file)
     full_url = getattr(img_or_file, "url", "") or getattr(file_field, "url", "")
+    w = float(getattr(img_or_file, "_width", 0) or getattr(file_field, "width", 0) or 0)
+    h = float(getattr(img_or_file, "_height", 0) or getattr(file_field, "height", 0) or 0)
+    is_square = bool(w > 0 and h > 0 and (0.85 <= (w / h) <= 1.18))
+
     stage_url = full_url
     thumb_url = full_url
     try:
-        th_stage = get_thumbnailer(file_field).get_thumbnail({"size": (760, 520), "crop": "smart", "upscale": True})
+        stage_opts = (
+            {"size": (640, 640), "crop": "center", "upscale": True}
+            if is_square
+            else {"size": (760, 520), "crop": "smart", "upscale": True}
+        )
+        th_stage = get_thumbnailer(file_field).get_thumbnail(stage_opts)
         if th_stage and th_stage.url:
             stage_url = th_stage.url
-        th_small = get_thumbnailer(file_field).get_thumbnail({"size": (320, 220), "crop": "center", "upscale": True})
+        th_small = get_thumbnailer(file_field).get_thumbnail(
+            {"size": (260, 260) if is_square else (320, 220), "crop": "center", "upscale": True}
+        )
         if th_small and th_small.url:
             thumb_url = th_small.url
     except Exception:
         pass
-    return full_url, stage_url, thumb_url
+    return full_url, stage_url, thumb_url, is_square
 
 
 @register.simple_tag(takes_context=True)
 def ob_split_header_media(context, pub, blocks) -> dict:
-    """Promote the leading cover image into Variant 1 Split Header without duplicating it in body blocks."""
+    """Resolve right-hand Split Header thumbnail (dedicated hero_thumb or single leading figure) and body blocks."""
     block_list = list(blocks or ())
     files_map = context.get("files") or {}
+
+    # 1. Dedicated cropped/thumbnail EntityImage (key='hero_thumb') -> render in right hero, keep body_blocks intact!
+    if pub is not None and getattr(pub, "pk", None):
+        hero_ei = (
+            pub.entityimage_set.filter(key="hero_thumb")
+            .select_related("image")
+            .order_by("order", "id")
+            .first()
+        )
+        if hero_ei and getattr(hero_ei, "image", None):
+            im = hero_ei.image
+            full_u, stage_u, thumb_u, is_sq = _resolve_image_urls(im)
+            if full_u:
+                cap = (getattr(im, "default_caption", "") or "").strip()
+                author = (getattr(im, "author", "") or "").strip()
+                alt = (getattr(im, "default_alt_text", "") or cap or getattr(pub, "title", "") or "").strip()
+                return {
+                    "has_cover": True,
+                    "is_square": is_sq,
+                    "full_url": full_u,
+                    "stage_url": stage_u,
+                    "thumb_url": thumb_u,
+                    "caption": cap,
+                    "author": author,
+                    "alt": alt,
+                    "body_blocks": block_list,
+                }
 
     if block_list and getattr(block_list[0], "block_type", "") == "gallery":
         return {
             "has_cover": False,
+            "is_square": False,
             "full_url": "",
             "stage_url": "",
             "thumb_url": "",
@@ -280,10 +319,11 @@ def ob_split_header_media(context, pub, blocks) -> dict:
         if f_obj is None:
             f_obj = ob_cover_file(pub)
         if f_obj is not None:
-            full_u, stage_u, thumb_u = _resolve_image_urls(f_obj)
+            full_u, stage_u, thumb_u, is_sq = _resolve_image_urls(f_obj)
             if full_u:
                 return {
                     "has_cover": True,
+                    "is_square": is_sq,
                     "full_url": full_u,
                     "stage_url": stage_u,
                     "thumb_url": thumb_u,
@@ -302,10 +342,11 @@ def ob_split_header_media(context, pub, blocks) -> dict:
     if pub is not None and getattr(pub, "pk", None):
         first_ei = pub.entityimage_set.select_related("image").order_by("order", "id").first()
         if first_ei and first_ei.image_id not in used_fids and getattr(first_ei, "image", None):
-            full_u, stage_u, thumb_u = _resolve_image_urls(first_ei.image)
+            full_u, stage_u, thumb_u, is_sq = _resolve_image_urls(first_ei.image)
             if full_u:
                 return {
                     "has_cover": True,
+                    "is_square": is_sq,
                     "full_url": full_u,
                     "stage_url": stage_u,
                     "thumb_url": thumb_u,
@@ -317,6 +358,7 @@ def ob_split_header_media(context, pub, blocks) -> dict:
 
     return {
         "has_cover": False,
+        "is_square": False,
         "full_url": "",
         "stage_url": "",
         "thumb_url": "",

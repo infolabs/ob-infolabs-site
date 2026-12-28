@@ -1600,6 +1600,10 @@ class Command(BaseCommand):
         for fslug, ftitle, fpath, fadapter, fdm in feeds_spec:
             Feed.objects.create(slug=fslug, title=ftitle, path=fpath, adapter_key=fadapter, data_mart=fdm, limit=50)
 
+        from django.core.management import call_command
+
+        call_command("restructure_publication_media")
+
         return {
             "filer_folders": len(folders),
             "filer_images": img_count,
