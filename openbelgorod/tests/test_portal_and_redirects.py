@@ -325,6 +325,7 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     assert r_sec.status_code == 200
     html_sec = r_sec.content.decode("utf-8")
     assert 'data-ob-sky-mode="random-static"' in html_sec
+    assert "ob-breadcrumbs__home" in html_sec and "ob-breadcrumbs__home" in html_art
     assert "/random/?section=" in html_sec
     assert "{#" not in html_sec and "#}" not in html_sec
 

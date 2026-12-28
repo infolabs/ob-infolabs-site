@@ -1340,6 +1340,17 @@ html[data-ob-calm="1"] .ob-hero-vignette {
 .ob-breadcrumbs a:hover {
   color: var(--ob-accent);
 }
+.ob-breadcrumbs__home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-0.5px);
+}
+.ob-breadcrumbs__home svg {
+  width: 14.5px;
+  height: 14.5px;
+  display: block;
+}
 
 .ob-page-title {
   font-family: var(--ob-font-serif);

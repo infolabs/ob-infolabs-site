@@ -4,6 +4,15 @@
     {% for label, href in breadcrumbs %}
       {% if forloop.last %}
         <li aria-current="page"><span>{{ label|truncatechars:72 }}</span></li>
+      {% elif forloop.first and href == "/" %}
+        <li>
+          <a class="ob-breadcrumbs__home" href="{{ href }}" aria-label="{{ label|default:'Главная' }}" title="{{ label|default:'Главная' }}">
+            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M2.2 7.2L8 2.4l5.8 4.8"/>
+              <path d="M3.8 6.2V13a.8.8 0 0 0 .8.8h2.1v-3.6h2.6v3.6h2.1a.8.8 0 0 0 .8-.8V6.2"/>
+            </svg>
+          </a>
+        </li>
       {% else %}
         <li><a href="{{ href }}">{{ label }}</a></li>
       {% endif %}
