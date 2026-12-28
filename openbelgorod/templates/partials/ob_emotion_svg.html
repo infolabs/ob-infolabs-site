@@ -1,0 +1,86 @@
+{# Vector SVG rendition of all 11 authentic «Открытый Белгород» mascot emotions (BSD-3-Clause) #}
+{% with emo=emotion|default:"default" %}
+<svg class="ob-emo-svg ob-emo-svg--{{ emo }}" viewBox="0 0 196 178" role="img" aria-label="{{ label|default:'Эмоция редакции' }}" focusable="false">
+  {# Base 'о' and 'б' cyan rings shared across all 11 faces #}
+  <circle class="ob-emo-ring" cx="52" cy="84" r="35" fill="none" stroke="var(--ob-eyes)" stroke-width="16.5"/>
+  <path class="ob-emo-ring" d="M108 84 V51 C108 24 129 14 156 19 C165 20.8 171 23 174 24.5" fill="none" stroke="var(--ob-eyes)" stroke-width="16.5" stroke-linecap="round"/>
+  <circle class="ob-emo-ring" cx="144" cy="84" r="35" fill="none" stroke="var(--ob-eyes)" stroke-width="16.5"/>
+
+  {% if emo == "smirk" %}
+    {# Half-lidded sceptical eyes + side smirk #}
+    <path d="M35 83 H69" stroke="var(--ob-eyes)" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M41 84 A11 11 0 0 0 63 84 Z" fill="var(--ob-eyes)"/>
+    <path d="M127 83 H161" stroke="var(--ob-eyes)" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M133 84 A11 11 0 0 0 155 84 Z" fill="var(--ob-eyes)"/>
+    <path d="M90 146 Q110 147 119 132" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+    <path d="M113 129 L125 135" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+
+  {% elif emo == "cry" %}
+    {# Squeezed > < eyes + teardrop + zigzag mouth #}
+    <path d="M44 75 L61 84 L44 93" fill="none" stroke="var(--ob-eyes)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M152 75 L135 84 L152 93" fill="none" stroke="var(--ob-eyes)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M148 99 C148 99 140 112 140 117 A8 8 0 0 0 156 117 C156 112 148 99 148 99 Z" fill="currentColor"/>
+    <path d="M67 143 L77 134 L87 143 L98 134 L109 143 L119 134 L129 143" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  {% elif emo == "fun" %}
+    {# Happy curved eyes + open mouth + cyan tongue sticking out #}
+    <path d="M40 88 Q52 74 64 88" fill="none" stroke="var(--ob-eyes)" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M132 88 Q144 74 156 88" fill="none" stroke="var(--ob-eyes)" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M72 128 H124 C123 147 112 154 98 154 C84 154 73 147 72 128 Z" fill="currentColor"/>
+    <path d="M86 136 H110 V156 A12 12 0 0 1 86 156 Z" fill="var(--ob-eyes)"/>
+
+  {% elif emo == "angry" %}
+    {# Конфуз: round pupils + clenched teeth pill #}
+    <circle class="ob-pupil" cx="52" cy="84" r="10" fill="var(--ob-eyes)"/>
+    <circle class="ob-pupil" cx="144" cy="84" r="10" fill="var(--ob-eyes)"/>
+    <rect x="68" y="130" width="60" height="22" rx="11" fill="var(--ob-card)" stroke="currentColor" stroke-width="5.5"/>
+    <line x1="72" y1="141" x2="124" y2="141" stroke="currentColor" stroke-width="3.5"/>
+
+  {% elif emo == "nerd" %}
+    {# Умничает: round pupils + horn-rimmed glasses + straight mouth #}
+    <circle class="ob-pupil" cx="52" cy="84" r="9.5" fill="var(--ob-eyes)"/>
+    <circle class="ob-pupil" cx="144" cy="84" r="9.5" fill="var(--ob-eyes)"/>
+    <path d="M10 68 H86 C86 98 73 111 52 111 C31 111 18 98 18 68 M110 68 H186 M110 68 C110 98 123 111 144 111 C165 111 178 98 178 68 M86 76 H110" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="82" y1="141" x2="114" y2="141" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/>
+
+  {% elif emo == "wink" %}
+    {# Подмигивает: left pupil + right wink arc + side smile #}
+    <circle class="ob-pupil" cx="52" cy="84" r="10" fill="var(--ob-eyes)"/>
+    <path d="M132 88 Q144 75 156 88" fill="none" stroke="var(--ob-eyes)" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M90 146 Q110 147 119 132" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+    <path d="M113 129 L125 135" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+
+  {% elif emo == "sad" %}
+    {# Грустный: downward closed eyes + downward frown #}
+    <path d="M40 82 Q52 95 64 82" fill="none" stroke="var(--ob-eyes)" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M132 82 Q144 95 156 82" fill="none" stroke="var(--ob-eyes)" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M78 148 Q98 129 118 148" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+
+  {% elif emo == "happy" %}
+    {# Счастливый: open pupils + side smile with dimple #}
+    <circle class="ob-pupil" cx="52" cy="84" r="10" fill="var(--ob-eyes)"/>
+    <circle class="ob-pupil" cx="144" cy="84" r="10" fill="var(--ob-eyes)"/>
+    <path d="M88 145 Q109 146 119 132" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+    <path d="M113 129 L125 135" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+
+  {% elif emo == "joy" %}
+    {# Радостный: happy eye arcs + wide laughing mouth with white teeth bar #}
+    <path d="M40 88 Q52 74 64 88" fill="none" stroke="var(--ob-eyes)" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M132 88 Q144 74 156 88" fill="none" stroke="var(--ob-eyes)" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M73 130 H123 C122 151 111 159 98 159 C85 159 74 151 73 130 Z" fill="currentColor"/>
+    <rect x="77" y="132" width="42" height="8" rx="2" fill="var(--ob-card)"/>
+
+  {% elif emo == "amaze" %}
+    {# Удивлён: open pupils + surprised dome mouth #}
+    <circle class="ob-pupil" cx="52" cy="84" r="10" fill="var(--ob-eyes)"/>
+    <circle class="ob-pupil" cx="144" cy="84" r="10" fill="var(--ob-eyes)"/>
+    <path d="M76 149 C76 131 86 125 98 125 C110 125 120 131 120 149 C120 153 115 155 98 155 C81 155 76 153 76 149 Z" fill="currentColor"/>
+
+  {% else %}
+    {# Стандартная (default): open pupils + classic warm smile #}
+    <circle class="ob-pupil" cx="52" cy="84" r="10.2" fill="var(--ob-eyes)"/>
+    <circle class="ob-pupil" cx="144" cy="84" r="10.2" fill="var(--ob-eyes)"/>
+    <path d="M77 134 Q98 153 119 134" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/>
+  {% endif %}
+</svg>
+{% endwith %}

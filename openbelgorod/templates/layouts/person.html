@@ -4,8 +4,11 @@
 {% block body_class %}person-profile{% endblock %}
 
 {% block content %}
-<section class="ob-page-header">
-  <div class="container">
+<section class="ob-page-header ob-page-header--skyline">
+  <div class="ob-page-header__skyline" aria-hidden="true">
+    {% include "partials/ob_skyline_svg.html" %}
+  </div>
+  <div class="container position-relative">
     {% include "partials/breadcrumbs.html" %}
     <div class="ob-author-hero">
       {% if photo_url %}

@@ -10,40 +10,95 @@
 {% block content %}
 {% ob_reading_minutes blocks publication.lead as read_mins %}
 {% ob_latest_wire exclude_id=publication.pk limit=6 as wire_items %}
-<section class="ob-page-header ob-news-header">
-  <div class="container">
-    {% include "partials/breadcrumbs.html" %}
-    <div class="ob-article-meta-bar">
-      {% if section %}
-        <a class="ob-kicker ob-kicker--badge mb-0" href="{{ section.path }}">{{ section.menu_title|default:section.title }}</a>
-      {% else %}
-        <a class="ob-kicker ob-kicker--badge mb-0" href="/novosti/">Новости</a>
-      {% endif %}
-      {% if publication.date_published %}
-        <span class="ob-meta-item">
-          <i class="fa fa-calendar-o" aria-hidden="true"></i>
-          <time datetime="{{ publication.date_published|date:'Y-m-d' }}">{{ publication.date_published|date:"d E Y" }}</time>
-        </span>
-      {% endif %}
-      <span class="ob-meta-item">
-        <i class="fa fa-clock-o" aria-hidden="true"></i>
-        <span>{{ read_mins }}&nbsp;мин</span>
-      </span>
-      {% if publication.statistic %}
-        <span class="ob-meta-item">
-          <i class="fa fa-eye" aria-hidden="true"></i>
-          <span>{{ publication.statistic }}</span>
-        </span>
-      {% endif %}
-      {% if preview %}
-        <span class="badge text-bg-warning">Предпросмотр ({{ publication.get_status_display }})</span>
-      {% endif %}
-    </div>
+{% ob_pub_mood publication as mood %}
+{% ob_split_header_media publication blocks as hdr_media %}
 
-    <h1 class="ob-page-title ob-news-headline">{{ publication.title|ob_accent_quotes }}</h1>
-    {% if publication.subtitle and publication.subtitle != publication.lead and publication.subtitle != publication.title %}
-      <p class="ob-page-lead">{{ publication.subtitle }}</p>
-    {% endif %}
+<section class="ob-page-header ob-page-header--skyline ob-news-header">
+  <div class="ob-page-header__skyline" aria-hidden="true">
+    {% include "partials/ob_skyline_svg.html" %}
+  </div>
+  <div class="container position-relative">
+    <div class="ob-split-hero{% if hdr_media.has_cover %} ob-split-hero--with-media{% endif %}">
+      <div class="ob-split-hero__text">
+        {% include "partials/breadcrumbs.html" %}
+        <div class="ob-article-meta-bar">
+          {% if section %}
+            <a class="ob-kicker ob-kicker--badge mb-0" href="{{ section.path }}">
+              {% if mood.microrubric %}{% include "partials/ob_microrubric_svg.html" with icon=mood.microrubric %}{% endif %}
+              <span>{{ section.menu_title|default:section.title }}</span>
+            </a>
+          {% else %}
+            <a class="ob-kicker ob-kicker--badge mb-0" href="/novosti/">Новости</a>
+          {% endif %}
+          {% if publication.date_published %}
+            <span class="ob-meta-item">
+              <i class="fa fa-calendar-o" aria-hidden="true"></i>
+              <time datetime="{{ publication.date_published|date:'Y-m-d' }}">{{ publication.date_published|date:"d E Y" }}</time>
+            </span>
+          {% endif %}
+          <span class="ob-meta-item">
+            <i class="fa fa-clock-o" aria-hidden="true"></i>
+            <span>{{ read_mins }}&nbsp;мин</span>
+          </span>
+          {% if publication.statistic %}
+            <span class="ob-meta-item">
+              <i class="fa fa-eye" aria-hidden="true"></i>
+              <span>{{ publication.statistic }}</span>
+            </span>
+          {% endif %}
+          <a class="ob-meta-lucky" href="/random/?exclude={{ publication.pk }}" title="Случайная статья из архива">
+            {% include "partials/ob_microrubric_svg.html" with icon="die" %}
+            <span>Мне повезёт!</span>
+          </a>
+          {% if preview %}
+            <span class="badge text-bg-warning">Предпросмотр ({{ publication.get_status_display }})</span>
+          {% endif %}
+        </div>
+
+        <h1 class="ob-page-title ob-news-headline">{{ publication.title|ob_accent_quotes }}</h1>
+
+        {% if publication.subtitle and publication.subtitle != publication.lead and publication.subtitle != publication.title %}
+          <p class="ob-page-lead">{{ publication.subtitle }}</p>
+        {% elif publication.lead and publication.lead != publication.title %}
+          <p class="ob-page-lead">{{ publication.lead }}</p>
+        {% endif %}
+      </div>
+
+      <div class="ob-split-hero__aside">
+        {% if hdr_media.has_cover %}
+          <figure class="ob-hero-vignette{% if mood.gradient %} ob-hero-vignette--{{ mood.gradient }}{% endif %}">
+            <a class="ob-hero-vignette__frame edw-lightbox-trigger"
+               href="{{ hdr_media.full_url }}"
+               data-edw-lightbox="entity-figures"
+               data-full-src="{{ hdr_media.full_url }}"
+               data-thumb-src="{{ hdr_media.thumb_url }}"
+               data-caption="{{ hdr_media.caption }}"
+               data-author="{{ hdr_media.author }}"
+               data-alt="{{ hdr_media.alt }}"
+               aria-label="Открыть иллюстрацию в полном размере">
+              <img src="{{ hdr_media.stage_url }}" alt="{{ hdr_media.alt }}" loading="eager">
+              <span class="ob-hero-vignette__tint" aria-hidden="true"></span>
+              <span class="edw-figure__zoom" aria-hidden="true">⤢</span>
+            </a>
+            <div class="ob-emo-medallion" title="Эмоция материала: {{ mood.emotion_label }}">
+              {% include "partials/ob_emotion_svg.html" with emotion=mood.emotion label=mood.emotion_label %}
+            </div>
+            {% if hdr_media.caption or hdr_media.author %}
+              <figcaption class="ob-hero-vignette__cap">
+                {{ hdr_media.caption }}{% if hdr_media.caption and hdr_media.author %} · {% endif %}{% if hdr_media.author %}Фото: {{ hdr_media.author }}{% endif %}
+              </figcaption>
+            {% endif %}
+          </figure>
+        {% else %}
+          <div class="ob-emo-standalone" title="Эмоция материала: {{ mood.emotion_label }}">
+            <div class="ob-emo-medallion ob-emo-medallion--lg">
+              {% include "partials/ob_emotion_svg.html" with emotion=mood.emotion label=mood.emotion_label %}
+            </div>
+            <span class="ob-emo-standalone__label">{{ mood.emotion_label }}</span>
+          </div>
+        {% endif %}
+      </div>
+    </div>
   </div>
 </section>
 
@@ -51,11 +106,11 @@
   <div class="row g-4">
     <div class="col-lg-8">
       <article class="ob-article-body ob-news-body">
-        {% if publication.lead and publication.lead != publication.title %}
+        {% if publication.subtitle and publication.lead and publication.subtitle != publication.lead and publication.lead != publication.title %}
           <p class="ob-article-lead">{{ publication.lead }}</p>
         {% endif %}
 
-        {% render_blocks blocks %}
+        {% render_blocks hdr_media.body_blocks %}
 
         {% if publication.erid %}
           <div class="ob-erid-note">Реклама · ERID: {{ publication.erid }}</div>

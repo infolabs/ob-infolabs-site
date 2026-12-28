@@ -1,8 +1,11 @@
 {% extends "base.html" %}
 
 {% block content %}
-<section class="ob-page-header">
-  <div class="container">
+<section class="ob-page-header ob-page-header--skyline">
+  <div class="ob-page-header__skyline" aria-hidden="true">
+    {% include "partials/ob_skyline_svg.html" %}
+  </div>
+  <div class="container position-relative">
     <div class="ob-kicker">Ошибка 404 · Открытый Белгород</div>
     <h1 class="ob-page-title">Страница не найдена</h1>
     <p class="ob-page-lead">Возможно, ссылка устарела или материал находится в другом разделе. Воспользуйтесь умным поиском по архиву или вернитесь на главную полосу.</p>

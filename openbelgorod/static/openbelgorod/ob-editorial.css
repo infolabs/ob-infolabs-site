@@ -57,7 +57,8 @@
   --edw-gal-on-accent: #FFFFFF;
   --edw-gal-radius: 12px;
   --edw-gal-radius-sm: 8px;
-  --ob-figure-max-h: min(80vh, calc(100svh - 116px));
+  --ob-figure-max-h: min(50vh, 380px);
+  --ob-gallery-max-h: min(56vh, 430px);
 }
 
 /* ГОСТ Р 52872 Root Font Scaling */
@@ -338,11 +339,80 @@ html[data-ob-theme="wb"] .ob-a11y-btn.is-active {
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
+  color: var(--ob-ink);
 }
+.ob-brand:hover {
+  color: var(--ob-ink);
+}
+.ob-brand__svg,
 .ob-brand__img {
   height: 44px;
   width: auto;
   display: block;
+}
+.ob-brand__svg .ob-pupil,
+.ob-emo-svg .ob-pupil {
+  transition: transform 0.14s ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ob-brand__svg.is-blinking .ob-pupil,
+.ob-emo-svg.is-blinking .ob-pupil {
+  transform: scaleY(0.14) !important;
+}
+
+.ob-lucky-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.14rem 0.56rem;
+  border-radius: 999px;
+  border: 1px solid var(--ob-rule);
+  background: var(--ob-card);
+  color: var(--ob-ink) !important;
+  font-weight: 600 !important;
+  font-size: 0.77rem;
+}
+.ob-lucky-top svg {
+  width: 15px;
+  height: 15px;
+  color: var(--ob-eyes);
+}
+.ob-lucky-top:hover {
+  border-color: var(--ob-eyes);
+  color: var(--ob-accent) !important;
+}
+
+.ob-lucky-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.48rem 0.98rem;
+  border-radius: 8px;
+  border: 1px solid var(--ob-rule-strong);
+  background: var(--ob-card);
+  color: var(--ob-ink);
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(13, 41, 60, 0.05);
+}
+.ob-lucky-btn svg {
+  width: 18px;
+  height: 18px;
+  color: var(--ob-eyes);
+  transition: transform 0.28s ease;
+}
+.ob-lucky-btn:hover {
+  background: var(--ob-navy);
+  border-color: var(--ob-navy);
+  color: #FFFFFF;
+}
+.ob-lucky-btn:hover svg {
+  color: #7BD4F0;
+  transform: rotate(22deg);
 }
 html[data-ob-theme="wb"] .ob-brand__img--default,
 html[data-ob-theme="blue"] .ob-brand__img--default {
@@ -607,6 +677,7 @@ html[data-ob-theme="wb"] .ob-icon-btn.is-active {
   box-shadow: 0 10px 26px rgba(13, 41, 60, 0.07);
 }
 .ob-card__media {
+  position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   background: var(--ob-paper-alt);
@@ -727,6 +798,7 @@ html[data-ob-theme="wb"] .ob-icon-btn.is-active {
   flex-direction: column;
 }
 .ob-special-card__media {
+  position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--ob-paper-alt);
@@ -818,12 +890,393 @@ html[data-ob-theme="wb"] .ob-icon-btn.is-active {
 }
 
 /* ==========================================================================
-   4. Inner Section Headers, Breadcrumbs, Sub-rubrics & Longread Articles
+   4. Belgorod Skyline Panorama, Emotional «об» Medallions & Split Article Hero
    ========================================================================== */
+@keyframes obWheelSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.ob-skyline-svg .ob-skyline__wheel {
+  animation: obWheelSpin 84s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ob-skyline-svg .ob-skyline__wheel {
+    animation: none !important;
+  }
+}
+html[data-ob-calm="1"] .ob-skyline-svg .ob-skyline__wheel {
+  animation: none !important;
+}
+
+/* Front-page Interactive «Белый город» Panorama & Micro-Rubric Strip */
+.ob-city-hero {
+  position: relative;
+  background: linear-gradient(180deg, var(--ob-card) 0%, var(--ob-paper) 100%);
+  border-bottom: 1px solid var(--ob-rule);
+  padding: 1.05rem 0 1.25rem;
+  overflow: hidden;
+}
+.ob-city-hero__skyline {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: var(--ob-ink);
+  opacity: 0.16;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+html[data-ob-theme="bw"] .ob-city-hero__skyline { opacity: 0.24; }
+html[data-ob-theme="wb"] .ob-city-hero__skyline { opacity: 0.22; }
+.ob-city-hero__skyline .ob-skyline-svg {
+  width: 100%;
+  min-width: 980px;
+  height: 100%;
+  max-height: 175px;
+}
+
+.ob-city-hero__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ob-city-hero__micro-track {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0.15rem 0.1rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ob-city-hero__micro-track::-webkit-scrollbar {
+  display: none;
+}
+
+.ob-micro-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.34rem 0.8rem 0.34rem 0.38rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid var(--ob-rule);
+  white-space: nowrap;
+  flex-shrink: 0;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+html[data-ob-theme="wb"] .ob-micro-chip {
+  background: rgba(21, 26, 31, 0.9);
+}
+html[data-ob-theme="blue"] .ob-micro-chip {
+  background: var(--ob-card);
+}
+.ob-micro-chip:hover {
+  border-color: var(--ob-eyes);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(13, 41, 60, 0.08);
+}
+.ob-micro-chip__icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--ob-rule);
+  background: var(--ob-paper);
+  color: var(--ob-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ob-micro-chip__icon svg {
+  width: 16px;
+  height: 16px;
+}
+.ob-micro-chip:hover .ob-micro-chip__icon {
+  border-color: var(--ob-eyes);
+  background: var(--ob-eyes-soft);
+}
+.ob-micro-chip__label {
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--ob-ink);
+}
+
+/* Inner Page Header with Belgorod Architectural Panorama Background */
 .ob-page-header {
+  position: relative;
   background: var(--ob-card);
   border-bottom: 1px solid var(--ob-rule);
   padding: 1.65rem 0 1.85rem;
+  overflow: hidden;
+}
+
+.ob-page-header__skyline {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  top: 0;
+  width: min(100%, 1080px);
+  pointer-events: none;
+  color: var(--ob-ink);
+  opacity: 0.145;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.22) 26%, rgba(0, 0, 0, 0.92) 66%, #000000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.22) 26%, rgba(0, 0, 0, 0.92) 66%, #000000 100%);
+}
+html[data-ob-theme="bw"] .ob-page-header__skyline { opacity: 0.22; }
+html[data-ob-theme="wb"] .ob-page-header__skyline { opacity: 0.2; }
+html[data-ob-calm="1"] .ob-page-header__skyline,
+html[data-ob-calm="1"] .ob-city-hero__skyline {
+  display: none !important;
+}
+.ob-page-header__skyline .ob-skyline-svg {
+  width: 100%;
+  height: 100%;
+  max-height: 205px;
+}
+
+.ob-rubric-header-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+.ob-rubric-header-grid__main {
+  flex: 1 1 540px;
+  min-width: 0;
+}
+.ob-rubric-header-grid__actions {
+  flex-shrink: 0;
+  padding-top: 0.25rem;
+}
+
+.ob-micro-emblem {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ob-eyes);
+  background: var(--ob-paper);
+  color: var(--ob-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.ob-micro-emblem svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Variant 1: Journal Split Article Header + Compact Cover Vignette + «об» Medallion */
+.ob-split-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.5rem 2.25rem;
+}
+.ob-split-hero--with-media {
+  grid-template-columns: minmax(0, 1fr) 360px;
+}
+@media (max-width: 991.98px) {
+  .ob-split-hero,
+  .ob-split-hero--with-media {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ob-split-hero__text {
+  min-width: 0;
+}
+.ob-split-hero__aside {
+  min-width: 0;
+}
+
+.ob-meta-lucky {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.16rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid var(--ob-rule);
+  background: var(--ob-paper);
+  font-size: 0.77rem;
+  font-weight: 600;
+  color: var(--ob-ink);
+}
+.ob-meta-lucky svg {
+  width: 14px;
+  height: 14px;
+  color: var(--ob-eyes);
+}
+.ob-meta-lucky:hover {
+  border-color: var(--ob-eyes);
+  color: var(--ob-accent);
+}
+
+.ob-hero-vignette {
+  position: relative;
+  margin: 0;
+  max-width: 400px;
+}
+.ob-hero-vignette__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10.6;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2px solid var(--ob-rule);
+  background: var(--ob-paper-alt);
+  box-shadow: 0 12px 28px rgba(13, 41, 60, 0.11);
+}
+.ob-hero-vignette__frame img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 22%;
+  display: block;
+  transition: transform 0.36s ease;
+}
+.ob-hero-vignette__frame:hover img {
+  transform: scale(1.035);
+}
+.ob-hero-vignette__tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.18;
+  mix-blend-mode: multiply;
+}
+.ob-hero-vignette--gradient-1 .ob-hero-vignette__frame { border-color: rgba(45, 147, 196, 0.6); }
+.ob-hero-vignette--gradient-1 .ob-hero-vignette__tint { background: linear-gradient(135deg, #0033FF 0%, #00D4FF 100%); }
+.ob-hero-vignette--gradient-2 .ob-hero-vignette__frame { border-color: rgba(245, 130, 32, 0.6); }
+.ob-hero-vignette--gradient-2 .ob-hero-vignette__tint { background: linear-gradient(135deg, #FF9900 0%, #FF0066 100%); }
+.ob-hero-vignette--gradient-3 .ob-hero-vignette__frame { border-color: rgba(180, 48, 196, 0.55); }
+.ob-hero-vignette--gradient-3 .ob-hero-vignette__tint { background: linear-gradient(135deg, #FF2A55 0%, #9800FF 100%); }
+.ob-hero-vignette--gradient-4 .ob-hero-vignette__frame { border-color: rgba(20, 140, 110, 0.55); }
+.ob-hero-vignette--gradient-4 .ob-hero-vignette__tint { background: linear-gradient(135deg, #001F97 0%, #019405 100%); }
+
+.ob-hero-vignette__cap {
+  margin-top: 0.5rem;
+  padding-left: 3.1rem;
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: var(--ob-muted);
+}
+
+/* Porcelain Circular «об» Emotional Mascot Medallion */
+.ob-emo-medallion {
+  position: absolute;
+  left: -14px;
+  bottom: -12px;
+  z-index: 5;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--ob-card);
+  color: var(--ob-ink);
+  border: 2px solid var(--ob-rule);
+  box-shadow: 0 8px 20px rgba(13, 41, 60, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px;
+  transition: transform 0.22s ease, border-color 0.18s ease;
+}
+.ob-hero-vignette:hover .ob-emo-medallion {
+  transform: scale(1.06) rotate(-3deg);
+  border-color: var(--ob-eyes);
+}
+@media (max-width: 575.98px) {
+  .ob-emo-medallion {
+    left: 10px;
+    bottom: 10px;
+    width: 52px;
+    height: 52px;
+  }
+  .ob-hero-vignette__cap {
+    padding-left: 0.25rem;
+  }
+}
+
+.ob-emo-medallion--lg {
+  position: static;
+  width: 78px;
+  height: 78px;
+  padding: 12px;
+}
+
+.ob-emo-standalone {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+}
+.ob-emo-standalone__label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ob-muted);
+}
+
+.ob-emo-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Emotional Mini-Badges & Mood Borders on Editorial Cards */
+.ob-card-emo {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--ob-card);
+  color: var(--ob-ink);
+  border: 1.5px solid var(--ob-rule);
+  box-shadow: 0 4px 12px rgba(13, 41, 60, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5.5px;
+  transition: transform 0.2s ease;
+}
+.ob-card-emo--lead {
+  width: 48px;
+  height: 48px;
+  left: 14px;
+  bottom: 14px;
+  padding: 7px;
+}
+.ob-card:hover .ob-card-emo,
+.ob-lead-card:hover .ob-card-emo,
+.ob-special-card:hover .ob-card-emo {
+  transform: scale(1.08);
+  border-color: var(--ob-eyes);
+}
+.ob-card--gradient-1 { border-top: 3px solid #2D93C4; }
+.ob-card--gradient-2 { border-top: 3px solid #E67E22; }
+.ob-card--gradient-3 { border-top: 3px solid #C43B78; }
+.ob-card--gradient-4 { border-top: 3px solid #1E8C6E; }
+
+html[data-ob-calm="1"] .ob-hero-vignette {
+  display: none !important;
 }
 
 .ob-breadcrumbs {
@@ -1227,7 +1680,7 @@ html[data-ob-theme="wb"] .ob-icon-btn.is-active {
 
 /* Gallery Stage Viewport Synchronization (1 303 blocks) */
 .edw-gallery__stage {
-  max-height: var(--ob-figure-max-h);
+  max-height: var(--ob-gallery-max-h);
 }
 
 /* Responsive Video & Map Embeds (.blk-embed — 43 blocks) */

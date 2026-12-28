@@ -5,6 +5,32 @@
 
 {% block content %}
 {% ob_frontpage_data as fp %}
+
+{# === ФИРМЕННАЯ ИНТЕРАКТИВНАЯ ПАНОРАМА «БЕЛЫЙ ГОРОД» И МИКРОРУБРИКИ === #}
+<section class="ob-city-hero" data-ob-sky-scene aria-label="Спецрубрики «Открытого Белгорода»">
+  <div class="ob-city-hero__skyline" aria-hidden="true">
+    {% include "partials/ob_skyline_svg.html" with interactive=1 %}
+  </div>
+  <div class="container position-relative">
+    <div class="ob-city-hero__inner">
+      <div class="ob-city-hero__micro-track" role="navigation" aria-label="Фирменные микрорубрики">
+        {% for m_url, m_title, m_icon in ob_microrubric_strip %}
+          <a class="ob-micro-chip" href="{{ m_url }}">
+            <span class="ob-micro-chip__icon">
+              {% include "partials/ob_microrubric_svg.html" with icon=m_icon %}
+            </span>
+            <span class="ob-micro-chip__label">{{ m_title }}</span>
+          </a>
+        {% endfor %}
+      </div>
+      <a class="ob-lucky-btn ob-lucky-btn--hero" href="/random/" title="Открыть случайную интересную историю из архива">
+        {% include "partials/ob_microrubric_svg.html" with icon="die" %}
+        <span>Мне повезёт!</span>
+      </a>
+    </div>
+  </div>
+</section>
+
 <div class="ob-frontpage">
   <div class="container">
     <h1 class="visually-hidden">Открытый Белгород — главная полоса городской интернет-газеты</h1>
@@ -15,31 +41,38 @@
         {% if fp.lead %}
           {% ob_rubric_info fp.lead as lead_rub %}
           {% ob_cover_file fp.lead as lead_img %}
-          <article class="ob-lead-card mb-4">
+          {% ob_pub_mood fp.lead as lead_mood %}
+          <article class="ob-lead-card{% if lead_mood.gradient %} ob-card--{{ lead_mood.gradient }}{% endif %} mb-4">
             <a class="ob-lead-card__media" href="{{ fp.lead.get_detail_url }}">
               {% if lead_img %}
-                {% thumbnail lead_img "960x600" crop="center" upscale="True" as th %}
+                {% thumbnail lead_img "960x540" crop="center" upscale="True" as th %}
                 <img src="{% if th %}{{ th.url }}{% else %}{{ lead_img.url }}{% endif %}" alt="{{ fp.lead.title }}">
               {% else %}
                 <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ fp.lead.title }}">
               {% endif %}
+              <span class="ob-card-emo ob-card-emo--lead" title="Эмоция материала: {{ lead_mood.emotion_label }}">
+                {% include "partials/ob_emotion_svg.html" with emotion=lead_mood.emotion label=lead_mood.emotion_label %}
+              </span>
             </a>
             <div class="ob-lead-card__body">
-              <a class="ob-kicker ob-kicker--badge" href="{{ lead_rub.url }}">{{ lead_rub.label }}</a>
+              <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <a class="ob-kicker ob-kicker--badge mb-0" href="{{ lead_rub.url }}">
+                  {% if lead_mood.microrubric %}{% include "partials/ob_microrubric_svg.html" with icon=lead_mood.microrubric %}{% endif %}
+                  <span>{{ lead_rub.label }}</span>
+                </a>
+                {% if fp.lead.date_published %}
+                  <time class="small text-muted" datetime="{{ fp.lead.date_published|date:'Y-m-d' }}">{{ fp.lead.date_published|date:"d E Y" }}</time>
+                {% endif %}
+                {% if fp.lead.statistic %}
+                  <span class="small text-muted"><i class="fa fa-eye me-1" aria-hidden="true"></i>{{ fp.lead.statistic }}</span>
+                {% endif %}
+              </div>
               <h2 class="ob-lead-card__title">
                 <a href="{{ fp.lead.get_detail_url }}">{{ fp.lead.title|ob_accent_quotes }}</a>
               </h2>
               {% if fp.lead.lead or fp.lead.subtitle %}
-                <p class="ob-lead-card__lead">{{ fp.lead.lead|default:fp.lead.subtitle|truncatechars:220 }}</p>
+                <p class="ob-lead-card__lead mb-0">{{ fp.lead.lead|default:fp.lead.subtitle|truncatechars:210 }}</p>
               {% endif %}
-              <div class="ob-card-meta">
-                {% if fp.lead.date_published %}
-                  <time datetime="{{ fp.lead.date_published|date:'Y-m-d' }}">{{ fp.lead.date_published|date:"d E Y" }}</time>
-                {% endif %}
-                {% if fp.lead.statistic %}
-                  <span><i class="fa fa-eye me-1" aria-hidden="true"></i>{{ fp.lead.statistic }}</span>
-                {% endif %}
-              </div>
             </div>
           </article>
         {% endif %}
@@ -49,8 +82,9 @@
             {% for item in fp.subleads %}
               {% ob_rubric_info item as rub %}
               {% ob_cover_file item as c_img %}
+              {% ob_pub_mood item as c_mood %}
               <div class="col-md-6">
-                <article class="ob-card">
+                <article class="ob-card{% if c_mood.gradient %} ob-card--{{ c_mood.gradient }}{% endif %}">
                   <a class="ob-card__media" href="{{ item.get_detail_url }}">
                     {% if c_img %}
                       {% thumbnail c_img "640x400" crop="center" upscale="True" as th %}
@@ -58,6 +92,9 @@
                     {% else %}
                       <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ item.title }}" loading="lazy">
                     {% endif %}
+                    <span class="ob-card-emo" title="Эмоция материала: {{ c_mood.emotion_label }}">
+                      {% include "partials/ob_emotion_svg.html" with emotion=c_mood.emotion label=c_mood.emotion_label %}
+                    </span>
                   </a>
                   <div class="ob-card__body">
                     <a class="ob-kicker" href="{{ rub.url }}">{{ rub.label }}</a>
@@ -65,7 +102,7 @@
                       <a href="{{ item.get_detail_url }}">{{ item.title|ob_accent_quotes }}</a>
                     </h3>
                     {% if item.subtitle or item.lead %}
-                      <p class="ob-card__excerpt">{{ item.subtitle|default:item.lead|truncatechars:130 }}</p>
+                      <p class="ob-card__excerpt">{{ item.subtitle|default:item.lead|truncatechars:125 }}</p>
                     {% endif %}
                     <div class="ob-card-meta">
                       {% if item.date_published %}
@@ -119,6 +156,8 @@
       <div class="row g-3">
         {% for sp in fp.specials %}
           {% ob_cover_file sp.pub as sp_img %}
+          {% ob_pub_mood sp.pub as sp_mood %}
+          {% with sp_icon=sp.rubric_url|ob_page_micro_icon %}
           <div class="col-sm-6 col-xl-3">
             <article class="ob-special-card">
               <a class="ob-special-card__media" href="{{ sp.pub.get_detail_url }}">
@@ -128,9 +167,15 @@
                 {% else %}
                   <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ sp.pub.title }}" loading="lazy">
                 {% endif %}
+                <span class="ob-card-emo" title="Эмоция материала: {{ sp_mood.emotion_label }}">
+                  {% include "partials/ob_emotion_svg.html" with emotion=sp_mood.emotion label=sp_mood.emotion_label %}
+                </span>
               </a>
               <div class="ob-special-card__body">
-                <a class="ob-kicker ob-kicker--badge align-self-start" href="{{ sp.rubric_url }}">{{ sp.badge }}</a>
+                <a class="ob-kicker ob-kicker--badge align-self-start" href="{{ sp.rubric_url }}">
+                  {% if sp_icon %}{% include "partials/ob_microrubric_svg.html" with icon=sp_icon %}{% endif %}
+                  <span>{{ sp.badge }}</span>
+                </a>
                 <h3 class="ob-special-card__title">
                   <a href="{{ sp.pub.get_detail_url }}">{{ sp.pub.title|ob_accent_quotes }}</a>
                 </h3>
@@ -145,6 +190,7 @@
               </div>
             </article>
           </div>
+          {% endwith %}
         {% endfor %}
       </div>
     {% endif %}
@@ -160,8 +206,9 @@
           {% for feat in fp.features %}
             {% ob_rubric_info feat as f_rub %}
             {% ob_cover_file feat as f_img %}
+            {% ob_pub_mood feat as f_mood %}
             <div class="col-md-6">
-              <article class="ob-card">
+              <article class="ob-card{% if f_mood.gradient %} ob-card--{{ f_mood.gradient }}{% endif %}">
                 <a class="ob-card__media" href="{{ feat.get_detail_url }}">
                   {% if f_img %}
                     {% thumbnail f_img "640x400" crop="center" upscale="True" as th %}
@@ -169,6 +216,9 @@
                   {% else %}
                     <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ feat.title }}" loading="lazy">
                   {% endif %}
+                  <span class="ob-card-emo" title="Эмоция материала: {{ f_mood.emotion_label }}">
+                    {% include "partials/ob_emotion_svg.html" with emotion=f_mood.emotion label=f_mood.emotion_label %}
+                  </span>
                 </a>
                 <div class="ob-card__body">
                   <a class="ob-kicker" href="{{ f_rub.url }}">{{ f_rub.label }}</a>

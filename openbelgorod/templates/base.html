@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="{% static 'openbelgorod/fonts/fonts.css' %}?v=1">
 <link rel="stylesheet" href="{% static 'lib/font-awesome/css/font-awesome.min.css' %}">
 <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
-<link rel="stylesheet" href="{% static 'openbelgorod/ob-editorial.css' %}?v=4">
+<link rel="stylesheet" href="{% static 'openbelgorod/ob-editorial.css' %}?v=5">
 {% endblock %}
 
 {% block header %}
@@ -62,6 +62,10 @@
         <span>Белгородская область</span>
       </div>
       <div class="ob-masthead-links">
+        <a class="ob-lucky-top" href="/random/" title="Открыть случайную публикацию из архива">
+          {% include "partials/ob_microrubric_svg.html" with icon="die" %}
+          <span>Мне повезёт!</span>
+        </a>
         <a href="/rekomenduem/">Рекомендуем</a>
         <a href="/chitaemoe/">Читаемое</a>
         <a href="/avtory/">Авторы</a>
@@ -74,7 +78,17 @@
   <div class="ob-navbar">
     <div class="container ob-navbar__inner">
       <a class="ob-brand" href="/" aria-label="Открытый Белгород — на главную">
-        <img class="ob-brand__img ob-brand__img--default" src="{% static 'openbelgorod/brand/logo-openbelgorod.svg' %}" alt="Открытый Белгород">
+        <svg class="ob-brand__svg" viewBox="0 0 460 156" role="img" aria-label="Открытый Белгород" focusable="false">
+          <circle cx="52" cy="84" r="36" fill="none" stroke="var(--ob-eyes)" stroke-width="17"/>
+          <circle class="ob-pupil" cx="52" cy="84" r="10.5" fill="var(--ob-eyes)"/>
+          <path d="M107 84 V52 C107 24 129 14 156 19 C165 20.8 171 23 174 24.5" fill="none" stroke="var(--ob-eyes)" stroke-width="17" stroke-linecap="round"/>
+          <circle cx="143" cy="84" r="36" fill="none" stroke="var(--ob-eyes)" stroke-width="17"/>
+          <circle class="ob-pupil" cx="143" cy="84" r="10.5" fill="var(--ob-eyes)"/>
+          <path d="M77 134 Q97.5 153 118 134" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round"/>
+          <text x="208" y="75" font-family="'Golos Text', 'PT Sans', Arial, sans-serif" font-size="37" font-weight="500" letter-spacing="1.6" fill="currentColor">ОТКРЫТЫИ</text>
+          <rect x="424" y="38" width="21" height="5" rx="2.5" fill="var(--ob-eyes)"/>
+          <text x="207" y="121" font-family="'Golos Text', 'PT Sans', Arial, sans-serif" font-size="40.5" font-weight="700" letter-spacing="0.8" fill="currentColor">БЕЛГОРОД</text>
+        </svg>
       </a>
 
       <nav aria-label="Основные рубрики">
@@ -270,5 +284,5 @@
 {% block scripts %}
 <script src="{% static 'edw_publisher/forms.js' %}?v=3" defer></script>
 <script src="{% static 'edw_publisher/gallery.js' %}?v=1" defer></script>
-<script src="{% static 'openbelgorod/site.js' %}?v=4" defer></script>
+<script src="{% static 'openbelgorod/site.js' %}?v=5" defer></script>
 {% endblock %}

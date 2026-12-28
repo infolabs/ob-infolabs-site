@@ -1,0 +1,164 @@
+{# Authentic architectural line-art panorama of Belgorod («Белый город»):
+   Ferris wheel, Prince Vladimir monument on Kharkovskaya Gora, broken-ring sun,
+   city trees & vintage streetlamp, «Небосвод Белогорья» hot-air balloons,
+   domed belfry rotonda, modern city blocks, and Chalk Hills (Меловые горы). #}
+<svg class="ob-skyline-svg{% if interactive %} ob-skyline-svg--interactive{% endif %}"
+     viewBox="0 0 1200 220"
+     preserveAspectRatio="xMaxYMax slice"
+     aria-hidden="true"
+     focusable="false">
+  <g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+    {# Ground horizon line #}
+    <line x1="0" y1="204" x2="1200" y2="204" stroke-width="1.6"/>
+
+    {# 1. Ferris Wheel (slow ambient rotation around hub 82, 134) #}
+    <g class="ob-skyline__wheel-stand">
+      <path d="M52 204 L82 134 L112 204"/>
+      <circle cx="82" cy="134" r="6" fill="var(--ob-paper)"/>
+    </g>
+    <g class="ob-skyline__wheel" style="transform-origin: 82px 134px;">
+      <circle cx="82" cy="134" r="54"/>
+      <circle cx="82" cy="134" r="45" stroke-width="1.15"/>
+      <line x1="82" y1="80" x2="82" y2="188"/>
+      <line x1="28" y1="134" x2="136" y2="134"/>
+      <line x1="43.8" y1="95.8" x2="120.2" y2="172.2"/>
+      <line x1="120.2" y1="95.8" x2="43.8" y2="172.2"/>
+      <line x1="55" y1="87.2" x2="109" y2="180.8" stroke-width="1.1"/>
+      <line x1="109" y1="87.2" x2="55" y2="180.8" stroke-width="1.1"/>
+      {# Gondola cabins #}
+      <circle cx="82" cy="76" r="4.2" fill="var(--ob-card)"/>
+      <circle cx="123" cy="93" r="4.2" fill="var(--ob-card)"/>
+      <circle cx="140" cy="134" r="4.2" fill="var(--ob-card)"/>
+      <circle cx="123" cy="175" r="4.2" fill="var(--ob-card)"/>
+      <circle cx="82" cy="192" r="4.2" fill="var(--ob-card)"/>
+      <circle cx="41" cy="175" r="4.2" fill="var(--ob-card)"/>
+      <circle cx="24" cy="134" r="4.2" fill="var(--ob-card)"/>
+      <circle cx="41" cy="93" r="4.2" fill="var(--ob-card)"/>
+    </g>
+
+    {# Trees & low city block next to Kharkovskaya Gora #}
+    <g>
+      <path d="M148 204 V184 M148 172 C141 178 141 190 148 195 C155 190 155 178 148 172 Z"/>
+      <line x1="144" y1="184" x2="148" y2="188"/><line x1="152" y1="184" x2="148" y2="188"/>
+      <rect x="166" y="168" width="28" height="36"/>
+      <line x1="180" y1="168" x2="180" y2="204"/>
+      <line x1="166" y1="177" x2="194" y2="177"/><line x1="166" y1="186" x2="194" y2="186"/><line x1="166" y1="195" x2="194" y2="195"/>
+      <rect x="204" y="152" width="40" height="52"/>
+      <rect x="209" y="138" width="30" height="14"/>
+      <line x1="215" y1="138" x2="215" y2="152"/><line x1="224" y1="138" x2="224" y2="152"/><line x1="233" y1="138" x2="233" y2="152"/>
+      <rect x="211" y="160" width="5" height="6"/><rect x="221" y="160" width="5" height="6"/><rect x="231" y="160" width="5" height="6"/>
+      <rect x="211" y="173" width="5" height="6"/><rect x="221" y="173" width="5" height="6"/><rect x="231" y="173" width="5" height="6"/>
+      <rect x="211" y="186" width="5" height="6"/><rect x="221" y="186" width="5" height="6"/><rect x="231" y="186" width="5" height="6"/>
+    </g>
+
+    {# 2. Monument to Prince Vladimir (Памятник князю Владимиру) #}
+    <g class="ob-skyline__vladimir">
+      {# Base & arched pedestal #}
+      <rect x="260" y="176" width="66" height="28"/>
+      <path d="M256 176 H330 L323 171 H263 Z"/>
+      <rect x="267" y="114" width="52" height="57"/>
+      <line x1="274" y1="114" x2="274" y2="171"/>
+      <line x1="312" y1="114" x2="312" y2="171"/>
+      <path d="M279 171 V134 A14 14 0 0 1 307 134 V171"/>
+      <line x1="286" y1="154" x2="300" y2="154"/><line x1="284" y1="159" x2="302" y2="159"/>
+      <path d="M264 114 H322 L316 107 H270 Z"/>
+      <rect x="275" y="99" width="36" height="8"/>
+      {# Statue silhouette with raised cross & almond shield #}
+      <path d="M281 99 L277 77 L280 54 L274 36 L278 34 L286 48 L291 45 C291 40 296 40 296 45 L302 52 L308 66 C308 66 315 67 314 78 C313 88 306 99 306 99 Z"/>
+      {# Cross held aloft #}
+      <line x1="275" y1="18" x2="275" y2="36" stroke="var(--ob-eyes)" stroke-width="1.9"/>
+      <line x1="270" y1="24" x2="280" y2="24" stroke="var(--ob-eyes)" stroke-width="1.9"/>
+      {# Shield contour #}
+      <path d="M303 66 C311 66 315 74 312 85 C310 92 305 97 303 99 C300 94 299 84 300 75 C300 69 301 66 303 66 Z"/>
+    </g>
+
+    {# Broken-ring sun & cloud strokes #}
+    <g class="ob-skyline__sun" data-sky-depth="0.25">
+      <circle cx="358" cy="58" r="14" stroke="var(--ob-eyes)"/>
+      <path d="M337 52 A22 22 0 0 1 378 50" stroke="var(--ob-eyes)"/>
+      <path d="M379 64 A22 22 0 0 1 338 66" stroke="var(--ob-eyes)"/>
+    </g>
+
+    <g class="ob-skyline__clouds" data-sky-depth="0.45" opacity="0.72">
+      <line x1="145" y1="54" x2="174" y2="54"/><line x1="156" y1="49" x2="167" y2="49"/><line x1="154" y1="59" x2="182" y2="59"/>
+      <line x1="430" y1="88" x2="465" y2="88"/><line x1="442" y1="83" x2="456" y2="83"/><line x1="440" y1="93" x2="454" y2="93"/>
+      <line x1="535" y1="38" x2="572" y2="38"/><line x1="548" y1="33" x2="560" y2="33"/><line x1="546" y1="43" x2="580" y2="43"/>
+      <line x1="795" y1="74" x2="828" y2="74"/><line x1="806" y1="79" x2="820" y2="79"/>
+      <line x1="1065" y1="68" x2="1098" y2="68"/><line x1="1074" y1="63" x2="1088" y2="63"/>
+    </g>
+
+    {# Mid-horizon small quarters, park trees & vintage streetlamp #}
+    <g>
+      <rect x="492" y="186" width="26" height="18"/>
+      <line x1="505" y1="186" x2="505" y2="204"/><line x1="492" y1="195" x2="518" y2="195"/>
+      <rect x="522" y="184" width="20" height="20"/>
+      <rect x="525" y="179" width="14" height="5"/>
+
+      <path d="M754 204 V186 M754 172 C746 179 746 191 754 196 C762 191 762 179 754 172 Z"/>
+      <path d="M772 204 V178 M772 155 C760 165 760 184 772 191 C784 184 784 165 772 155 Z"/>
+      <line x1="766" y1="173" x2="772" y2="179"/><line x1="778" y1="173" x2="772" y2="179"/>
+      {# Streetlamp #}
+      <rect x="791" y="176" width="4" height="28"/>
+      <path d="M789 176 H797 L799 164 H787 Z"/>
+      <path d="M789 164 Q793 159 797 164"/>
+      {# Midrise #}
+      <rect x="808" y="148" width="28" height="56"/>
+      <rect x="813" y="154" width="5" height="16"/><rect x="820" y="154" width="5" height="16"/><rect x="827" y="154" width="5" height="16"/>
+      <rect x="813" y="176" width="5" height="6"/><rect x="820" y="176" width="5" height="6"/><rect x="827" y="176" width="5" height="6"/>
+      <rect x="813" y="188" width="5" height="6"/><rect x="820" y="188" width="5" height="6"/><rect x="827" y="188" width="5" height="6"/>
+    </g>
+
+    {# 3. Floating Hot-Air Balloons («Небосвод Белогорья» — gently animated via JS) #}
+    <g class="ob-skyline__balloon ob-skyline__balloon--primary" data-sky-balloon="1" data-sky-depth="0.9">
+      <path d="M876 46 C876 31 860 24 860 24 C860 24 844 31 844 46 C844 58 853 67 856 73 H864 C867 67 876 58 876 46 Z" fill="var(--ob-paper)" stroke="var(--ob-eyes)" stroke-width="1.7"/>
+      <path d="M860 24 V73 M860 24 C852 31 851 56 856 73 M860 24 C868 31 869 56 864 73" stroke="var(--ob-eyes)" stroke-width="1.25"/>
+      <line x1="845" y1="45" x2="875" y2="45" stroke="var(--ob-eyes)" stroke-width="1.35"/>
+      <rect x="856" y="77" width="8" height="6" rx="1"/>
+      <line x1="857" y1="73" x2="857" y2="77"/><line x1="863" y1="73" x2="863" y2="77"/>
+    </g>
+
+    <g class="ob-skyline__balloon ob-skyline__balloon--secondary" data-sky-balloon="2" data-sky-depth="0.55" opacity="0.65">
+      <g transform="translate(652, 42) scale(0.72)">
+        <path d="M32 22 C32 7 16 0 16 0 C16 0 0 7 0 22 C0 34 9 43 12 49 H20 C23 43 32 34 32 22 Z" fill="var(--ob-paper)"/>
+        <path d="M16 0 V49 M2 21 H30"/>
+        <rect x="12" y="53" width="8" height="6" rx="1"/>
+      </g>
+    </g>
+
+    {# 4. Domed Belfry / Rotonda Tower + Modern Stepped Building + Chalk Hills (Меловые горы) #}
+    <g>
+      <rect x="920" y="166" width="30" height="38"/>
+      <line x1="935" y1="166" x2="935" y2="204"/>
+      <line x1="920" y1="175" x2="950" y2="175"/><line x1="920" y1="184" x2="950" y2="184"/><line x1="920" y1="193" x2="950" y2="193"/>
+
+      {# Belfry tower with ribbed dome & statue #}
+      <path d="M982 204 V112 A9 9 0 0 1 992 104"/>
+      <path d="M992 204 V106 A15 15 0 0 1 1022 106 V204"/>
+      <path d="M1022 104 A9 9 0 0 1 1032 112 V204"/>
+      <path d="M1002 204 V191 A5 5 0 0 1 1012 191 V204"/>
+      <line x1="997" y1="126" x2="1017" y2="126"/><line x1="997" y1="142" x2="1017" y2="142"/><line x1="997" y1="158" x2="1017" y2="158"/><line x1="997" y1="174" x2="1017" y2="174"/>
+      <rect x="996" y="76" width="22" height="22"/>
+      <line x1="996" y1="84" x2="1018" y2="84"/>
+      <ellipse cx="1007" cy="66" rx="14" ry="10"/>
+      <path d="M994 66 Q1007 58 1020 66"/>
+      {# Top spire figure #}
+      <path d="M1007 56 L1004 42 L1007 35 L1011 42 Z"/>
+      <circle cx="1007" cy="32" r="2.2"/>
+
+      {# Stepped high-rise #}
+      <rect x="1056" y="138" width="42" height="66"/>
+      <rect x="1062" y="122" width="30" height="16"/>
+      <line x1="1069" y1="122" x2="1069" y2="138"/><line x1="1077" y1="122" x2="1077" y2="138"/><line x1="1085" y1="122" x2="1085" y2="138"/>
+      <rect x="1063" y="146" width="5" height="6"/><rect x="1074" y="146" width="5" height="6"/><rect x="1085" y="146" width="5" height="6"/>
+      <rect x="1063" y="160" width="5" height="6"/><rect x="1074" y="160" width="5" height="6"/><rect x="1085" y="160" width="5" height="6"/>
+      <rect x="1063" y="174" width="5" height="6"/><rect x="1074" y="174" width="5" height="6"/><rect x="1085" y="174" width="5" height="6"/>
+      <rect x="1063" y="188" width="5" height="6"/><rect x="1074" y="188" width="5" height="6"/><rect x="1085" y="188" width="5" height="6"/>
+
+      {# Belgorod Chalk Hills (Меловые горы) on far right #}
+      <path d="M1098 162 L1176 62 L1200 84"/>
+      <path d="M1142 106 L1174 94 L1200 108"/>
+      <path d="M1126 204 V188 M1126 177 C1120 182 1120 191 1126 195 C1132 191 1132 182 1126 177 Z"/>
+      <path d="M1142 204 V184 M1142 170 C1134 176 1134 188 1142 193 C1150 188 1150 176 1142 170 Z"/>
+    </g>
+  </g>
+</svg>

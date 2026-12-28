@@ -208,7 +208,8 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
     pub1.save()
     r_lr = client.get("/gorod/1521.html", HTTP_HOST="ob.infolabs.ru")
     assert r_lr.status_code == 200
-    assert "ob-longread-masthead" in r_lr.content.decode("utf-8")
+    assert "ob-longread-header" in r_lr.content.decode("utf-8")
+    assert "ob-split-hero" in r_lr.content.decode("utf-8")
 
     pub1.layout_key = "news"
     pub1.save()
@@ -266,3 +267,59 @@ def test_draft_publications_excluded_from_active_datamarts_and_author_terms_sync
     draft.save()
     assert draft.active is True
     assert Entity.objects.active().filter(pk=draft.pk).exists()
+
+
+@pytest.mark.django_db
+def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
+    _seed_entity_type_terms()
+    SiteSettings.objects.create(
+        site_name="Открытый Белгород",
+        site_url="https://ob.infolabs.ru",
+        canonical_hosts=["ob.infolabs.ru"],
+        allow_search_bots=False,
+    )
+    emo_root = Term.objects.create(slug="emocionalnaya-okraska", name="Эмоция", semantic_rule=Term.XOR_RULE)
+    emo_fun = Term.objects.create(slug="fun", parent=emo_root, name="Веселый", semantic_rule=Term.OR_RULE)
+    grad_root = Term.objects.create(slug="gradient", name="Градиент", semantic_rule=Term.XOR_RULE)
+    grad_orange = Term.objects.create(slug="gradient-2", parent=grad_root, name="2 Оранжевый", semantic_rule=Term.OR_RULE)
+
+    home = Page.objects.create(title="Открытый Белгород", menu_title="Главная", slug="", parent=None, is_published=True, layout_key="home")
+    sec = Page.objects.create(title="Город", menu_title="Город", slug="gorod", parent=home, is_published=True)
+
+    now = timezone.now()
+    pub = Publication.objects.create(
+        id=1901,
+        title="Небосвод Белогорья над меловыми склонами",
+        lead="Воздушные шары поднялись над центром города.",
+        status="published",
+        published_at=now,
+        publish_at=now,
+        section_path="/gorod/",
+    )
+    pub.terms.add(emo_fun, grad_orange)
+    ContentBlock.objects.create(
+        entity=pub,
+        position=0,
+        block_type="rich_text",
+        data=block_registry.validate("rich_text", {"html": "<p>Репортаж о фестивале воздухоплавания.</p>"}),
+    )
+
+    # Verify Belgorod skyline & emotional SVG medallion on article page
+    r_art = client.get("/gorod/1901.html", HTTP_HOST="ob.infolabs.ru")
+    assert r_art.status_code == 200
+    html_art = r_art.content.decode("utf-8")
+    assert "ob-skyline-svg" in html_art
+    assert "ob-emo-svg--fun" in html_art
+    assert "Мне повезёт!" in html_art
+
+    # Verify Belgorod skyline & «Мне повезёт!» button on rubric page
+    r_sec = client.get(sec.path, HTTP_HOST="ob.infolabs.ru")
+    assert r_sec.status_code == 200
+    assert "ob-skyline-svg" in r_sec.content.decode("utf-8")
+    assert "/random/?section=" in r_sec.content.decode("utf-8")
+
+    # Verify /random/ redirects with Cache-Control: no-store to a live article
+    r_rnd = client.get("/random/", HTTP_HOST="ob.infolabs.ru")
+    assert r_rnd.status_code == 302
+    assert r_rnd["Location"] == "/gorod/1901.html"
+    assert "no-store" in r_rnd["Cache-Control"]

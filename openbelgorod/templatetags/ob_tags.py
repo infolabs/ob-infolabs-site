@@ -17,6 +17,34 @@ _QUOTE_RE = re.compile(r"(«[^»]{1,90}»)")
 _TAG_STRIP_RE = re.compile(r"<[^>]+>")
 _EDITORIAL_SERVICE_PATHS = {"/about/", "/contacts/", "/avtory/", "/personal-data/", "/search/"}
 
+_VALID_EMOTIONS: dict[str, str] = {
+    "default": "Стандартная улыбка",
+    "smirk": "Ухмылка",
+    "cry": "Грусть до слёз",
+    "fun": "Весёлый",
+    "angry": "Конфуз",
+    "nerd": "Экспертный разбор",
+    "wink": "Подмигивает",
+    "sad": "Грустный",
+    "happy": "Счастливый",
+    "joy": "Радостный",
+    "amaze": "Удивлён",
+}
+
+_SECTION_MICRO_ICONS: dict[str, str] = {
+    "/istoriya/zemlyak-dnya/": "zemlyak-dnya",
+    "/obyasnyaem/cifra-dnya/": "cifra-dnya",
+    "/obyasnyaem/infografika/": "infografika",
+    "/biznes/ofis-dnya/": "ofis-dnya",
+    "/eda/recept-dnya/": "recept-dnya",
+    "/eda/delo-vkusa/": "delo-vkusa",
+    "/kultura/horoshie-manery/": "etiket-dnya",
+    "/rabota/rekrut-privet/": "rekrut-privet",
+    "/likbez/po-russki/": "po-russki",
+    "/puteshestviya/za-tri-morya/": "za-tri-morya",
+    "/kultura/yazyk-simvolov/": "yazyk-simvolov",
+}
+
 _SECTION_LABELS: dict[str, tuple[str, str]] = {
     "/novosti/": ("Новости", "/novosti/"),
     "/gorod/": ("Город", "/gorod/"),
@@ -64,6 +92,144 @@ def ob_accent_quotes(value: str) -> str:
 @register.filter(name="ob_is_editorial_page")
 def ob_is_editorial_page(path: str) -> bool:
     return (path or "").strip() in _EDITORIAL_SERVICE_PATHS
+
+
+@register.filter(name="ob_page_micro_icon")
+def ob_page_micro_icon(path: str) -> str:
+    return _SECTION_MICRO_ICONS.get((path or "").strip(), "")
+
+
+@register.simple_tag
+def ob_pub_mood(pub) -> dict[str, str]:
+    """Extract legacy «Открытый Белгород» emotion, gradient, and microrubric facets for a Publication."""
+    emo_slug = "default"
+    emo_label = _VALID_EMOTIONS["default"]
+    grad_slug = ""
+    micro_slug = _SECTION_MICRO_ICONS.get(getattr(pub, "section_path", "") or "", "")
+    micro_label = ""
+
+    if pub is not None and getattr(pub, "pk", None):
+        prefetched = getattr(pub, "_prefetched_objects_cache", {})
+        terms_iter = prefetched["terms"] if "terms" in prefetched else pub.terms.all()
+        for t in terms_iter:
+            t_path = getattr(t, "path", "") or ""
+            if t_path.startswith("emocionalnaya-okraska/"):
+                cand = t_path.rsplit("/", 1)[-1]
+                if cand in _VALID_EMOTIONS:
+                    emo_slug = cand
+                    emo_label = _VALID_EMOTIONS[cand]
+            elif t_path.startswith("gradient/"):
+                cand = t_path.rsplit("/", 1)[-1]
+                if cand in ("gradient-1", "gradient-2", "gradient-3", "gradient-4"):
+                    grad_slug = cand
+            elif t_path.startswith("microrubric/"):
+                micro_slug = t_path.rsplit("/", 1)[-1]
+                micro_label = getattr(t, "name", "") or ""
+
+    if micro_slug and not micro_label:
+        sec_info = _SECTION_LABELS.get(getattr(pub, "section_path", "") or "")
+        micro_label = sec_info[0] if sec_info else ""
+
+    return {
+        "emotion": emo_slug,
+        "emotion_label": emo_label,
+        "gradient": grad_slug,
+        "microrubric": micro_slug,
+        "microrubric_label": micro_label,
+    }
+
+
+def _resolve_image_urls(img_or_file) -> tuple[str, str, str]:
+    """Return (full_url, stage_url, thumb_url) safely for a FilerImage or FieldFile."""
+    from easy_thumbnails.files import get_thumbnailer
+
+    file_field = getattr(img_or_file, "file", img_or_file)
+    full_url = getattr(img_or_file, "url", "") or getattr(file_field, "url", "")
+    stage_url = full_url
+    thumb_url = full_url
+    try:
+        th_stage = get_thumbnailer(file_field).get_thumbnail({"size": (760, 520), "crop": "smart", "upscale": True})
+        if th_stage and th_stage.url:
+            stage_url = th_stage.url
+        th_small = get_thumbnailer(file_field).get_thumbnail({"size": (320, 220), "crop": "center", "upscale": True})
+        if th_small and th_small.url:
+            thumb_url = th_small.url
+    except Exception:
+        pass
+    return full_url, stage_url, thumb_url
+
+
+@register.simple_tag(takes_context=True)
+def ob_split_header_media(context, pub, blocks) -> dict:
+    """Promote the leading cover image into Variant 1 Split Header without duplicating it in body blocks."""
+    block_list = list(blocks or ())
+    files_map = context.get("files") or {}
+
+    if block_list and getattr(block_list[0], "block_type", "") == "gallery":
+        return {
+            "has_cover": False,
+            "full_url": "",
+            "stage_url": "",
+            "thumb_url": "",
+            "caption": "",
+            "author": "",
+            "alt": "",
+            "body_blocks": block_list,
+        }
+
+    if block_list and getattr(block_list[0], "block_type", "") == "figure":
+        b0 = block_list[0]
+        data = getattr(b0, "data", None) or {}
+        fid = data.get("file_id")
+        f_obj = files_map.get(fid) or files_map.get(int(fid) if str(fid).isdigit() else -1)
+        if f_obj is None:
+            f_obj = ob_cover_file(pub)
+        if f_obj is not None:
+            full_u, stage_u, thumb_u = _resolve_image_urls(f_obj)
+            if full_u:
+                return {
+                    "has_cover": True,
+                    "full_url": full_u,
+                    "stage_url": stage_u,
+                    "thumb_url": thumb_u,
+                    "caption": (data.get("caption") or "").strip(),
+                    "author": (data.get("author") or "").strip(),
+                    "alt": (data.get("alt") or getattr(pub, "title", "") or "").strip(),
+                    "body_blocks": block_list[1:],
+                }
+
+    used_fids = {
+        int((getattr(b, "data", None) or {}).get("file_id"))
+        for b in block_list
+        if getattr(b, "block_type", "") in ("figure", "gallery")
+        and str((getattr(b, "data", None) or {}).get("file_id", "")).isdigit()
+    }
+    if pub is not None and getattr(pub, "pk", None):
+        first_ei = pub.entityimage_set.select_related("image").order_by("order", "id").first()
+        if first_ei and first_ei.image_id not in used_fids and getattr(first_ei, "image", None):
+            full_u, stage_u, thumb_u = _resolve_image_urls(first_ei.image)
+            if full_u:
+                return {
+                    "has_cover": True,
+                    "full_url": full_u,
+                    "stage_url": stage_u,
+                    "thumb_url": thumb_u,
+                    "caption": "",
+                    "author": "",
+                    "alt": (getattr(pub, "title", "") or "").strip(),
+                    "body_blocks": block_list,
+                }
+
+    return {
+        "has_cover": False,
+        "full_url": "",
+        "stage_url": "",
+        "thumb_url": "",
+        "caption": "",
+        "author": "",
+        "alt": "",
+        "body_blocks": block_list,
+    }
 
 
 @register.simple_tag
@@ -131,7 +297,7 @@ def _dm_pubs(slug: str, limit: int, *, exclude_ids: set[int] | None = None, orde
         Publication.objects.filter(active=True)
         .filter(live_q())
         .semantic_filter(tids, exclude_value=dm.active_exclude_terms_ids or None)
-        .prefetch_related("entityimage_set__image")
+        .prefetch_related("entityimage_set__image", "terms")
     )
     if exclude_ids:
         qs = qs.exclude(pk__in=exclude_ids)
@@ -158,7 +324,7 @@ def ob_frontpage_data() -> dict:
                 all_pub_ids.add(val)
         pub_map = {
             p.pk: p
-            for p in Publication.objects.filter(pk__in=all_pub_ids).prefetch_related("entityimage_set__image")
+            for p in Publication.objects.filter(pk__in=all_pub_ids).prefetch_related("entityimage_set__image", "terms")
         }
         author_map = {
             a.pk: a

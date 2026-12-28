@@ -436,4 +436,139 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
+
+  // =========================================================================
+  // Signature «Белый город» Skyline & «об» Mascot Eyes Ambient Micro-Animation
+  // (Auto-paused off-screen, in hidden tabs, in Calm Mode, and Reduced Motion)
+  // =========================================================================
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function canAnimate() {
+    if (document.hidden) return false;
+    if (reducedMotion && reducedMotion.matches) return false;
+    if (root.hasAttribute("data-ob-calm")) return false;
+    return true;
+  }
+
+  // 1. Floating «Небосвод Белогорья» hot-air balloons + subtle cursor parallax on [data-ob-sky-scene]
+  var skyScene = document.querySelector("[data-ob-sky-scene]");
+  if (skyScene) {
+    var balloons = Array.prototype.slice.call(skyScene.querySelectorAll("[data-sky-balloon]"));
+    var parallaxLayers = Array.prototype.slice.call(skyScene.querySelectorAll("[data-sky-depth]"));
+    var skyVisible = true;
+    var skyRaf = 0;
+    var targetMX = 0, targetMY = 0, curMX = 0, curMY = 0;
+
+    skyScene.addEventListener("pointermove", function (ev) {
+      if (!canAnimate()) return;
+      var rect = skyScene.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      targetMX = ((ev.clientX - rect.left) / rect.width - 0.5) * 2;
+      targetMY = ((ev.clientY - rect.top) / rect.height - 0.5) * 2;
+    }, { passive: true });
+
+    skyScene.addEventListener("pointerleave", function () {
+      targetMX = 0;
+      targetMY = 0;
+    }, { passive: true });
+
+    function tickSky(ts) {
+      skyRaf = 0;
+      if (!skyVisible || !canAnimate()) return;
+      var t = ts * 0.001;
+      curMX += (targetMX - curMX) * 0.06;
+      curMY += (targetMY - curMY) * 0.06;
+
+      for (var i = 0; i < balloons.length; i++) {
+        var b = balloons[i];
+        var idx = i + 1;
+        var depth = parseFloat(b.getAttribute("data-sky-depth") || "0.7");
+        var driftX = Math.sin(t * (0.28 / idx) + idx * 1.7) * (13 * depth) + curMX * (10 * depth);
+        var driftY = Math.cos(t * (0.44 / idx) + idx * 0.9) * (5.2 * depth) + curMY * (4.5 * depth);
+        b.style.transform = "translate3d(" + driftX.toFixed(2) + "px, " + driftY.toFixed(2) + "px, 0)";
+      }
+
+      for (var j = 0; j < parallaxLayers.length; j++) {
+        var layer = parallaxLayers[j];
+        if (layer.hasAttribute("data-sky-balloon")) continue;
+        var d = parseFloat(layer.getAttribute("data-sky-depth") || "0.3");
+        var lx = curMX * (8 * d);
+        var ly = curMY * (3 * d);
+        layer.style.transform = "translate3d(" + lx.toFixed(2) + "px, " + ly.toFixed(2) + "px, 0)";
+      }
+
+      skyRaf = window.requestAnimationFrame(tickSky);
+    }
+
+    function startSky() {
+      if (!skyRaf && skyVisible && canAnimate()) {
+        skyRaf = window.requestAnimationFrame(tickSky);
+      }
+    }
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        skyVisible = Boolean(entries[0] && entries[0].isIntersecting);
+        if (skyVisible) startSky();
+      }, { threshold: 0.05 }).observe(skyScene);
+    }
+
+    document.addEventListener("visibilitychange", startSky);
+    startSky();
+  }
+
+  // 2. Delicate cursor-glance & rare soft blink for «об» mascot pupils (header brand & article medallion)
+  var activeMascots = Array.prototype.slice.call(
+    document.querySelectorAll(".ob-brand__svg, .ob-emo-medallion .ob-emo-svg")
+  );
+  if (activeMascots.length) {
+    var ptrX = window.innerWidth * 0.5;
+    var ptrY = window.innerHeight * 0.25;
+    var eyePending = false;
+
+    function updatePupils() {
+      eyePending = false;
+      if (!canAnimate()) return;
+      for (var i = 0; i < activeMascots.length; i++) {
+        var svg = activeMascots[i];
+        var pupils = svg.querySelectorAll(".ob-pupil");
+        if (!pupils.length) continue;
+        var r = svg.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > window.innerHeight || !r.width) continue;
+        var cx = r.left + r.width * 0.32;
+        var cy = r.top + r.height * 0.52;
+        var dx = ptrX - cx;
+        var dy = ptrY - cy;
+        var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        var factor = Math.min(3.1, dist / 95);
+        var ox = (dx / dist) * factor;
+        var oy = (dy / dist) * factor;
+        for (var k = 0; k < pupils.length; k++) {
+          pupils[k].style.transform = "translate(" + ox.toFixed(2) + "px, " + oy.toFixed(2) + "px)";
+        }
+      }
+    }
+
+    window.addEventListener("pointermove", function (ev) {
+      ptrX = ev.clientX;
+      ptrY = ev.clientY;
+      if (!eyePending && canAnimate()) {
+        eyePending = true;
+        window.requestAnimationFrame(updatePupils);
+      }
+    }, { passive: true });
+
+    // Subtle soft blink every ~14 seconds
+    window.setInterval(function () {
+      if (!canAnimate()) return;
+      for (var i = 0; i < activeMascots.length; i++) {
+        activeMascots[i].classList.add("is-blinking");
+      }
+      window.setTimeout(function () {
+        for (var i = 0; i < activeMascots.length; i++) {
+          activeMascots[i].classList.remove("is-blinking");
+        }
+      }, 145);
+    }, 14200);
+  }
 })();

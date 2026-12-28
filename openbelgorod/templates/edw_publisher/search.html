@@ -5,8 +5,11 @@
 {% block body_attrs %}id="knowledge-search"{% endblock %}
 
 {% block content %}
-<section class="ob-page-header">
-  <div class="container">
+<section class="ob-page-header ob-page-header--skyline">
+  <div class="ob-page-header__skyline" aria-hidden="true">
+    {% include "partials/ob_skyline_svg.html" %}
+  </div>
+  <div class="container position-relative">
     <nav aria-label="Навигационная цепочка">
       <ol class="ob-breadcrumbs">
         <li><a href="/">Главная</a></li>

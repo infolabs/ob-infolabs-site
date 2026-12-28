@@ -71,6 +71,17 @@ def media_portal_context(request) -> dict:
             ("/obyasnyaem/infografika/", "Инфографика", "Факты и разборы в цифрах"),
             ("/kultura/yazyk-simvolov/", "Язык символов", "Код городской культуры"),
         ],
+        "ob_microrubric_strip": [
+            ("/istoriya/zemlyak-dnya/", "Земляк дня", "zemlyak-dnya"),
+            ("/obyasnyaem/cifra-dnya/", "Цифра дня", "cifra-dnya"),
+            ("/puteshestviya/za-tri-morya/", "За три моря", "za-tri-morya"),
+            ("/biznes/ofis-dnya/", "Офис дня", "ofis-dnya"),
+            ("/eda/recept-dnya/", "Рецепт дня", "recept-dnya"),
+            ("/obyasnyaem/infografika/", "Инфографика", "infografika"),
+            ("/kultura/horoshie-manery/", "Хорошие манеры", "etiket-dnya"),
+            ("/likbez/po-russki/", "По-русски", "po-russki"),
+            ("/kultura/yazyk-simvolov/", "Язык символов", "yazyk-simvolov"),
+        ],
         "ob_editorial_links": [
             ("/rekomenduem/", "Рекомендуем"),
             ("/chitaemoe/", "Читаемое"),

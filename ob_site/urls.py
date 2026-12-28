@@ -5,6 +5,7 @@ from django.urls import include, path
 
 from edw_publisher.views.public import not_found
 from openbelgorod.media_gate import ope_media_gate
+from openbelgorod.views import random_publication_redirect
 
 admin.site.site_header = "«Открытый Белгород» — редакция"
 admin.site.site_title = "Открытый Белгород"
@@ -12,6 +13,7 @@ admin.site.site_title = "Открытый Белгород"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("edw/", include("edw.urls")),
+    path("random/", random_publication_redirect, name="ob-random-publication"),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
