@@ -45,7 +45,7 @@
               {% else %}
                 <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ fp.lead.title }}">
               {% endif %}
-              <span class="ob-card-emo ob-card-emo--lead" title="Эмоция материала: {{ lead_mood.emotion_label }}">
+              <span class="ob-card-emo ob-card-emo--lead"{% if lead_mood.emotion_label %} title="{{ lead_mood.emotion_label }}"{% endif %}>
                 {% include "partials/ob_emotion_svg.html" with emotion=lead_mood.emotion label=lead_mood.emotion_label %}
               </span>
             </a>
@@ -87,7 +87,7 @@
                     {% else %}
                       <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ item.title }}" loading="lazy">
                     {% endif %}
-                    <span class="ob-card-emo" title="Эмоция материала: {{ c_mood.emotion_label }}">
+                    <span class="ob-card-emo"{% if c_mood.emotion_label %} title="{{ c_mood.emotion_label }}"{% endif %}>
                       {% include "partials/ob_emotion_svg.html" with emotion=c_mood.emotion label=c_mood.emotion_label %}
                     </span>
                   </a>
@@ -162,7 +162,7 @@
                 {% else %}
                   <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ sp.pub.title }}" loading="lazy">
                 {% endif %}
-                <span class="ob-card-emo" title="Эмоция материала: {{ sp_mood.emotion_label }}">
+                <span class="ob-card-emo"{% if sp_mood.emotion_label %} title="{{ sp_mood.emotion_label }}"{% endif %}>
                   {% include "partials/ob_emotion_svg.html" with emotion=sp_mood.emotion label=sp_mood.emotion_label %}
                 </span>
               </a>
@@ -211,7 +211,7 @@
                   {% else %}
                     <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ feat.title }}" loading="lazy">
                   {% endif %}
-                  <span class="ob-card-emo" title="Эмоция материала: {{ f_mood.emotion_label }}">
+                  <span class="ob-card-emo"{% if f_mood.emotion_label %} title="{{ f_mood.emotion_label }}"{% endif %}>
                     {% include "partials/ob_emotion_svg.html" with emotion=f_mood.emotion label=f_mood.emotion_label %}
                   </span>
                 </a>

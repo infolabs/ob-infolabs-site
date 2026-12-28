@@ -77,7 +77,7 @@ _PAGE_KICKERS: dict[str, str] = {
 }
 
 _VALID_EMOTIONS: dict[str, str] = {
-    "default": "Стандартная улыбка",
+    "default": "",
     "smirk": "Ухмылка",
     "cry": "Грусть до слёз",
     "fun": "Весёлый",

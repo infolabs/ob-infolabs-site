@@ -1,6 +1,6 @@
 {# Vector SVG rendition of all 11 authentic «Открытый Белгород» mascot emotions (BSD-3-Clause) #}
 {% with emo=emotion|default:"default" %}
-<svg class="ob-emo-svg ob-emo-svg--{{ emo }}" viewBox="0 0 196 178" role="img" aria-label="{{ label|default:'Эмоция редакции' }}" focusable="false">
+<svg class="ob-emo-svg ob-emo-svg--{{ emo }}" viewBox="0 0 196 178" {% if label %}role="img" aria-label="{{ label }}"{% else %}aria-hidden="true"{% endif %} focusable="false">
   {# Base 'о' and 'б' cyan rings shared across all 11 faces #}
   <circle class="ob-emo-ring" cx="52" cy="84" r="35" fill="none" stroke="var(--ob-eyes)" stroke-width="16.5"/>
   <path class="ob-emo-ring" d="M108 84 V51 C108 24 129 14 156 19 C165 20.8 171 23 174 24.5" fill="none" stroke="var(--ob-eyes)" stroke-width="16.5" stroke-linecap="round"/>

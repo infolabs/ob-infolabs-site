@@ -77,7 +77,7 @@
               <span class="ob-hero-vignette__tint" aria-hidden="true"></span>
               <span class="edw-figure__zoom" aria-hidden="true">⤢</span>
             </a>
-            <div class="ob-emo-medallion" title="Эмоция материала: {{ mood.emotion_label }}">
+            <div class="ob-emo-medallion"{% if mood.emotion_label %} title="{{ mood.emotion_label }}"{% endif %}>
               {% include "partials/ob_emotion_svg.html" with emotion=mood.emotion label=mood.emotion_label %}
             </div>
             {% if hdr_media.caption or hdr_media.author %}
@@ -87,11 +87,10 @@
             {% endif %}
           </figure>
         {% else %}
-          <div class="ob-emo-standalone" title="Эмоция материала: {{ mood.emotion_label }}">
+          <div class="ob-emo-standalone"{% if mood.emotion_label %} title="{{ mood.emotion_label }}"{% endif %}>
             <div class="ob-emo-medallion ob-emo-medallion--lg">
               {% include "partials/ob_emotion_svg.html" with emotion=mood.emotion label=mood.emotion_label %}
             </div>
-            <span class="ob-emo-standalone__label">{{ mood.emotion_label }}</span>
           </div>
         {% endif %}
       </div>

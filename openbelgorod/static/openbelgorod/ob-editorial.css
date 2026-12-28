@@ -559,7 +559,10 @@ html[data-ob-theme="wb"] .ob-icon-btn.is-active {
    3. Newspaper Front Page (home.html)
    ========================================================================== */
 .ob-frontpage {
-  padding: 1.05rem 0 3rem;
+  padding: 1.25rem 0 3rem;
+}
+.ob-city-hero + .ob-frontpage {
+  padding-top: 0;
 }
 
 .ob-section-rule {
@@ -989,7 +992,7 @@ html[data-ob-theme="wb"] .ob-city-hero__stage { opacity: 0.48; }
 .ob-city-hero__shelf {
   background: transparent;
   border-top: 0;
-  padding: 0.68rem 0 0.45rem;
+  padding: 0.9rem 0;
 }
 
 .ob-city-hero__bar {

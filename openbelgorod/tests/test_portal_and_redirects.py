@@ -327,6 +327,8 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     for scene_cls in ("ob-scene-vladimir", "ob-scene-shchepkin", "ob-scene-wheel", "ob-scene-rotonda", "ob-scene-diorama"):
         assert scene_cls in html_art
     assert "ob-emo-svg--fun" in html_art
+    assert "ob-emo-standalone__label" not in html_art
+    assert "Стандартная улыбка" not in html_art
     assert "Мне повезёт!" in html_art
     assert "{#" not in html_art and "#}" not in html_art
 
