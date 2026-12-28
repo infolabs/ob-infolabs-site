@@ -669,7 +669,14 @@ html[data-ob-theme="wb"] .ob-icon-btn.is-active {
   .ob-lead-card__media {
     aspect-ratio: auto;
     min-height: 268px;
-    max-height: 332px;
+    max-height: none;
+    height: 100%;
+  }
+  .ob-lead-card__media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
   }
   .ob-lead-card__body {
     padding: 1.4rem 1.65rem;
