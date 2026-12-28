@@ -1,0 +1,61 @@
+# Astral Ruff & ty static verification configuration for ob-infolabs-site (Python 3.12+, Django 6.1).
+
+[dependency-groups]
+dev = [
+    "ruff>=0.9",
+    "ty>=0.0.1a0",
+    "django-stubs>=6.0",
+    "djangorestframework-stubs>=3.15",
+    "pytest>=8",
+    "pytest-django>=4.9",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+src = ["."]
+extend-exclude = [
+    "openbelgorod/migrations",
+    "dev",
+    "media",
+    "staticfiles",
+]
+
+[tool.ruff.lint]
+select = [
+    "E9",
+    "F6",
+    "F7",
+    "F811",
+    "F821",
+    "F822",
+    "F823",
+    "B006",
+    "B007",
+    "B012",
+    "B020",
+    "B023",
+    "B025",
+    "B026",
+    "RUF013",
+]
+
+[tool.ty.environment]
+python-version = "3.12"
+extra-paths = ["."]
+
+[tool.ty.src]
+include = ["openbelgorod", "ob_site"]
+exclude = ["openbelgorod/migrations"]
+
+[[tool.ty.overrides]]
+include = ["openbelgorod/**", "ob_site/**"]
+[tool.ty.overrides.rules]
+import-not-found = "ignore"
+missing-attribute = "ignore"
+missing-union-attribute = "ignore"
+invalid-argument-type = "warn"
+invalid-assignment = "warn"
+not-iterable = "warn"
+not-subscriptable = "warn"
+unsupported-operator = "warn"

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static thumbnail publisher_tags ob_tags %}
+
+{% block body_class %}person-profile{% endblock %}
+
+{% block content %}
+<section class="ob-page-header">
+  <div class="container">
+    {% include "partials/breadcrumbs.html" %}
+    <div class="d-flex flex-wrap align-items-center gap-4 mt-2">
+      {% if photo_url %}
+        <img src="{{ photo_url }}" alt="{{ person.name }}" style="width:128px;height:128px;border-radius:50%;object-fit:cover;border:2px solid var(--ob-eyes);flex-shrink:0;">
+      {% else %}
+        <div style="width:120px;height:120px;border-radius:50%;background:var(--ob-navy);color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:var(--ob-font-serif);font-size:2.2rem;font-weight:700;flex-shrink:0;">
+          {{ person.initials }}
+        </div>
+      {% endif %}
+      <div style="flex:1;min-width:240px;">
+        <div class="ob-kicker">Автор издания · Открытый Белгород</div>
+        <h1 class="ob-page-title">{{ person.name }}</h1>
+        {% if person.position %}
+          <p class="fw-semibold mb-0 mt-2" style="color:var(--ob-eyes);">{{ person.position }}</p>
+        {% endif %}
+        {% if person.headline and person.headline != person.position %}
+          <p class="ob-page-lead mt-2">{{ person.headline }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="container py-4">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      {% if person.bio %}
+        <div class="mk-card mb-4">
+          <h2 class="h5 fw-bold mb-2">Об авторе</h2>
+          <p class="mb-0">{{ person.bio }}</p>
+        </div>
+      {% endif %}
+
+      {% render_blocks blocks %}
+
+      {% if related_publications %}
+        <div class="ob-section-rule ob-section-rule--first">
+          <h2 class="ob-section-rule__title">Публикации автора</h2>
+          <span class="small text-muted">Показаны свежие материалы</span>
+        </div>
+        <div class="row g-3">
+          {% for item in related_publications %}
+            {% ob_rubric_info item as rub %}
+            {% ob_cover_file item as c_img %}
+            <div class="col-md-6">
+              <article class="ob-card">
+                <a class="ob-card__media" href="{{ item.get_detail_url }}">
+                  {% if c_img %}
+                    {% thumbnail c_img "640x400" crop="center" upscale="True" as th %}
+                    <img src="{% if th %}{{ th.url }}{% else %}{{ c_img.url }}{% endif %}" alt="{{ item.title }}" loading="lazy">
+                  {% else %}
+                    <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ item.title }}" loading="lazy">
+                  {% endif %}
+                </a>
+                <div class="ob-card__body">
+                  <a class="ob-kicker" href="{{ rub.url }}">{{ rub.label }}</a>
+                  <h3 class="ob-card__title">
+                    <a href="{{ item.get_detail_url }}">{{ item.title|ob_accent_quotes }}</a>
+                  </h3>
+                  {% if item.subtitle or item.lead %}
+                    <p class="ob-card__excerpt">{{ item.subtitle|default:item.lead|truncatechars:125 }}</p>
+                  {% endif %}
+                  <div class="ob-card-meta">
+                    {% if item.date_published %}
+                      <time datetime="{{ item.date_published|date:'Y-m-d' }}">{{ item.date_published|date:"d E Y" }}</time>
+                    {% endif %}
+                  </div>
+                </div>
+              </article>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <aside class="col-lg-4">
+      {% if competencies %}
+        <div class="ob-sidebar-box">
+          <h3 class="ob-sidebar-box__title">Темы и рубрики</h3>
+          <div class="d-flex flex-wrap gap-2">
+            {% for comp in competencies %}
+              <span class="mk-cv-tag">{{ comp }}</span>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+      <div class="ob-sidebar-box">
+        <h3 class="ob-sidebar-box__title">Редакция</h3>
+        <p class="small text-muted mb-3">
+          Все журналисты, фотографы и колумнисты городского издания «Открытый Белгород».
+        </p>
+        <a href="/avtory/" class="ob-btn w-100">Все авторы издания →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

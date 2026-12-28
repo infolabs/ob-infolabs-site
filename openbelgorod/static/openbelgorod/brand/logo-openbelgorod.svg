@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 156" role="img" aria-label="Открытый Белгород">
+  <defs>
+    <linearGradient id="obEyesGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2D93C4"/>
+      <stop offset="100%" stop-color="#5CB8C4"/>
+    </linearGradient>
+  </defs>
+  <!-- Left eye ('о') -->
+  <circle cx="52" cy="84" r="36" fill="none" stroke="url(#obEyesGrad)" stroke-width="17"/>
+  <circle cx="52" cy="84" r="10.5" fill="url(#obEyesGrad)"/>
+  <!-- Right eye ('б') -->
+  <path d="M107 84 V52 C107 24 129 14 156 19 C165 20.8 171 23 174 24.5" fill="none" stroke="url(#obEyesGrad)" stroke-width="17" stroke-linecap="round"/>
+  <circle cx="143" cy="84" r="36" fill="none" stroke="url(#obEyesGrad)" stroke-width="17"/>
+  <circle cx="143" cy="84" r="10.5" fill="url(#obEyesGrad)"/>
+  <!-- Smile -->
+  <path d="M77 134 Q97.5 153 118 134" fill="none" stroke="#2F393F" stroke-width="6.5" stroke-linecap="round"/>
+  <!-- Wordmark: ОТКРЫТЫЙ / БЕЛГОРОД -->
+  <text x="208" y="75" font-family="'Golos Text', 'PT Sans', Arial, sans-serif" font-size="37" font-weight="400" letter-spacing="1.6" fill="#2F393F">ОТКРЫТЫИ</text>
+  <!-- Cyan breve bar above Й -->
+  <rect x="424" y="38" width="21" height="4.8" rx="2.4" fill="url(#obEyesGrad)"/>
+  <text x="207" y="121" font-family="'Golos Text', 'PT Sans', Arial, sans-serif" font-size="40.5" font-weight="700" letter-spacing="0.8" fill="#2F393F">БЕЛГОРОД</text>
+</svg>

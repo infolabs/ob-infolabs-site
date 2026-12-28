@@ -1,0 +1,358 @@
+/* ==========================================================================
+   «Открытый Белгород» Editorial UI Controls
+   (ГОСТ Р 52872 ob_a11y Cookie, Rubric Drawer, ⌘K Hybrid Search, Scroll Top)
+   SPDX-License-Identifier: BSD-3-Clause
+   ========================================================================== */
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  var COOKIE_NAME = "ob_a11y";
+  var COOKIE_MAX_AGE = 315360000;
+  var VALID_SCALES = { "85": 1, "100": 1, "125": 1, "150": 1 };
+  var VALID_THEMES = { "default": 1, "bw": 1, "wb": 1, "blue": 1 };
+
+  function normalizePrefs(raw) {
+    var p = raw || {};
+    var scale = String(p.scale || "100");
+    var theme = String(p.theme || "default");
+    return {
+      scale: VALID_SCALES[scale] ? scale : "100",
+      theme: VALID_THEMES[theme] ? theme : "default",
+      calm: Boolean(p.calm),
+      open: Boolean(p.open)
+    };
+  }
+
+  function isAllDefault(p) {
+    return p.scale === "100" && p.theme === "default" && !p.calm && !p.open;
+  }
+
+  function serializeCookie(p) {
+    return (
+      "s:" + p.scale +
+      ".t:" + p.theme +
+      ".c:" + (p.calm ? "1" : "0") +
+      ".o:" + (p.open ? "1" : "0")
+    );
+  }
+
+  function parseCookie(str) {
+    var map = {};
+    decodeURIComponent(str || "").replace(/^"|"$/g, "").split(/[.&\s]+/).forEach(function (kv) {
+      var parts = kv.split(/[:=]/);
+      if (parts.length === 2) map[parts[0]] = parts[1];
+    });
+    return normalizePrefs({
+      scale: map.s,
+      theme: map.t,
+      calm: map.c === "1",
+      open: map.o === "1"
+    });
+  }
+
+  function writeCookie(p) {
+    var norm = normalizePrefs(p);
+    if (isAllDefault(norm)) {
+      clearCookie();
+      return;
+    }
+    var exp = new Date(Date.now() + COOKIE_MAX_AGE * 1000).toUTCString();
+    var secure = window.location && window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie =
+      COOKIE_NAME + "=" + serializeCookie(norm) +
+      "; Max-Age=" + COOKIE_MAX_AGE +
+      "; Expires=" + exp +
+      "; Path=/; SameSite=Lax" + secure;
+  }
+
+  function clearCookie() {
+    var secure = window.location && window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = COOKIE_NAME + "=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/; SameSite=Lax" + secure;
+    document.cookie = COOKIE_NAME + "=; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/";
+  }
+
+  function loadPrefs() {
+    var m = document.cookie.match(/(?:^|;\s*)ob_a11y=([^;]+)/);
+    if (m && m[1]) {
+      return parseCookie(m[1]);
+    }
+    return normalizePrefs({});
+  }
+
+  var state = loadPrefs();
+
+  function applyPrefs(p) {
+    state = normalizePrefs(p);
+    if (state.scale !== "100") root.setAttribute("data-ob-scale", state.scale);
+    else root.removeAttribute("data-ob-scale");
+
+    if (state.theme !== "default") root.setAttribute("data-ob-theme", state.theme);
+    else root.removeAttribute("data-ob-theme");
+
+    if (state.calm) root.setAttribute("data-ob-calm", "1");
+    else root.removeAttribute("data-ob-calm");
+
+    if (state.open) root.setAttribute("data-ob-a11y-open", "1");
+    else root.removeAttribute("data-ob-a11y-open");
+
+    var panel = document.getElementById("ob-a11y-panel");
+    if (panel) {
+      if (state.open) panel.removeAttribute("hidden");
+      else panel.setAttribute("hidden", "");
+    }
+
+    document.querySelectorAll("[data-toggle-a11y]").forEach(function (btn) {
+      btn.classList.toggle("is-active", state.open);
+      btn.setAttribute("aria-expanded", state.open ? "true" : "false");
+      btn.setAttribute("aria-pressed", state.open ? "true" : "false");
+    });
+    document.querySelectorAll("[data-a11y-scale]").forEach(function (btn) {
+      var active = btn.getAttribute("data-a11y-scale") === state.scale;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    document.querySelectorAll("[data-a11y-theme]").forEach(function (btn) {
+      var active = btn.getAttribute("data-a11y-theme") === state.theme;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    document.querySelectorAll("[data-a11y-calm]").forEach(function (btn) {
+      btn.classList.toggle("is-active", state.calm);
+      btn.setAttribute("aria-pressed", state.calm ? "true" : "false");
+    });
+  }
+
+  applyPrefs(state);
+
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+
+    var toggleA11y = t.closest("[data-toggle-a11y]");
+    if (toggleA11y) {
+      ev.preventDefault();
+      state.open = !state.open;
+      applyPrefs(state);
+      writeCookie(state);
+      return;
+    }
+
+    var closeA11y = t.closest("[data-close-a11y]");
+    if (closeA11y) {
+      ev.preventDefault();
+      state.open = false;
+      applyPrefs(state);
+      writeCookie(state);
+      return;
+    }
+
+    var scaleBtn = t.closest("[data-a11y-scale]");
+    if (scaleBtn) {
+      ev.preventDefault();
+      state.scale = scaleBtn.getAttribute("data-a11y-scale") || "100";
+      applyPrefs(state);
+      writeCookie(state);
+      return;
+    }
+
+    var themeBtn = t.closest("[data-a11y-theme]");
+    if (themeBtn) {
+      ev.preventDefault();
+      state.theme = themeBtn.getAttribute("data-a11y-theme") || "default";
+      applyPrefs(state);
+      writeCookie(state);
+      return;
+    }
+
+    var calmBtn = t.closest("[data-a11y-calm]");
+    if (calmBtn) {
+      ev.preventDefault();
+      state.calm = !state.calm;
+      applyPrefs(state);
+      writeCookie(state);
+      return;
+    }
+
+    var resetBtn = t.closest("[data-a11y-reset]");
+    if (resetBtn) {
+      ev.preventDefault();
+      clearCookie();
+      applyPrefs({ scale: "100", theme: "default", calm: false, open: false });
+      return;
+    }
+
+    // Rubric drawer toggle
+    var drawerBtn = t.closest("[data-toggle-rubrics]");
+    if (drawerBtn) {
+      ev.preventDefault();
+      var drawer = document.getElementById("ob-rubric-drawer");
+      if (!drawer) return;
+      var willOpen = drawer.hasAttribute("hidden");
+      if (willOpen) drawer.removeAttribute("hidden");
+      else drawer.setAttribute("hidden", "");
+      drawerBtn.classList.toggle("is-active", willOpen);
+      drawerBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      return;
+    }
+
+    // Search modal open/close
+    var openKb = t.closest("[data-open-knowledge-search]");
+    if (openKb) {
+      ev.preventDefault();
+      openSearchModal();
+      return;
+    }
+
+    var closeKb = t.closest("[data-kb-close]");
+    if (closeKb) {
+      ev.preventDefault();
+      closeSearchModal();
+      return;
+    }
+
+    var exChip = t.closest("[data-kb-example]");
+    if (exChip) {
+      ev.preventDefault();
+      var q = exChip.getAttribute("data-kb-example") || "";
+      var inp = document.querySelector("#ob-kb-modal [data-kb-input]");
+      if (inp) {
+        inp.value = q;
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+        inp.focus();
+      }
+      return;
+    }
+  });
+
+  // Wrap legacy rich_text tables in .table-responsive automatically for mobile safety
+  document.querySelectorAll(".blk-rich-text table, .rich-text table").forEach(function (tbl) {
+    if (tbl.parentElement && !tbl.parentElement.classList.contains("table-responsive")) {
+      var wrap = document.createElement("div");
+      wrap.className = "table-responsive";
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+      tbl.classList.add("table");
+    }
+  });
+
+  // Search modal (⌘K / Ctrl+K) + live fetch
+  var modal = document.getElementById("ob-kb-modal");
+  var kbInput = modal ? modal.querySelector("[data-kb-input]") : null;
+  var kbResults = modal ? modal.querySelector("[data-kb-results]") : null;
+  var kbSuggest = modal ? modal.querySelector("[data-kb-suggestions]") : null;
+  var kbAllLink = modal ? modal.querySelector("[data-kb-all-link]") : null;
+  var kbTimer = null;
+
+  function openSearchModal() {
+    if (!modal) {
+      window.location.href = "/search/";
+      return;
+    }
+    modal.classList.add("is-open");
+    if (kbInput) setTimeout(function () { kbInput.focus(); }, 30);
+  }
+
+  function closeSearchModal() {
+    if (modal) modal.classList.remove("is-open");
+  }
+
+  if (modal) {
+    modal.addEventListener("click", function (ev) {
+      if (ev.target === modal) closeSearchModal();
+    });
+  }
+
+  document.addEventListener("keydown", function (ev) {
+    if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") {
+      ev.preventDefault();
+      openSearchModal();
+    } else if (ev.key === "Escape") {
+      closeSearchModal();
+      var drawer = document.getElementById("ob-rubric-drawer");
+      if (drawer && !drawer.hasAttribute("hidden")) {
+        drawer.setAttribute("hidden", "");
+        document.querySelectorAll("[data-toggle-rubrics]").forEach(function (b) {
+          b.classList.remove("is-active");
+          b.setAttribute("aria-expanded", "false");
+        });
+      }
+    }
+  });
+
+  function escapeHtml(s) {
+    var d = document.createElement("div");
+    d.textContent = s || "";
+    return d.innerHTML;
+  }
+
+  if (kbInput && kbResults) {
+    kbInput.addEventListener("input", function () {
+      var q = kbInput.value.trim();
+      if (kbAllLink) kbAllLink.href = q ? "/search/?q=" + encodeURIComponent(q) : "/search/";
+      clearTimeout(kbTimer);
+      if (q.length < 2) {
+        kbResults.setAttribute("hidden", "");
+        if (kbSuggest) kbSuggest.removeAttribute("hidden");
+        return;
+      }
+      kbTimer = setTimeout(function () {
+        fetch("/api/publisher/knowledge/search/?q=" + encodeURIComponent(q) + "&limit=6", {
+          headers: { "Accept": "application/json" }
+        })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (!data) return;
+            var items = data.documents || data.results || [];
+            if (kbSuggest) kbSuggest.setAttribute("hidden", "");
+            kbResults.removeAttribute("hidden");
+            if (!items.length) {
+              kbResults.innerHTML = '<p class="text-muted mb-0">Ничего не найдено. Нажмите Enter для расширенного поиска.</p>';
+              return;
+            }
+            kbResults.innerHTML = items.slice(0, 6).map(function (it) {
+              var url = escapeHtml(it.url || "/search/");
+              var title = escapeHtml(it.title || "Материал");
+              var snippet = it.snippet_html || escapeHtml(it.snippet || "");
+              return (
+                '<div class="py-2 border-bottom">' +
+                  '<a class="fw-semibold d-block" href="' + url + '">' + title + '</a>' +
+                  (snippet ? '<div class="small text-muted mt-1">' + snippet + '</div>' : '') +
+                '</div>'
+              );
+            }).join("");
+          })
+          .catch(function () {});
+      }, 220);
+    });
+  }
+
+  // Back-to-top button with circular scroll progress
+  var toTopBtn = document.querySelector("[data-ob-to-top]");
+  var toTopRing = document.querySelector("[data-ob-to-top-ring]");
+  var CIRC = 135.09;
+  if (toTopBtn) {
+    function updateScrollTop() {
+      var y = window.scrollY || window.pageYOffset || 0;
+      var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      if (y > 420) {
+        toTopBtn.removeAttribute("hidden");
+        toTopBtn.removeAttribute("aria-hidden");
+        toTopBtn.setAttribute("tabindex", "0");
+      } else {
+        toTopBtn.setAttribute("hidden", "");
+        toTopBtn.setAttribute("aria-hidden", "true");
+        toTopBtn.setAttribute("tabindex", "-1");
+      }
+      if (toTopRing) {
+        var ratio = Math.min(1, Math.max(0, y / max));
+        toTopRing.style.strokeDashoffset = String(CIRC * (1 - ratio));
+      }
+    }
+    window.addEventListener("scroll", updateScrollTop, { passive: true });
+    updateScrollTop();
+    toTopBtn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+})();

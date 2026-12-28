@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% load static thumbnail publisher_tags ob_tags %}
+
+{% block body_class %}home-newspaper{% endblock %}
+
+{% block content %}
+{% ob_frontpage_data as fp %}
+<div class="ob-frontpage">
+  <div class="container">
+    <h1 class="visually-hidden">Открытый Белгород — главная полоса городской интернет-газеты</h1>
+
+    {# === ПОЛОСА 1: Главный разворот номера + Оперативная колонка новостей === #}
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-8">
+        {% if fp.lead %}
+          {% ob_rubric_info fp.lead as lead_rub %}
+          {% ob_cover_file fp.lead as lead_img %}
+          <article class="ob-lead-card mb-4">
+            <a class="ob-lead-card__media" href="{{ fp.lead.get_detail_url }}">
+              {% if lead_img %}
+                {% thumbnail lead_img "960x600" crop="center" upscale="True" as th %}
+                <img src="{% if th %}{{ th.url }}{% else %}{{ lead_img.url }}{% endif %}" alt="{{ fp.lead.title }}">
+              {% else %}
+                <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ fp.lead.title }}">
+              {% endif %}
+            </a>
+            <div class="ob-lead-card__body">
+              <a class="ob-kicker ob-kicker--badge" href="{{ lead_rub.url }}">{{ lead_rub.label }}</a>
+              <h2 class="ob-lead-card__title">
+                <a href="{{ fp.lead.get_detail_url }}">{{ fp.lead.title|ob_accent_quotes }}</a>
+              </h2>
+              {% if fp.lead.lead or fp.lead.subtitle %}
+                <p class="ob-lead-card__lead">{{ fp.lead.lead|default:fp.lead.subtitle|truncatechars:220 }}</p>
+              {% endif %}
+              <div class="ob-card-meta">
+                {% if fp.lead.date_published %}
+                  <time datetime="{{ fp.lead.date_published|date:'Y-m-d' }}">{{ fp.lead.date_published|date:"d E Y" }}</time>
+                {% endif %}
+                {% if fp.lead.statistic %}
+                  <span><i class="fa fa-eye me-1" aria-hidden="true"></i>{{ fp.lead.statistic }}</span>
+                {% endif %}
+              </div>
+            </div>
+          </article>
+        {% endif %}
+
+        {% if fp.subleads %}
+          <div class="row g-3">
+            {% for item in fp.subleads %}
+              {% ob_rubric_info item as rub %}
+              {% ob_cover_file item as c_img %}
+              <div class="col-md-6">
+                <article class="ob-card">
+                  <a class="ob-card__media" href="{{ item.get_detail_url }}">
+                    {% if c_img %}
+                      {% thumbnail c_img "640x400" crop="center" upscale="True" as th %}
+                      <img src="{% if th %}{{ th.url }}{% else %}{{ c_img.url }}{% endif %}" alt="{{ item.title }}" loading="lazy">
+                    {% else %}
+                      <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ item.title }}" loading="lazy">
+                    {% endif %}
+                  </a>
+                  <div class="ob-card__body">
+                    <a class="ob-kicker" href="{{ rub.url }}">{{ rub.label }}</a>
+                    <h3 class="ob-card__title">
+                      <a href="{{ item.get_detail_url }}">{{ item.title|ob_accent_quotes }}</a>
+                    </h3>
+                    {% if item.subtitle or item.lead %}
+                      <p class="ob-card__excerpt">{{ item.subtitle|default:item.lead|truncatechars:130 }}</p>
+                    {% endif %}
+                    <div class="ob-card-meta">
+                      {% if item.date_published %}
+                        <time datetime="{{ item.date_published|date:'Y-m-d' }}">{{ item.date_published|date:"d E Y" }}</time>
+                      {% endif %}
+                    </div>
+                  </div>
+                </article>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <aside class="col-lg-4 ob-col-divider-start" aria-label="Лента новостей">
+        <div class="ob-wire-panel h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="ob-wire-panel__head">
+              <h2 class="ob-wire-panel__title">
+                <span class="ob-live-dot" aria-hidden="true"></span>
+                <span>Картина дня · Новости</span>
+              </h2>
+              <a class="small fw-semibold" href="/novosti/">Все →</a>
+            </div>
+            <ul class="ob-wire-list">
+              {% for n in fp.news %}
+                <li class="ob-wire-item">
+                  {% if n.date_published %}
+                    <time class="ob-wire-item__time" datetime="{{ n.date_published|date:'c' }}">{{ n.date_published|date:"d E Y" }}</time>
+                  {% endif %}
+                  <a class="ob-wire-item__link" href="{{ n.get_detail_url }}">{{ n.title }}</a>
+                </li>
+              {% empty %}
+                <li class="text-muted small py-2">Новости загружаются…</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="pt-3 mt-3 border-top">
+            <a class="ob-btn ob-btn--primary w-100" href="/novosti/">Открыть всю ленту новостей</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    {# === ПОЛОСА 2: Фирменные спецформаты «Открытого Белгорода» === #}
+    {% if fp.specials %}
+      <div class="ob-section-rule">
+        <h2 class="ob-section-rule__title">Спецформаты редакции</h2>
+        <a class="ob-section-rule__more" href="/obyasnyaem/">Все разборы и карточки →</a>
+      </div>
+      <div class="row g-3">
+        {% for sp in fp.specials %}
+          {% ob_cover_file sp.pub as sp_img %}
+          <div class="col-sm-6 col-xl-3">
+            <article class="ob-special-card">
+              <a class="ob-special-card__media" href="{{ sp.pub.get_detail_url }}">
+                {% if sp_img %}
+                  {% thumbnail sp_img "560x315" crop="center" upscale="True" as th %}
+                  <img src="{% if th %}{{ th.url }}{% else %}{{ sp_img.url }}{% endif %}" alt="{{ sp.pub.title }}" loading="lazy">
+                {% else %}
+                  <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ sp.pub.title }}" loading="lazy">
+                {% endif %}
+              </a>
+              <div class="ob-special-card__body">
+                <a class="ob-kicker ob-kicker--badge align-self-start" href="{{ sp.rubric_url }}">{{ sp.badge }}</a>
+                <h3 class="ob-special-card__title">
+                  <a href="{{ sp.pub.get_detail_url }}">{{ sp.pub.title|ob_accent_quotes }}</a>
+                </h3>
+                {% if sp.pub.subtitle or sp.pub.lead %}
+                  <p class="ob-card__excerpt">{{ sp.pub.subtitle|default:sp.pub.lead|truncatechars:105 }}</p>
+                {% endif %}
+                <div class="ob-card-meta mt-auto">
+                  {% if sp.pub.date_published %}
+                    <time datetime="{{ sp.pub.date_published|date:'Y-m-d' }}">{{ sp.pub.date_published|date:"d E Y" }}</time>
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {# === ПОЛОСА 3: Журнальные истории (Город · Территория · История · Культура) + Точка зрения и Читаемое === #}
+    <div class="ob-section-rule">
+      <h2 class="ob-section-rule__title">Истории, репортажи и аналитика</h2>
+      <a class="ob-section-rule__more" href="/rekomenduem/">Выбор редакции →</a>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="row g-3">
+          {% for feat in fp.features %}
+            {% ob_rubric_info feat as f_rub %}
+            {% ob_cover_file feat as f_img %}
+            <div class="col-md-6">
+              <article class="ob-card">
+                <a class="ob-card__media" href="{{ feat.get_detail_url }}">
+                  {% if f_img %}
+                    {% thumbnail f_img "640x400" crop="center" upscale="True" as th %}
+                    <img src="{% if th %}{{ th.url }}{% else %}{{ f_img.url }}{% endif %}" alt="{{ feat.title }}" loading="lazy">
+                  {% else %}
+                    <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ feat.title }}" loading="lazy">
+                  {% endif %}
+                </a>
+                <div class="ob-card__body">
+                  <a class="ob-kicker" href="{{ f_rub.url }}">{{ f_rub.label }}</a>
+                  <h3 class="ob-card__title">
+                    <a href="{{ feat.get_detail_url }}">{{ feat.title|ob_accent_quotes }}</a>
+                  </h3>
+                  {% if feat.subtitle or feat.lead %}
+                    <p class="ob-card__excerpt">{{ feat.subtitle|default:feat.lead|truncatechars:135 }}</p>
+                  {% endif %}
+                  <div class="ob-card-meta">
+                    {% if feat.date_published %}
+                      <time datetime="{{ feat.date_published|date:'Y-m-d' }}">{{ feat.date_published|date:"d E Y" }}</time>
+                    {% endif %}
+                    {% if feat.statistic %}
+                      <span><i class="fa fa-eye me-1" aria-hidden="true"></i>{{ feat.statistic }}</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </article>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <aside class="col-lg-4 ob-col-divider-start">
+        {% if fp.opinions %}
+          <div class="ob-sidebar-box">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <h3 class="ob-sidebar-box__title mb-0 border-0 pb-0">Точка зрения</h3>
+              <a class="small fw-semibold" href="/tochka-zreniya/">Все колонки →</a>
+            </div>
+            <hr class="mt-1 mb-3">
+            {% for op in fp.opinions %}
+              <div class="py-2{% if not forloop.last %} border-bottom{% endif %}">
+                <a class="fw-bold d-block mb-1" style="font-family:var(--ob-font-serif);font-size:1.03rem;" href="{{ op.get_detail_url }}">
+                  {{ op.title|ob_accent_quotes }}
+                </a>
+                {% if op.subtitle or op.lead %}
+                  <p class="small text-muted mb-1">{{ op.subtitle|default:op.lead|truncatechars:110 }}</p>
+                {% endif %}
+                {% if op.date_published %}
+                  <span class="small text-muted">{{ op.date_published|date:"d E Y" }}</span>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if fp.most_read %}
+          <div class="ob-sidebar-box mb-0">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <h3 class="ob-sidebar-box__title mb-0 border-0 pb-0">Самое читаемое</h3>
+              <a class="small fw-semibold" href="/chitaemoe/">Топ →</a>
+            </div>
+            <hr class="mt-1 mb-2">
+            <ol class="ob-ranked-list">
+              {% for mr in fp.most_read %}
+                <li class="ob-ranked-item">
+                  <span class="ob-ranked-num">{{ forloop.counter|stringformat:"02d" }}</span>
+                  <div>
+                    <a class="fw-semibold d-block" href="{{ mr.get_detail_url }}">{{ mr.title }}</a>
+                    <div class="small text-muted mt-1">
+                      {% if mr.statistic %}<i class="fa fa-eye me-1" aria-hidden="true"></i>{{ mr.statistic }} · {% endif %}
+                      {% if mr.date_published %}{{ mr.date_published|date:"d.m.Y" }}{% endif %}
+                    </div>
+                  </div>
+                </li>
+              {% endfor %}
+            </ol>
+          </div>
+        {% endif %}
+      </aside>
+    </div>
+
+    {# === ПОЛОСА 4: Авторы и колумнисты редакции === #}
+    {% if fp.authors %}
+      <div class="ob-section-rule">
+        <h2 class="ob-section-rule__title">Авторы и редакция</h2>
+        <a class="ob-section-rule__more" href="/avtory/">Все авторы →</a>
+      </div>
+      <div class="row g-3">
+        {% for au in fp.authors %}
+          {% person_avatar_url au 160 as av_url %}
+          <div class="col-sm-6 col-md-4 col-xl-3">
+            <a class="ob-author-chip" href="{{ au.get_detail_url }}">
+              {% if av_url %}
+                <img class="ob-author-chip__avatar" src="{{ av_url }}" alt="{{ au.name }}" loading="lazy">
+              {% elif au.photo and au.photo.url %}
+                <img class="ob-author-chip__avatar" src="{{ au.photo.url }}" alt="{{ au.name }}" loading="lazy">
+              {% else %}
+                <span class="ob-author-chip__avatar">{{ au.initials }}</span>
+              {% endif %}
+              <div>
+                <h3 class="ob-author-chip__name">{{ au.name }}</h3>
+                <p class="ob-author-chip__role">{{ au.position|default:"Автор «Открытого Белгорода»" }}</p>
+              </div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {# === ПОЛОСА 5: Интерактивный фасетный поток публикаций EDW === #}
+    {% if fp.archive_dm_id %}
+      <div class="ob-section-rule">
+        <h2 class="ob-section-rule__title">Лента публикаций по рубрикам</h2>
+        <a class="ob-section-rule__more" href="/vse-publikacii/">Полный архив →</a>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if fp.archive_dm_id %}
+    {% datamart fp.archive_dm_id limit=12 title="Лента публикаций" view="tile" %}
+  {% endif %}
+</div>
+{% endblock %}

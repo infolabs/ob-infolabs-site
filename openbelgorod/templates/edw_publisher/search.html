@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% load publisher_tags ob_tags %}
+
+{% block body_class %}page-search{% endblock %}
+{% block body_attrs %}id="knowledge-search"{% endblock %}
+
+{% block content %}
+<section class="ob-page-header">
+  <div class="container">
+    <nav aria-label="Навигационная цепочка">
+      <ol class="ob-breadcrumbs">
+        <li><a href="/">Главная</a></li>
+        {% if query %}
+          <li><a href="/search/">Поиск по изданию</a></li>
+          <li aria-current="page"><span>«{{ query|truncatechars:48 }}»</span></li>
+        {% else %}
+          <li aria-current="page"><span>Поиск по изданию</span></li>
+        {% endif %}
+      </ol>
+    </nav>
+    <div class="ob-kicker">Архив и база знаний · Открытый Белгород</div>
+    <h1 class="ob-page-title">{{ "Поиск по материалам «Открытого Белгорода»"|ob_accent_quotes }}</h1>
+    <p class="ob-page-lead">
+      Гибридный смысловой и полнотекстовый поиск по новостям, городским историям, инфографике, спецпроектам и авторам
+      {% if knowledge_status.total_chunks %}
+        <span class="mk-badge ms-1">
+          {{ knowledge_status.total_chunks }} фрагментов ·
+          {% if search_report.mode_used == 'hybrid' or knowledge_status.embedder_online and knowledge_status.vector_chunks %}
+            Hybrid RAG
+          {% else %}
+            FTS
+          {% endif %}
+        </span>
+      {% endif %}
+    </p>
+  </div>
+</section>
+
+<div class="container py-4">
+  <form method="get" action="/search/" class="mk-card mb-4" role="search">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-9 col-lg-10">
+        <input
+          type="search"
+          name="q"
+          value="{{ query }}"
+          class="form-control form-control-lg"
+          placeholder="Например: история Белгорода, земляк дня, цифра дня, музеи и выставки, рецепт дня…"
+          autocomplete="off"
+          autofocus
+        >
+        {% if active_kind %}<input type="hidden" name="kind" value="{{ active_kind }}">{% endif %}
+        {% if active_year %}<input type="hidden" name="year" value="{{ active_year }}">{% endif %}
+      </div>
+      <div class="col-md-3 col-lg-2">
+        <button type="submit" class="ob-btn ob-btn--primary w-100 py-2">Найти</button>
+      </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <a href="/search/?q={{ query|urlencode }}{% if active_year %}&amp;year={{ active_year }}{% endif %}"
+         class="ob-kb-chip{% if not active_kind %} is-active{% endif %}">
+        Все материалы
+        {% if query and search_report.facets.total_all_kinds %}({{ search_report.facets.total_all_kinds }}){% endif %}
+      </a>
+      <a href="/search/?q={{ query|urlencode }}&amp;kind=publication{% if active_year %}&amp;year={{ active_year }}{% endif %}"
+         class="ob-kb-chip{% if active_kind == 'publication' %} is-active{% endif %}">
+        Статьи и новости
+        {% if search_report.facets.by_kind.publication %}({{ search_report.facets.by_kind.publication }}){% endif %}
+      </a>
+      <a href="/search/?q={{ query|urlencode }}&amp;kind=page{% if active_year %}&amp;year={{ active_year }}{% endif %}"
+         class="ob-kb-chip{% if active_kind == 'page' %} is-active{% endif %}">
+        Рубрики
+        {% if search_report.facets.by_kind.page %}({{ search_report.facets.by_kind.page }}){% endif %}
+      </a>
+      <a href="/search/?q={{ query|urlencode }}&amp;kind=person{% if active_year %}&amp;year={{ active_year }}{% endif %}"
+         class="ob-kb-chip{% if active_kind == 'person' %} is-active{% endif %}">
+        Авторы
+        {% if search_report.facets.by_kind.person %}({{ search_report.facets.by_kind.person }}){% endif %}
+      </a>
+    </div>
+  </form>
+
+  {% if not query %}
+    <div class="mk-card">
+      <h2 class="h5 fw-bold mb-2">Спросите архив своими словами или введите ключевую тему</h2>
+      <p class="text-muted mb-3">Поиск понимает как точные названия улиц, персон и организаций, так и тематические вопросы.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/search/?q=%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%8F+%D0%91%D0%B5%D0%BB%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%B0" class="ob-kb-chip">История Белгорода</a>
+        <a href="/search/?q=%D0%B7%D0%B5%D0%BC%D0%BB%D1%8F%D0%BA+%D0%B4%D0%BD%D1%8F" class="ob-kb-chip">Земляк дня</a>
+        <a href="/search/?q=%D1%86%D0%B8%D1%84%D1%80%D0%B0+%D0%B4%D0%BD%D1%8F" class="ob-kb-chip">Цифра дня</a>
+        <a href="/search/?q=%D0%BA%D1%83%D0%BB%D1%8C%D1%82%D1%83%D1%80%D0%B0+%D0%BC%D1%83%D0%B7%D0%B5%D0%B8+%D0%B2%D1%8B%D1%81%D1%82%D0%B0%D0%B2%D0%BA%D0%B8" class="ob-kb-chip">Культура, музеи и выставки</a>
+        <a href="/search/?q=%D0%BE%D1%84%D0%B8%D1%81+%D0%B4%D0%BD%D1%8F+%D0%B1%D0%B8%D0%B7%D0%BD%D0%B5%D1%81" class="ob-kb-chip">Офис дня и бизнес</a>
+        <a href="/search/?q=%D1%80%D0%B5%D1%86%D0%B5%D0%BF%D1%82+%D0%B4%D0%BD%D1%8F" class="ob-kb-chip">Рецепт дня</a>
+      </div>
+    </div>
+  {% else %}
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 small text-muted">
+      <span>По запросу <strong>«{{ query }}»</strong> найдено материалов: <strong>{{ search_report.total_candidates }}</strong></span>
+      <span>{% if search_report.mode_used == 'hybrid' %}Hybrid RAG{% else %}FTS{% endif %} · {{ search_report.elapsed_ms }} мс</span>
+    </div>
+
+    {% if search_report.documents %}
+      {% for doc in search_report.documents %}
+        <article class="ob-search-card">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1 small text-muted">
+            <span class="mk-badge">{{ doc.entity_kind_label }}</span>
+            {% if doc.published_year %}<span>{{ doc.published_year }} г.</span>{% endif %}
+            <span>{{ doc.base_url }}</span>
+          </div>
+          <h2 class="h5 fw-bold mb-2" style="font-family:var(--ob-font-serif);">
+            <a href="{{ doc.url }}">{{ doc.title }}</a>
+          </h2>
+          <p class="mb-0 text-secondary">{{ doc.snippet_html|safe }}</p>
+        </article>
+      {% endfor %}
+
+      {% if search_report.pagination.total_pages > 1 %}
+        <nav class="d-flex flex-wrap gap-2 mt-4" aria-label="Страницы результатов поиска">
+          {% if search_report.pagination.has_prev %}
+            <a class="ob-btn" href="/search/?q={{ query|urlencode }}{% if active_kind %}&amp;kind={{ active_kind }}{% endif %}&amp;page={{ search_report.pagination.prev_page }}">← Назад</a>
+          {% endif %}
+          {% for pnum in search_report.pagination.page_numbers %}
+            {% if pnum %}
+              <a class="ob-btn{% if pnum == search_report.pagination.page %} ob-btn--primary{% endif %}"
+                 href="/search/?q={{ query|urlencode }}{% if active_kind %}&amp;kind={{ active_kind }}{% endif %}&amp;page={{ pnum }}">{{ pnum }}</a>
+            {% endif %}
+          {% endfor %}
+          {% if search_report.pagination.has_next %}
+            <a class="ob-btn" href="/search/?q={{ query|urlencode }}{% if active_kind %}&amp;kind={{ active_kind }}{% endif %}&amp;page={{ search_report.pagination.next_page }}">Вперёд →</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="mk-card">
+        <h2 class="h5 fw-bold mb-2">По запросу «{{ query }}» ничего не найдено</h2>
+        <p class="text-muted mb-0">Попробуйте уточнить формулировку или перейти в <a href="/vse-publikacii/" class="fw-semibold">общий архив публикаций</a>.</p>
+      </div>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

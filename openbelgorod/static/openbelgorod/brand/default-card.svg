@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Открытый Белгород">
+  <rect width="640" height="420" fill="#ECEAE3"/>
+  <line x1="40" y1="40" x2="600" y2="40" stroke="#CFCBC0" stroke-width="1.5"/>
+  <line x1="40" y1="380" x2="600" y2="380" stroke="#CFCBC0" stroke-width="1.5"/>
+  <g transform="translate(220, 132)">
+    <circle cx="54" cy="80" r="34" fill="none" stroke="#3699C6" stroke-width="15" opacity="0.82"/>
+    <circle cx="54" cy="80" r="9.5" fill="#3699C6" opacity="0.82"/>
+    <path d="M107 80 V49 C107 23 128 14 153 19" fill="none" stroke="#3699C6" stroke-width="15" stroke-linecap="round" opacity="0.82"/>
+    <circle cx="141" cy="80" r="34" fill="none" stroke="#3699C6" stroke-width="15" opacity="0.82"/>
+    <circle cx="141" cy="80" r="9.5" fill="#3699C6" opacity="0.82"/>
+    <path d="M78 128 Q97.5 144 117 128" fill="none" stroke="#47555E" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+  </g>
+</svg>

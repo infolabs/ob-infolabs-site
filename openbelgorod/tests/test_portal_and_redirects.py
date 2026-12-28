@@ -1,0 +1,204 @@
+"""Integration tests for «Открытый Белгород» (ob.infolabs.ru) portal, redirects, DataMart orderings, and ETL helpers."""
+from __future__ import annotations
+
+import pytest
+from django.utils import timezone
+
+from edw_publisher.blocks import registry as block_registry
+from openbelgorod.management.commands.import_ob_alder import (
+    _apply_scoped_hottag,
+    _clean_html,
+    _map_datamart_ordering,
+    _split_ob_tags,
+)
+from openbelgorod.models import (
+    ContentBlock,
+    DataMart,
+    Entity,
+    LegacyRedirect,
+    Page,
+    Person,
+    Publication,
+    SiteSettings,
+    Term,
+)
+
+
+def _seed_entity_type_terms() -> None:
+    root, _ = Term.objects.get_or_create(
+        slug="entity",
+        parent=None,
+        defaults={"name": "Объект", "semantic_rule": Term.OR_RULE},
+    )
+    for subcls in Entity.get_all_subclasses():
+        Term.objects.get_or_create(
+            slug=subcls.__name__.lower(),
+            parent=root,
+            defaults={"name": str(subcls._meta.verbose_name), "semantic_rule": Term.XOR_RULE},
+        )
+    Entity.get_entities_types(from_cache=False)
+
+
+def test_split_ob_tags_semicolon_and_long_comma_phrases():
+    assert _split_ob_tags("Белгород; городская среда; история") == ["Белгород", "городская среда", "история"]
+    long_phrase = "А" * 60 + ", " + "Б" * 60
+    res = _split_ob_tags(long_phrase)
+    assert all(len(item) <= 100 for item in res)
+
+
+def test_scoped_hottag_replaces_once_outside_anchors():
+    html = "<p>В Белгородской области и ещё раз Белгородской области работает проект.</p>"
+    linked = _apply_scoped_hottag(html, "Белгородской", "/territoriya/885.html")
+    assert linked.count('href="/territoriya/885.html"') == 1
+    assert 'data-hottag="1"' in linked
+
+
+def test_clean_html_upgrades_known_iframe_to_https_embed():
+    raw = '<p>Видео репортажа:</p><iframe src="http://www.youtube.com/embed/dQw4w9WgXcQ"></iframe>'
+    cleaned, embeds = _clean_html(raw, extract_embeds=True)
+    assert "<iframe" not in cleaned
+    assert embeds == [("youtube", "https://www.youtube.com/embed/dQw4w9WgXcQ")]
+
+
+def test_datamart_ordering_mapping():
+    assert _map_datamart_ordering("-publication__pinned,-publication__created_at", is_person_mart=False) == (
+        "-publication__pinned,-publication__published_at"
+    )
+    assert _map_datamart_ordering("-publication__statistic", is_person_mart=False) == (
+        "-publication__statistic,-publication__published_at"
+    )
+    assert _map_datamart_ordering("person__name", is_person_mart=True) == "person__name"
+
+
+@pytest.mark.django_db
+def test_canonical_www_redirects_and_vystavki_alias(client):
+    resp = client.get("/gorod/?page=2", HTTP_HOST="www.ob.infolabs.ru", secure=True)
+    assert resp.status_code == 301
+    assert resp["Location"] == "https://ob.infolabs.ru/gorod/?page=2"
+
+    resp_st = client.get("/novosti/", HTTP_HOST="www.openbelgorod.infolabs.ru", secure=True)
+    assert resp_st.status_code == 301
+    assert resp_st["Location"] == "https://openbelgorod.infolabs.ru/novosti/"
+
+    resp_typo = client.get("/kultura/vystavki/1240.html", HTTP_HOST="ob.infolabs.ru")
+    assert resp_typo.status_code == 301
+    assert resp_typo["Location"] == "/kultura/vysyavki/1240.html"
+
+
+@pytest.mark.django_db
+def test_portal_pages_publications_authors_a11y_and_noindex(client):
+    _seed_entity_type_terms()
+    SiteSettings.objects.create(
+        site_name="Открытый Белгород",
+        site_url="https://ob.infolabs.ru",
+        canonical_hosts=["ob.infolabs.ru"],
+        allow_search_bots=False,
+    )
+    home = Page.objects.create(
+        title="Открытый Белгород",
+        menu_title="Главная",
+        slug="",
+        parent=None,
+        is_published=True,
+        layout_key="home",
+        geo_summary="Городская интернет-газета Белгорода.",
+    )
+    sec = Page.objects.create(
+        title="Город",
+        menu_title="Город",
+        slug="gorod",
+        parent=home,
+        is_published=True,
+        in_navigation=True,
+        geo_summary="Рубрика о жизни города.",
+    )
+    vys = Page.objects.create(
+        title="Культура",
+        menu_title="Культура",
+        slug="kultura",
+        parent=home,
+        is_published=True,
+    )
+    Page.objects.create(
+        title="Выставки",
+        menu_title="Выставки",
+        slug="vysyavki",
+        parent=vys,
+        is_published=True,
+    )
+    author = Person.objects.create(
+        name="Валерия Игнатова",
+        slug="valeriya-ignatova",
+        section_path="/avtory/",
+        role="editor_in_chief",
+        position="Редактор издания",
+        is_published=True,
+        is_anonymous=False,
+    )
+    now = timezone.now()
+    pub1 = Publication.objects.create(
+        id=1521,
+        title="Как белгородские учителя понимают сленг «современных школьников»",
+        subtitle="Репортаж из городских школ",
+        lead="Журналисты «Открытого Белгорода» поговорили с педагогами.",
+        status="published",
+        published_at=now,
+        publish_at=now,
+        pinned=True,
+        statistic=420,
+        section_path="/gorod/",
+        tags=["Белгород", "образование"],
+    )
+    ContentBlock.objects.create(
+        entity=pub1,
+        position=0,
+        block_type="rich_text",
+        data=block_registry.validate("rich_text", {"html": "<p>Текст большого городского репортажа.</p>"}),
+    )
+    LegacyRedirect.objects.create(
+        old_path="/extra/gorod/",
+        target_entity=sec,
+        http_status=301,
+        is_active=True,
+    )
+
+    # Verify polymorphic ordering normalization on Publication & Person querysets
+    ordered_pubs = list(Publication.objects.order_by("-publication__pinned", "-publication__published_at"))
+    assert ordered_pubs[0].pk == pub1.pk
+    ordered_people = list(Person.objects.order_by("person__name"))
+    assert ordered_people[0].pk == author.pk
+
+    # Front page (cold + cached second hit) + demo noindex header + INFOLABS credit + Bootstrap 5.3 stylesheet
+    client.cookies["ob_a11y"] = "s:125.t:bw.c:1.o:0"
+    r_home = client.get("/", HTTP_HOST="ob.infolabs.ru")
+    assert r_home.status_code == 200
+    assert client.get("/", HTTP_HOST="ob.infolabs.ru").status_code == 200
+    assert "noindex" in r_home["X-Robots-Tag"]
+    assert "ob_a11y" in r_home.cookies
+    body_home = r_home.content.decode("utf-8")
+    assert "bootstrap.min.css" in body_home
+    assert "ob-editorial.css" in body_home
+    assert "edw-publisher" in body_home
+
+    # Robots.txt disallows indexing on demo stand
+    r_rob = client.get("/robots.txt", HTTP_HOST="ob.infolabs.ru")
+    assert r_rob.status_code == 200
+    assert "Disallow: /" in r_rob.content.decode("utf-8")
+
+    # Section page, article HTML, article Markdown mirror, author profile, and legacy redirect
+    assert client.get(sec.path, HTTP_HOST="ob.infolabs.ru").status_code == 200
+    r_art = client.get("/gorod/1521.html", HTTP_HOST="ob.infolabs.ru")
+    assert r_art.status_code == 200
+    assert "Текст большого городского репортажа" in r_art.content.decode("utf-8")
+
+    r_md = client.get("/gorod/1521.md", HTTP_HOST="ob.infolabs.ru")
+    assert r_md.status_code == 200
+    assert "text/markdown" in r_md["Content-Type"]
+
+    r_au = client.get("/avtory/valeriya-ignatova/", HTTP_HOST="ob.infolabs.ru")
+    assert r_au.status_code == 200
+    assert "Валерия Игнатова" in r_au.content.decode("utf-8")
+
+    r_red = client.get("/extra/gorod/", HTTP_HOST="ob.infolabs.ru")
+    assert r_red.status_code == 301
+    assert r_red["Location"] == "/gorod/"

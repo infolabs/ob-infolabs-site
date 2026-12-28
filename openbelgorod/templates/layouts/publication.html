@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% load static publisher_tags ob_tags %}
+
+{% block og_type %}<meta property="og:type" content="article">
+{% if publication.date_published %}<meta property="article:published_time" content="{{ publication.date_published|date:'c' }}">{% endif %}
+<meta property="article:modified_time" content="{{ publication.updated_at|date:'c' }}">{% endblock %}
+
+{% block body_class %}publication-detail{% endblock %}
+
+{% block content %}
+<section class="ob-page-header">
+  <div class="container">
+    {% include "partials/breadcrumbs.html" %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+      {% if section %}
+        <a class="ob-kicker ob-kicker--badge mb-0" href="{{ section.path }}">{{ section.menu_title|default:section.title }}</a>
+      {% endif %}
+      {% if publication.date_published %}
+        <span class="small text-muted">
+          <i class="fa fa-calendar-o me-1" aria-hidden="true"></i>
+          <time datetime="{{ publication.date_published|date:'Y-m-d' }}">{{ publication.date_published|date:"d E Y" }}</time>
+        </span>
+      {% endif %}
+      {% if publication.statistic %}
+        <span class="small text-muted">
+          <i class="fa fa-eye me-1" aria-hidden="true"></i>{{ publication.statistic }}
+        </span>
+      {% endif %}
+      {% if preview %}
+        <span class="badge text-bg-warning">Предпросмотр ({{ publication.get_status_display }})</span>
+      {% endif %}
+    </div>
+
+    <h1 class="ob-page-title">{{ publication.title|ob_accent_quotes }}</h1>
+    {% if publication.subtitle and publication.subtitle != publication.lead %}
+      <p class="ob-page-lead">{{ publication.subtitle }}</p>
+    {% endif %}
+  </div>
+</section>
+
+<div class="container ob-article-shell">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <article class="ob-article-body">
+        {% include "edw_publisher/partials/geo_capsule.html" with obj=publication %}
+
+        {% if publication.lead and publication.lead != publication.title %}
+          <p class="ob-article-lead">{{ publication.lead }}</p>
+        {% endif %}
+
+        {% render_blocks blocks %}
+
+        {% if project_url %}
+          <div class="mt-4 p-3 rounded border bg-light d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <span class="fw-semibold">Внешний материал / первоисточник</span>
+            <a class="ob-btn ob-btn--primary btn-sm" href="{{ project_url }}" target="_blank" rel="noopener noreferrer">
+              Перейти к источнику ↗
+            </a>
+          </div>
+        {% endif %}
+
+        {% if publication.tags %}
+          <div class="ob-tags-bar" aria-label="Теги публикации">
+            {% for tg in publication.tags %}
+              <a class="ob-tag" href="/search/?q={{ tg|urlencode }}">#{{ tg }}</a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </article>
+    </div>
+
+    <aside class="col-lg-4">
+      {% if authors %}
+        <div class="ob-sidebar-box">
+          <h3 class="ob-sidebar-box__title">Над материалом работали</h3>
+          <div class="d-flex flex-column gap-2">
+            {% for au in authors %}
+              {% person_avatar_url au 120 as av_url %}
+              {% if au.is_published and not au.is_anonymous %}
+                <a class="ob-author-chip" href="{{ au.get_detail_url }}">
+                  {% if av_url %}
+                    <img class="ob-author-chip__avatar" src="{{ av_url }}" alt="{{ au.name }}">
+                  {% elif au.photo and au.photo.url %}
+                    <img class="ob-author-chip__avatar" src="{{ au.photo.url }}" alt="{{ au.name }}">
+                  {% else %}
+                    <span class="ob-author-chip__avatar">{{ au.initials }}</span>
+                  {% endif %}
+                  <div>
+                    <div class="ob-author-chip__name">{{ au.name }}</div>
+                    <div class="ob-author-chip__role">{{ au.position|default:"Автор редакции" }}</div>
+                  </div>
+                </a>
+              {% else %}
+                <div class="ob-author-chip">
+                  <span class="ob-author-chip__avatar">{{ au.initials|default:"ОБ" }}</span>
+                  <div>
+                    <div class="ob-author-chip__name">{{ au.name|default:"Редакция «Открытого Белгорода»" }}</div>
+                    <div class="ob-author-chip__role">Редакция</div>
+                  </div>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if story %}
+        <div class="ob-sidebar-box">
+          <h3 class="ob-sidebar-box__title">Сюжет</h3>
+          {% for rel in story %}
+            <div class="py-2{% if not forloop.last %} border-bottom{% endif %}">
+              <a class="fw-semibold d-block" href="{{ rel.get_detail_url }}">{{ rel.title }}</a>
+              {% if rel.date_published %}<span class="small text-muted">{{ rel.date_published|date:"d E Y" }}</span>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if read_also %}
+        <div class="ob-sidebar-box">
+          <h3 class="ob-sidebar-box__title">Читайте также</h3>
+          {% for rel in read_also %}
+            <div class="py-2{% if not forloop.last %} border-bottom{% endif %}">
+              <a class="fw-semibold d-block" href="{{ rel.get_detail_url }}">{{ rel.title }}</a>
+              {% if rel.date_published %}<span class="small text-muted">{{ rel.date_published|date:"d E Y" }}</span>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% if more_in_section %}
+        <div class="ob-sidebar-box">
+          <h3 class="ob-sidebar-box__title">Ещё в рубрике</h3>
+          {% for rel in more_in_section %}
+            <div class="py-2{% if not forloop.last %} border-bottom{% endif %}">
+              <a class="fw-semibold d-block" href="{{ rel.get_detail_url }}">{{ rel.title }}</a>
+              {% if rel.date_published %}<span class="small text-muted">{{ rel.date_published|date:"d E Y" }}</span>{% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="ob-sidebar-box">
+        <h3 class="ob-sidebar-box__title">Предложить тему</h3>
+        <p class="small text-muted mb-3">
+          Знаете важную городскую историю, героя для «Земляка дня» или повод для журналистского разбора? Напишите в редакцию.
+        </p>
+        <a href="/contacts/" class="ob-btn ob-btn--primary w-100">Связаться с редакцией →</a>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

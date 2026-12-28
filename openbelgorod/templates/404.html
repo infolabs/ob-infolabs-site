@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="ob-page-header">
+  <div class="container">
+    <div class="ob-kicker">Ошибка 404 · Открытый Белгород</div>
+    <h1 class="ob-page-title">Страница не найдена</h1>
+    <p class="ob-page-lead">Возможно, ссылка устарела или материал находится в другом разделе. Воспользуйтесь умным поиском по архиву или вернитесь на главную полосу.</p>
+  </div>
+</section>
+<div class="container py-4">
+  <div class="d-flex flex-wrap gap-2">
+    <a href="/" class="ob-btn ob-btn--primary">На главную полосу</a>
+    <a href="/search/" class="ob-btn">Поиск по архиву</a>
+    <a href="/vse-publikacii/" class="ob-btn">Все публикации</a>
+  </div>
+</div>
+{% endblock %}

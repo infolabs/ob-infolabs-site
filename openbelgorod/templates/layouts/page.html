@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load publisher_tags ob_tags %}
+
+{% block body_class %}page-section{% endblock %}
+
+{% block content %}
+{% if not page.is_home %}
+<section class="ob-page-header">
+  <div class="container">
+    {% include "partials/breadcrumbs.html" %}
+    <div class="ob-kicker">
+      {% if page.parent and not page.parent.is_home %}
+        {{ page.parent.menu_title|default:page.parent.title }} · Открытый Белгород
+      {% else %}
+        Рубрика издания · Открытый Белгород
+      {% endif %}
+    </div>
+    <h1 class="ob-page-title">{{ page.title|ob_accent_quotes }}</h1>
+    {% if page.lead %}
+      <p class="ob-page-lead">{{ page.lead }}</p>
+    {% endif %}
+    {% if children %}
+      <nav class="ob-subnav" aria-label="Подразделы рубрики «{{ page.title }}»">
+        {% for child in children %}
+          <a class="ob-subnav__pill" href="{{ child.path }}">{{ child.menu_title|default:child.title }} →</a>
+        {% endfor %}
+      </nav>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<div class="py-4">
+  <div class="container mb-3">
+    {% include "edw_publisher/partials/geo_capsule.html" with obj=page %}
+  </div>
+  {% render_blocks blocks %}
+</div>
+{% endblock %}

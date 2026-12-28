@@ -1,0 +1,69 @@
+name: ob-infolabs-ope
+
+services:
+  app-ob-ope:
+    build:
+      context: ${OPE_SRC_DIR:-../src}
+      dockerfile: ob-infolabs-site/Dockerfile.ope
+    image: ob-infolabs-site-ope:latest
+    container_name: app-ob-ope
+    restart: unless-stopped
+    env_file:
+      - ./config/ope.env
+    environment:
+      DJANGO_DEBUG: "0"
+      DB_HOST: postgres-infolabs-ope
+      DB_PORT: "5432"
+      DB_NAME: ob_infolabs
+      DB_USER: ob_infolabs
+      DB_PASSWORD_FILE: /run/secrets/ob_infolabs/db_password
+      DJANGO_SECRET_KEY_FILE: /run/secrets/ob_infolabs/django_secret_key
+      AI_WORKER_TOKEN_FILE: /run/secrets/ob_infolabs/ai_worker_token
+      EMAIL_HOST_PASSWORD_FILE: /run/secrets/ob_infolabs/email_host_password
+      REDIS_URL: redis://redis-infolabs-ope:6379/3
+      KNOWLEDGE_ENABLED: "1"
+      KNOWLEDGE_EMBED_URL: http://knowledge-infolabs-ope:8915
+      STATIC_ROOT: /app/static
+      MEDIA_ROOT: /app/media
+    volumes:
+      - ./media:/app/media
+      - ./static:/app/static
+      - ./secrets:/run/secrets/ob_infolabs:ro
+      - ob-ope-socket:/app/socket
+    networks:
+      - infolabs-ope
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+  nginx-ob-ope:
+    image: nginx:1.27-alpine
+    container_name: nginx-ob-ope
+    restart: unless-stopped
+    depends_on:
+      - app-ob-ope
+    ports:
+      - "8094:80"
+    volumes:
+      - ./media:/app/media:ro
+      - ./static:/app/static:ro
+      - ./nginx:/etc/nginx/conf.d:ro
+      - ob-ope-socket:/app/socket
+    networks:
+      - infolabs-ope
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "3"
+
+networks:
+  infolabs-ope:
+    external: true
+    name: infolabs-ope
+
+volumes:
+  ob-ope-socket:
+    name: ob-ope-socket
