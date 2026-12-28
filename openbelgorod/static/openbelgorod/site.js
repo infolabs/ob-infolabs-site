@@ -638,4 +638,39 @@
       }, 145);
     }, 14200);
   }
+
+  // 3. Horizontal Scroll-Snap Poster Reel («Выбор редакции» dark showcase on homepage)
+  var reels = Array.prototype.slice.call(document.querySelectorAll("[data-ob-reel]"));
+  reels.forEach(function (reel) {
+    var track = reel.querySelector("[data-ob-reel-track]");
+    var btnPrev = reel.querySelector("[data-ob-reel-prev]");
+    var btnNext = reel.querySelector("[data-ob-reel-next]");
+    if (!track || (!btnPrev && !btnNext)) return;
+
+    function syncReelButtons() {
+      var maxScroll = Math.max(0, track.scrollWidth - track.clientWidth - 4);
+      if (btnPrev) btnPrev.disabled = track.scrollLeft <= 4;
+      if (btnNext) btnNext.disabled = track.scrollLeft >= maxScroll;
+    }
+
+    function stepWidth() {
+      var card = track.querySelector(".ob-poster-card");
+      return card ? card.getBoundingClientRect().width + 18 : Math.max(280, track.clientWidth * 0.78);
+    }
+
+    if (btnPrev) {
+      btnPrev.addEventListener("click", function () {
+        track.scrollBy({ left: -stepWidth() * 2, behavior: canAnimate() ? "smooth" : "auto" });
+      });
+    }
+    if (btnNext) {
+      btnNext.addEventListener("click", function () {
+        track.scrollBy({ left: stepWidth() * 2, behavior: canAnimate() ? "smooth" : "auto" });
+      });
+    }
+
+    track.addEventListener("scroll", syncReelButtons, { passive: true });
+    window.addEventListener("resize", syncReelButtons, { passive: true });
+    syncReelButtons();
+  });
 })();

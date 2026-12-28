@@ -401,18 +401,135 @@ def _dm_pubs(slug: str, limit: int, *, exclude_ids: set[int] | None = None, orde
     return list(qs[:limit])
 
 
+def _plural_materials(n: int) -> str:
+    n_abs = abs(int(n)) % 100
+    n1 = n_abs % 10
+    if 11 <= n_abs <= 19:
+        word = "материалов"
+    elif n1 == 1:
+        word = "материал"
+    elif 2 <= n1 <= 4:
+        word = "материала"
+    else:
+        word = "материалов"
+    return f"{n} {word}"
+
+
+def _batch_opinion_authors(pub_ids: list[int]) -> dict[int, Person]:
+    """Batch-resolve primary journalist Person for a list of opinion Publication IDs."""
+    if not pub_ids:
+        return {}
+    from edw.models.related import EntityRelationModel
+
+    rels = list(
+        EntityRelationModel.objects.filter(
+            from_entity_id__in=pub_ids,
+            term__slug="journalist",
+        ).values_list("from_entity_id", "to_entity_id")
+    )
+    if not rels:
+        return {}
+    person_ids = {pid for _, pid in rels}
+    people = {
+        p.pk: p
+        for p in Person.objects.filter(
+            pk__in=person_ids,
+            active=True,
+            is_anonymous=False,
+            is_service_agent=False,
+        ).select_related("photo")
+    }
+    out: dict[int, Person] = {}
+    for pub_id, pid in rels:
+        if pub_id not in out and pid in people:
+            out[pub_id] = people[pid]
+    return out
+
+
+def _select_frontpage_authors(limit: int = 8) -> list[dict]:
+    """Select public authors enriched with article count and latest live Publication (1 batch query)."""
+    from edw.models.related import EntityRelationModel
+
+    candidates = list(
+        Person.objects.filter(
+            active=True,
+            is_published=True,
+            is_anonymous=False,
+            is_service_agent=False,
+        )
+        .select_related("photo")
+        .order_by("sort_order", "name")
+    )
+    if not candidates:
+        return []
+
+    cand_ids = [p.pk for p in candidates]
+    rel_pairs = list(
+        EntityRelationModel.objects.filter(
+            to_entity_id__in=cand_ids,
+            term__slug="journalist",
+        ).values_list("to_entity_id", "from_entity_id")
+    )
+    all_from_ids = {fid for _, fid in rel_pairs}
+    live_pubs = {
+        pub.pk: pub
+        for pub in Publication.objects.filter(pk__in=all_from_ids, active=True)
+        .filter(live_q())
+        .only("id", "title", "section_path", "published_at", "status")
+    }
+
+    pubs_by_author: dict[int, list[Publication]] = {pid: [] for pid in cand_ids}
+    for pid, fid in rel_pairs:
+        pub = live_pubs.get(fid)
+        if pub is not None:
+            pubs_by_author[pid].append(pub)
+
+    enriched: list[dict] = []
+    for person in candidates:
+        apubs = pubs_by_author.get(person.pk, [])
+        apubs.sort(
+            key=lambda x: (x.published_at.timestamp() if x.published_at else 0.0, x.pk),
+            reverse=True,
+        )
+        latest = apubs[0] if apubs else None
+        cnt = len(apubs)
+        enriched.append(
+            {
+                "person": person,
+                "pub_count": cnt,
+                "pub_count_label": _plural_materials(cnt) if cnt else "",
+                "latest_pub": latest,
+            }
+        )
+
+    enriched.sort(
+        key=lambda item: (
+            1 if item["pub_count"] > 0 else 0,
+            item["latest_pub"].published_at.timestamp()
+            if item["latest_pub"] and item["latest_pub"].published_at
+            else 0.0,
+            item["pub_count"],
+            -int(getattr(item["person"], "sort_order", 0) or 0),
+        ),
+        reverse=True,
+    )
+    return enriched[:limit]
+
+
 @register.simple_tag
 def ob_frontpage_data() -> dict:
     """Assemble and cache (60s) the newspaper front-page zones from semantic DataMarts."""
-    cache_key = "ob:frontpage:v2"
+    cache_key = "ob:frontpage:v3"
     cached_ids = cache.get(cache_key)
     if cached_ids is not None:
         all_pub_ids: set[int] = set()
         for k, val in cached_ids.items():
-            if k in ("authors", "archive_dm_id"):
+            if k in ("authors", "archive_dm_id", "opinion_authors"):
                 continue
             if k == "specials" and isinstance(val, list):
                 all_pub_ids.update(sp["pub_id"] for sp in val if isinstance(sp, dict) and sp.get("pub_id"))
+            elif k == "author_latest" and isinstance(val, dict):
+                all_pub_ids.update(pid for pid in val.values() if pid)
             elif isinstance(val, list):
                 all_pub_ids.update(val)
             elif isinstance(val, int):
@@ -421,10 +538,47 @@ def ob_frontpage_data() -> dict:
             p.pk: p
             for p in Publication.objects.filter(pk__in=all_pub_ids).prefetch_related("entityimage_set__image", "terms")
         }
+        op_author_ids = cached_ids.get("opinion_authors") or {}
+        all_person_ids = set(cached_ids.get("authors", [])) | {
+            int(aid) for aid in op_author_ids.values() if aid
+        }
         author_map = {
             a.pk: a
-            for a in Person.objects.filter(pk__in=cached_ids.get("authors", [])).select_related("photo")
+            for a in Person.objects.filter(pk__in=all_person_ids).select_related("photo")
         }
+        author_counts = cached_ids.get("author_counts") or {}
+        author_latest = cached_ids.get("author_latest") or {}
+        authors_hydrated = []
+        for aid in cached_ids.get("authors", []):
+            person = author_map.get(aid)
+            if person is None:
+                continue
+            cnt = int(author_counts.get(str(aid), author_counts.get(aid, 0)) or 0)
+            l_id = author_latest.get(str(aid), author_latest.get(aid))
+            authors_hydrated.append(
+                {
+                    "person": person,
+                    "pub_count": cnt,
+                    "pub_count_label": _plural_materials(cnt) if cnt else "",
+                    "latest_pub": pub_map.get(l_id) if l_id else None,
+                }
+            )
+
+        opinions_hydrated = []
+        fallback_tones = ("gradient-1", "gradient-2", "gradient-3", "gradient-4")
+        for idx, op_id in enumerate(cached_ids.get("opinions", [])):
+            op_pub = pub_map.get(op_id)
+            if op_pub is None:
+                continue
+            op_au_id = op_author_ids.get(str(op_id), op_author_ids.get(op_id))
+            opinions_hydrated.append(
+                {
+                    "pub": op_pub,
+                    "author": author_map.get(op_au_id) if op_au_id else None,
+                    "fallback_gradient": fallback_tones[idx % len(fallback_tones)],
+                }
+            )
+
         return {
             "lead": pub_map.get(cached_ids.get("lead")),
             "subleads": [pub_map[i] for i in cached_ids.get("subleads", []) if i in pub_map],
@@ -433,15 +587,17 @@ def ob_frontpage_data() -> dict:
                 {
                     "badge": sp["badge"],
                     "rubric_url": sp["rubric_url"],
+                    "tone": sp.get("tone", "cyan"),
+                    "desc": sp.get("desc", ""),
                     "pub": pub_map.get(sp["pub_id"]),
                 }
                 for sp in cached_ids.get("specials", [])
                 if sp.get("pub_id") in pub_map
             ],
             "features": [pub_map[i] for i in cached_ids.get("features", []) if i in pub_map],
-            "opinions": [pub_map[i] for i in cached_ids.get("opinions", []) if i in pub_map],
+            "opinions": opinions_hydrated,
             "most_read": [pub_map[i] for i in cached_ids.get("most_read", []) if i in pub_map],
-            "authors": [author_map[i] for i in cached_ids.get("authors", []) if i in author_map],
+            "authors": authors_hydrated,
             "archive_dm_id": cached_ids.get("archive_dm_id"),
         }
 
@@ -467,30 +623,45 @@ def ob_frontpage_data() -> dict:
     seen.update(p.pk for p in news)
 
     special_specs = [
-        ("Цифра дня", "cifra-dnya", "/obyasnyaem/cifra-dnya/"),
-        ("Земляк дня", "zemlyak-dnya", "/istoriya/zemlyak-dnya/"),
-        ("Офис дня", "ofis-dnya", "/biznes/ofis-dnya/"),
-        ("Рецепт дня", "recept-dnya", "/eda/recept-dnya/"),
+        ("Цифра дня", "cifra-dnya", "/obyasnyaem/cifra-dnya/", "cyan", "Регион в одном числе"),
+        ("Земляк дня", "zemlyak-dnya", "/istoriya/zemlyak-dnya/", "amber", "Люди в истории края"),
+        ("Офис дня", "ofis-dnya", "/biznes/ofis-dnya/", "emerald", "Где работают компании"),
+        ("Рецепт дня", "recept-dnya", "/eda/recept-dnya/", "terracotta", "Гастрономия и вкусы"),
     ]
     specials_out = []
     specials_cache = []
-    for badge, slug, r_url in special_specs:
+    for badge, slug, r_url, tone, desc in special_specs:
         cand = _dm_pubs(slug, 1, exclude_ids=seen)
         if cand:
             seen.add(cand[0].pk)
-            specials_out.append({"badge": badge, "rubric_url": r_url, "pub": cand[0]})
-            specials_cache.append({"badge": badge, "rubric_url": r_url, "pub_id": cand[0].pk})
+            specials_out.append(
+                {"badge": badge, "rubric_url": r_url, "tone": tone, "desc": desc, "pub": cand[0]}
+            )
+            specials_cache.append(
+                {"badge": badge, "rubric_url": r_url, "tone": tone, "desc": desc, "pub_id": cand[0].pk}
+            )
 
-    features = _dm_pubs("luchshee", 6, exclude_ids=seen)
-    if len(features) < 6:
+    features = _dm_pubs("luchshee", 8, exclude_ids=seen)
+    if len(features) < 8:
         for fallback_slug in ("gorod", "territoriya", "istoriya", "kultura"):
-            more = _dm_pubs(fallback_slug, 6 - len(features), exclude_ids=seen | {p.pk for p in features})
+            more = _dm_pubs(fallback_slug, 8 - len(features), exclude_ids=seen | {p.pk for p in features})
             features.extend(more)
-            if len(features) >= 6:
+            if len(features) >= 8:
                 break
     seen.update(p.pk for p in features)
 
-    opinions = _dm_pubs("tochka-zreniya", 3, exclude_ids=seen)
+    raw_opinions = _dm_pubs("tochka-zreniya", 4, exclude_ids=seen)
+    op_author_map = _batch_opinion_authors([p.pk for p in raw_opinions])
+    fallback_tones = ("gradient-1", "gradient-2", "gradient-3", "gradient-4")
+    opinions_out = [
+        {
+            "pub": op,
+            "author": op_author_map.get(op.pk),
+            "fallback_gradient": fallback_tones[idx % len(fallback_tones)],
+        }
+        for idx, op in enumerate(raw_opinions)
+    ]
+
     most_read = _dm_pubs("chitaemoe", 5, ordering="-statistic,-published_at")
     if not most_read:
         most_read = list(
@@ -499,16 +670,7 @@ def ob_frontpage_data() -> dict:
             .order_by("-statistic", "-published_at")[:5]
         )
 
-    authors = list(
-        Person.objects.filter(
-            active=True,
-            is_published=True,
-            is_anonymous=False,
-            is_service_agent=False,
-        )
-        .select_related("photo")
-        .order_by("sort_order", "name")[:8]
-    )
+    authors_out = _select_frontpage_authors(limit=8)
 
     archive_dm = (
         DataMart.objects.filter(slug="lenta", active=True).first()
@@ -521,9 +683,16 @@ def ob_frontpage_data() -> dict:
         "news": [p.pk for p in news],
         "specials": specials_cache,
         "features": [p.pk for p in features],
-        "opinions": [p.pk for p in opinions],
+        "opinions": [op.pk for op in raw_opinions],
+        "opinion_authors": {str(pid): au.pk for pid, au in op_author_map.items()},
         "most_read": [p.pk for p in most_read],
-        "authors": [a.pk for a in authors],
+        "authors": [item["person"].pk for item in authors_out],
+        "author_counts": {str(item["person"].pk): item["pub_count"] for item in authors_out},
+        "author_latest": {
+            str(item["person"].pk): item["latest_pub"].pk
+            for item in authors_out
+            if item["latest_pub"] is not None
+        },
         "archive_dm_id": archive_dm.pk if archive_dm else None,
     }
     if lead is not None:
@@ -535,8 +704,8 @@ def ob_frontpage_data() -> dict:
         "news": news,
         "specials": specials_out,
         "features": features,
-        "opinions": opinions,
+        "opinions": opinions_out,
         "most_read": most_read,
-        "authors": authors,
+        "authors": authors_out,
         "archive_dm_id": archive_dm.pk if archive_dm else None,
     }

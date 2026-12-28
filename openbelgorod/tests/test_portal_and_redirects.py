@@ -164,6 +164,31 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
         block_type="rich_text",
         data=block_registry.validate("rich_text", {"html": "<p>Текст большого городского репортажа.</p>"}),
     )
+    from edw.models.related import EntityRelationModel
+    from edw_publisher import editorial
+
+    rel_ids = editorial.ensure_relation_terms()
+    EntityRelationModel.objects.create(
+        from_entity_id=pub1.pk,
+        to_entity_id=author.pk,
+        term_id=rel_ids[editorial.REL_JOURNALIST],
+    )
+    pub_lr = Publication.objects.create(
+        id=1522,
+        title="Большой исторический лонгрид о Белгороде",
+        lead="Архивные фотографии и маршруты по старому центру.",
+        status="published",
+        layout_key="longread",
+        published_at=now,
+        publish_at=now,
+        section_path="/gorod/",
+    )
+    ContentBlock.objects.create(
+        entity=pub_lr,
+        position=0,
+        block_type="rich_text",
+        data=block_registry.validate("rich_text", {"html": "<p>Первый абзац лонгрида с буквицей.</p>"}),
+    )
     LegacyRedirect.objects.create(
         old_path="/extra/gorod/",
         target_entity=sec,
@@ -181,21 +206,33 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
     client.cookies["ob_a11y"] = "s:125.t:bw.c:1.o:0"
     r_home = client.get("/", HTTP_HOST="ob.infolabs.ru")
     assert r_home.status_code == 200
-    assert client.get("/", HTTP_HOST="ob.infolabs.ru").status_code == 200
+    r_home_cached = client.get("/", HTTP_HOST="ob.infolabs.ru")
+    assert r_home_cached.status_code == 200
     assert "noindex" in r_home["X-Robots-Tag"]
     assert "ob_a11y" in r_home.cookies
     body_home = r_home.content.decode("utf-8")
+    body_home_cached = r_home_cached.content.decode("utf-8")
     assert "bootstrap.min.css" in body_home
     assert "ob-editorial.css" in body_home
     assert "edw-publisher" in body_home
+    for h_html in (body_home, body_home_cached):
+        assert "ob-columnist-card" in h_html
+        assert "1 материал" in h_html
+        assert "/gorod/1521.html" in h_html
+        assert "ob-city-pitch" in h_html
 
     # Robots.txt disallows indexing on demo stand
     r_rob = client.get("/robots.txt", HTTP_HOST="ob.infolabs.ru")
     assert r_rob.status_code == 200
     assert "Disallow: /" in r_rob.content.decode("utf-8")
 
-    # Section page, article HTML, article Markdown mirror, author profile, and legacy redirect
-    assert client.get(sec.path, HTTP_HOST="ob.infolabs.ru").status_code == 200
+    # Section page, article HTML, longread layout, article Markdown mirror, author profile, and legacy redirect
+    r_sec_resp = client.get(sec.path, HTTP_HOST="ob.infolabs.ru")
+    assert r_sec_resp.status_code == 200
+    assert 'data-ob-section="/gorod/"' in r_sec_resp.content.decode("utf-8")
+    r_lr = client.get("/gorod/1522.html", HTTP_HOST="ob.infolabs.ru")
+    assert r_lr.status_code == 200
+    assert "ob-longread-pill" in r_lr.content.decode("utf-8")
     r_art = client.get("/gorod/1521.html", HTTP_HOST="ob.infolabs.ru")
     assert r_art.status_code == 200
     body_art = r_art.content.decode("utf-8")
@@ -332,9 +369,11 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     assert "Мне повезёт!" in html_art
     assert "{#" not in html_art and "#}" not in html_art
 
-    # Verify homepage omits panorama & «Мне повезёт!», while inner rubric & article pages keep random-static skyline + «Мне повезёт!»
+    # Verify homepage omits top hero panorama & «Мне повезёт!» while keeping bottom city-pitch frame
     r_home_sky = client.get("/", HTTP_HOST="ob.infolabs.ru").content.decode("utf-8")
-    assert "data-ob-sky-ribbon" not in r_home_sky
+    assert "ob-city-hero__stage" not in r_home_sky
+    assert 'data-ob-sky-mode="drift"' not in r_home_sky
+    assert "ob-city-pitch__skyline" in r_home_sky
     assert "Мне повезёт!" not in r_home_sky
     assert "{#" not in r_home_sky and "#}" not in r_home_sky
 

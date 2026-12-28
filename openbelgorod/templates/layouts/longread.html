@@ -21,6 +21,7 @@
       <div class="ob-split-hero__text">
         {% include "partials/breadcrumbs.html" %}
         <div class="ob-article-meta-bar">
+          <span class="ob-longread-pill">Лонгрид</span>
           {% if section %}
             <a class="ob-kicker ob-kicker--badge mb-0" href="{{ section.path }}">
               {% if mood.microrubric %}{% include "partials/ob_microrubric_svg.html" with icon=mood.microrubric %}{% endif %}

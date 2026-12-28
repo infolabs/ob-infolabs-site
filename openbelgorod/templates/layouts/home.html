@@ -26,7 +26,7 @@
   </div>
 </section>
 
-<div class="ob-frontpage">
+<div class="ob-frontpage pb-0">
   <div class="container">
     <h1 class="visually-hidden">Открытый Белгород — главная полоса городской интернет-газеты</h1>
 
@@ -97,11 +97,14 @@
                       <a href="{{ item.get_detail_url }}">{{ item.title|ob_accent_quotes }}</a>
                     </h3>
                     {% if item.subtitle or item.lead %}
-                      <p class="ob-card__excerpt">{{ item.subtitle|default:item.lead|truncatechars:125 }}</p>
+                      <p class="ob-card__excerpt">{{ item.subtitle|default:item.lead|truncatechars:130 }}</p>
                     {% endif %}
                     <div class="ob-card-meta">
                       {% if item.date_published %}
                         <time datetime="{{ item.date_published|date:'Y-m-d' }}">{{ item.date_published|date:"d E Y" }}</time>
+                      {% endif %}
+                      {% if item.statistic %}
+                        <span><i class="fa fa-eye me-1" aria-hidden="true"></i>{{ item.statistic }}</span>
                       {% endif %}
                     </div>
                   </div>
@@ -142,7 +145,7 @@
       </aside>
     </div>
 
-    {# === ПОЛОСА 2: Фирменные спецформаты «Открытого Белгорода» === #}
+    {# === ПОЛОСА 2: Коллекционные карточки фирменных спецформатов дня === #}
     {% if fp.specials %}
       <div class="ob-section-rule">
         <h2 class="ob-section-rule__title">Спецформаты редакции</h2>
@@ -151,38 +154,255 @@
       <div class="row g-3">
         {% for sp in fp.specials %}
           {% ob_cover_file sp.pub as sp_img %}
-          {% ob_pub_mood sp.pub as sp_mood %}
           {% with sp_icon=sp.rubric_url|ob_page_micro_icon %}
           <div class="col-sm-6 col-xl-3">
-            <article class="ob-special-card">
-              <a class="ob-special-card__media" href="{{ sp.pub.get_detail_url }}">
-                {% if sp_img %}
-                  {% thumbnail sp_img "560x315" crop="center" upscale="True" as th %}
-                  <img src="{% if th %}{{ th.url }}{% else %}{{ sp_img.url }}{% endif %}" alt="{{ sp.pub.title }}" loading="lazy">
-                {% else %}
-                  <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ sp.pub.title }}" loading="lazy">
-                {% endif %}
-                <span class="ob-card-emo"{% if sp_mood.emotion_label %} title="{{ sp_mood.emotion_label }}"{% endif %}>
-                  {% include "partials/ob_emotion_svg.html" with emotion=sp_mood.emotion label=sp_mood.emotion_label %}
-                </span>
-              </a>
-              <div class="ob-special-card__body">
-                <a class="ob-kicker ob-kicker--badge align-self-start" href="{{ sp.rubric_url }}">
+            <article class="ob-dossier-card ob-dossier-card--{{ sp.tone|default:'cyan' }}">
+              <a class="ob-dossier-card__head" href="{{ sp.rubric_url }}">
+                <span class="ob-dossier-card__emblem" aria-hidden="true">
                   {% if sp_icon %}{% include "partials/ob_microrubric_svg.html" with icon=sp_icon %}{% endif %}
-                  <span>{{ sp.badge }}</span>
-                </a>
-                <h3 class="ob-special-card__title">
+                </span>
+                <span class="ob-dossier-card__heading">
+                  <span class="ob-dossier-card__badge">{{ sp.badge }}</span>
+                  {% if sp.desc %}<span class="ob-dossier-card__desc">{{ sp.desc }}</span>{% endif %}
+                </span>
+                <span class="ob-dossier-card__arrow" aria-hidden="true">→</span>
+              </a>
+
+              <div class="ob-dossier-card__body">
+                <h3 class="ob-dossier-card__title">
                   <a href="{{ sp.pub.get_detail_url }}">{{ sp.pub.title|ob_accent_quotes }}</a>
                 </h3>
                 {% if sp.pub.subtitle or sp.pub.lead %}
-                  <p class="ob-card__excerpt">{{ sp.pub.subtitle|default:sp.pub.lead|truncatechars:105 }}</p>
+                  <p class="ob-dossier-card__excerpt">{{ sp.pub.subtitle|default:sp.pub.lead|truncatechars:96 }}</p>
                 {% endif %}
-                <div class="ob-card-meta mt-auto">
+              </div>
+
+              <a class="ob-dossier-card__vignette" href="{{ sp.pub.get_detail_url }}">
+                <div class="ob-dossier-card__frame">
+                  {% if sp_img %}
+                    {% thumbnail sp_img "520x290" crop="center" upscale="True" as th %}
+                    <img src="{% if th %}{{ th.url }}{% else %}{{ sp_img.url }}{% endif %}" alt="{{ sp.pub.title }}" loading="lazy">
+                  {% else %}
+                    <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ sp.pub.title }}" loading="lazy">
+                  {% endif %}
                   {% if sp.pub.date_published %}
-                    <time datetime="{{ sp.pub.date_published|date:'Y-m-d' }}">{{ sp.pub.date_published|date:"d E Y" }}</time>
+                    <time class="ob-dossier-card__date" datetime="{{ sp.pub.date_published|date:'Y-m-d' }}">{{ sp.pub.date_published|date:"d E Y" }}</time>
+                  {% endif %}
+                </div>
+              </a>
+            </article>
+          </div>
+          {% endwith %}
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  {# === ПОЛОСА 3: Полноширинная тёмная витрина-карусель «Выбор редакции · Лучшее» (section-dark) === #}
+  {% if fp.features %}
+    <section class="ob-dark-showcase" data-ob-reel aria-label="Выбор редакции и лучшие истории">
+      <div class="container">
+        <div class="ob-dark-showcase__head">
+          <div>
+            <div class="ob-dark-showcase__eyebrow">Журнальный разворот · Выбор редакции</div>
+            <h2 class="ob-dark-showcase__title">Лучшие истории, репортажи и разборы</h2>
+          </div>
+          <div class="ob-dark-showcase__controls">
+            <a class="ob-dark-showcase__all" href="/rekomenduem/">Все рекомендации →</a>
+            <div class="ob-reel-nav" aria-label="Листать подборку">
+              <button type="button" class="ob-reel-btn" data-ob-reel-prev aria-label="Предыдущие истории">
+                <i class="fa fa-angle-left" aria-hidden="true"></i>
+              </button>
+              <button type="button" class="ob-reel-btn" data-ob-reel-next aria-label="Следующие истории">
+                <i class="fa fa-angle-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ob-poster-reel" data-ob-reel-track>
+          {% for feat in fp.features %}
+            {% ob_rubric_info feat as f_rub %}
+            {% ob_cover_file feat as f_img %}
+            {% ob_pub_mood feat as f_mood %}
+            <article class="ob-poster-card{% if f_mood.gradient %} ob-poster-card--{{ f_mood.gradient }}{% endif %}">
+              <a class="ob-poster-card__link" href="{{ feat.get_detail_url }}" aria-label="{{ feat.title }}"></a>
+              <div class="ob-poster-card__bg">
+                {% if f_img %}
+                  {% thumbnail f_img "720x540" crop="center" upscale="True" as th %}
+                  <img src="{% if th %}{{ th.url }}{% else %}{{ f_img.url }}{% endif %}" alt="{{ feat.title }}" loading="lazy">
+                {% else %}
+                  <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ feat.title }}" loading="lazy">
+                {% endif %}
+              </div>
+              <div class="ob-poster-card__shade" aria-hidden="true"></div>
+
+              <div class="ob-poster-card__top">
+                <a class="ob-poster-card__rubric" href="{{ f_rub.url }}">{{ f_rub.label }}</a>
+                <span class="ob-poster-card__emo"{% if f_mood.emotion_label %} title="{{ f_mood.emotion_label }}"{% endif %}>
+                  {% include "partials/ob_emotion_svg.html" with emotion=f_mood.emotion label=f_mood.emotion_label %}
+                </span>
+              </div>
+
+              <div class="ob-poster-card__content">
+                <h3 class="ob-poster-card__title">
+                  <a href="{{ feat.get_detail_url }}">{{ feat.title|ob_accent_quotes }}</a>
+                </h3>
+                {% if feat.subtitle or feat.lead %}
+                  <p class="ob-poster-card__lead">{{ feat.subtitle|default:feat.lead|truncatechars:115 }}</p>
+                {% endif %}
+                <div class="ob-poster-card__meta">
+                  {% if feat.date_published %}
+                    <time datetime="{{ feat.date_published|date:'Y-m-d' }}">{{ feat.date_published|date:"d E Y" }}</time>
+                  {% endif %}
+                  {% if feat.statistic %}
+                    <span><i class="fa fa-eye me-1" aria-hidden="true"></i>{{ feat.statistic }}</span>
                   {% endif %}
                 </div>
               </div>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  <div class="container">
+    {# === ПОЛОСА 4: Журнальные колонки «Точка зрения» (gradient-1..4) + Газетный рейтинг «Самое читаемое» === #}
+    {% if fp.opinions or fp.most_read %}
+      <div class="row g-4 align-items-stretch mt-1">
+        {% if fp.opinions %}
+          <div class="col-lg-8">
+            <div class="ob-section-rule ob-section-rule--first">
+              <h2 class="ob-section-rule__title">Точка зрения · Авторские колонки</h2>
+              <a class="ob-section-rule__more" href="/tochka-zreniya/">Все мнения →</a>
+            </div>
+            <div class="row g-3">
+              {% for op_item in fp.opinions %}
+                {% with op=op_item.pub op_au=op_item.author %}
+                {% ob_pub_mood op as op_mood %}
+                <div class="col-md-6">
+                  <article class="ob-opinion-card ob-opinion-card--{{ op_mood.gradient|default:op_item.fallback_gradient }}">
+                    <span class="ob-opinion-card__quote" aria-hidden="true">«</span>
+                    <div class="ob-opinion-card__author">
+                      {% if op_au %}
+                        {% person_avatar_url op_au 96 as op_av %}
+                        <a class="ob-opinion-card__author-link" href="{{ op_au.get_detail_url }}">
+                          {% if op_av %}
+                            <img class="ob-opinion-card__avatar" src="{{ op_av }}" alt="{{ op_au.name }}" loading="lazy">
+                          {% elif op_au.photo and op_au.photo.url %}
+                            <img class="ob-opinion-card__avatar" src="{{ op_au.photo.url }}" alt="{{ op_au.name }}" loading="lazy">
+                          {% else %}
+                            <span class="ob-opinion-card__avatar">{{ op_au.initials }}</span>
+                          {% endif %}
+                          <span>
+                            <strong class="ob-opinion-card__name">{{ op_au.name }}</strong>
+                            <small class="ob-opinion-card__role">{{ op_au.position|default:"Колумнист издания" }}</small>
+                          </span>
+                        </a>
+                      {% else %}
+                        <div class="ob-opinion-card__author-link">
+                          <span class="ob-opinion-card__avatar">об</span>
+                          <span>
+                            <strong class="ob-opinion-card__name">Мнение эксперта</strong>
+                            <small class="ob-opinion-card__role">Дискуссионная площадка</small>
+                          </span>
+                        </div>
+                      {% endif %}
+                    </div>
+
+                    <h3 class="ob-opinion-card__title">
+                      <a href="{{ op.get_detail_url }}">{{ op.title|ob_accent_quotes }}</a>
+                    </h3>
+                    {% if op.subtitle or op.lead %}
+                      <p class="ob-opinion-card__excerpt">{{ op.subtitle|default:op.lead|truncatechars:130 }}</p>
+                    {% endif %}
+                    <div class="ob-opinion-card__foot">
+                      {% if op.date_published %}
+                        <time datetime="{{ op.date_published|date:'Y-m-d' }}">{{ op.date_published|date:"d E Y" }}</time>
+                      {% endif %}
+                      <a class="ob-opinion-card__cta" href="{{ op.get_detail_url }}">Читать колонку →</a>
+                    </div>
+                  </article>
+                </div>
+                {% endwith %}
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        {% if fp.most_read %}
+          <aside class="{% if fp.opinions %}col-lg-4{% else %}col-12{% endif %}">
+            <div class="ob-section-rule ob-section-rule--first">
+              <h2 class="ob-section-rule__title">Самое читаемое</h2>
+              <a class="ob-section-rule__more" href="/chitaemoe/">Рейтинг →</a>
+            </div>
+            <div class="ob-chart-panel">
+              <ol class="ob-ranked-list">
+                {% for mr in fp.most_read %}
+                  {% ob_rubric_info mr as mr_rub %}
+                  <li class="ob-ranked-item">
+                    <span class="ob-ranked-num">{{ forloop.counter|stringformat:"02d" }}</span>
+                    <div class="ob-ranked-item__body">
+                      <div class="ob-ranked-item__meta">
+                        <a class="ob-ranked-item__rubric" href="{{ mr_rub.url }}">{{ mr_rub.label }}</a>
+                        {% if mr.statistic %}
+                          <span class="ob-ranked-item__views"><i class="fa fa-eye me-1" aria-hidden="true"></i>{{ mr.statistic }}</span>
+                        {% endif %}
+                      </div>
+                      <a class="ob-ranked-item__title" href="{{ mr.get_detail_url }}">{{ mr.title }}</a>
+                    </div>
+                  </li>
+                {% endfor %}
+              </ol>
+            </div>
+          </aside>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {# === ПОЛОСА 5: Авторы и колумнисты с живой ссылкой на последний материал === #}
+    {% if fp.authors %}
+      <div class="ob-section-rule">
+        <h2 class="ob-section-rule__title">Авторы и редакция</h2>
+        <a class="ob-section-rule__more" href="/avtory/">Все авторы →</a>
+      </div>
+      <div class="row g-3">
+        {% for au_item in fp.authors %}
+          {% with au=au_item.person latest=au_item.latest_pub %}
+          {% person_avatar_url au 160 as av_url %}
+          <div class="col-sm-6 col-lg-3">
+            <article class="ob-columnist-card">
+              <a class="ob-columnist-card__head" href="{{ au.get_detail_url }}">
+                {% if av_url %}
+                  <img class="ob-columnist-card__avatar" src="{{ av_url }}" alt="{{ au.name }}" loading="lazy">
+                {% elif au.photo and au.photo.url %}
+                  <img class="ob-columnist-card__avatar" src="{{ au.photo.url }}" alt="{{ au.name }}" loading="lazy">
+                {% else %}
+                  <span class="ob-columnist-card__avatar">{{ au.initials }}</span>
+                {% endif %}
+                <div class="ob-columnist-card__who">
+                  <h3 class="ob-columnist-card__name">{{ au.name }}</h3>
+                  <p class="ob-columnist-card__role">
+                    {% if au_item.pub_count_label %}
+                      <span>{{ au_item.pub_count_label }}</span>
+                    {% else %}
+                      <span>{{ au.position|default:"Автор редакции" }}</span>
+                    {% endif %}
+                  </p>
+                </div>
+              </a>
+              {% if latest %}
+                <a class="ob-columnist-card__latest" href="{{ latest.get_detail_url }}">
+                  <span class="ob-columnist-card__latest-kicker">Свежая публикация</span>
+                  <span class="ob-columnist-card__latest-title">{{ latest.title|truncatechars:78 }}</span>
+                </a>
+              {% else %}
+                <a class="ob-columnist-card__latest" href="{{ au.get_detail_url }}">
+                  <span class="ob-columnist-card__latest-kicker">Авторский архив</span>
+                  <span class="ob-columnist-card__latest-title">{{ au.position|default:"Профиль и материалы автора →" }}</span>
+                </a>
+              {% endif %}
             </article>
           </div>
           {% endwith %}
@@ -190,133 +410,7 @@
       </div>
     {% endif %}
 
-    {# === ПОЛОСА 3: Журнальные истории (Город · Территория · История · Культура) + Точка зрения и Читаемое === #}
-    <div class="ob-section-rule">
-      <h2 class="ob-section-rule__title">Истории, репортажи и аналитика</h2>
-      <a class="ob-section-rule__more" href="/rekomenduem/">Выбор редакции →</a>
-    </div>
-    <div class="row g-4">
-      <div class="col-lg-8">
-        <div class="row g-3">
-          {% for feat in fp.features %}
-            {% ob_rubric_info feat as f_rub %}
-            {% ob_cover_file feat as f_img %}
-            {% ob_pub_mood feat as f_mood %}
-            <div class="col-md-6">
-              <article class="ob-card{% if f_mood.gradient %} ob-card--{{ f_mood.gradient }}{% endif %}">
-                <a class="ob-card__media" href="{{ feat.get_detail_url }}">
-                  {% if f_img %}
-                    {% thumbnail f_img "640x400" crop="center" upscale="True" as th %}
-                    <img src="{% if th %}{{ th.url }}{% else %}{{ f_img.url }}{% endif %}" alt="{{ feat.title }}" loading="lazy">
-                  {% else %}
-                    <img src="{% static 'openbelgorod/brand/default-card.svg' %}" alt="{{ feat.title }}" loading="lazy">
-                  {% endif %}
-                  <span class="ob-card-emo"{% if f_mood.emotion_label %} title="{{ f_mood.emotion_label }}"{% endif %}>
-                    {% include "partials/ob_emotion_svg.html" with emotion=f_mood.emotion label=f_mood.emotion_label %}
-                  </span>
-                </a>
-                <div class="ob-card__body">
-                  <a class="ob-kicker" href="{{ f_rub.url }}">{{ f_rub.label }}</a>
-                  <h3 class="ob-card__title">
-                    <a href="{{ feat.get_detail_url }}">{{ feat.title|ob_accent_quotes }}</a>
-                  </h3>
-                  {% if feat.subtitle or feat.lead %}
-                    <p class="ob-card__excerpt">{{ feat.subtitle|default:feat.lead|truncatechars:135 }}</p>
-                  {% endif %}
-                  <div class="ob-card-meta">
-                    {% if feat.date_published %}
-                      <time datetime="{{ feat.date_published|date:'Y-m-d' }}">{{ feat.date_published|date:"d E Y" }}</time>
-                    {% endif %}
-                    {% if feat.statistic %}
-                      <span><i class="fa fa-eye me-1" aria-hidden="true"></i>{{ feat.statistic }}</span>
-                    {% endif %}
-                  </div>
-                </div>
-              </article>
-            </div>
-          {% endfor %}
-        </div>
-      </div>
-
-      <aside class="col-lg-4">
-        {% if fp.opinions %}
-          <div class="ob-sidebar-box">
-            <div class="d-flex align-items-center justify-content-between mb-2">
-              <h3 class="ob-sidebar-box__title mb-0 border-0 pb-0">Точка зрения</h3>
-              <a class="small fw-semibold" href="/tochka-zreniya/">Все колонки →</a>
-            </div>
-            <hr class="mt-1 mb-3">
-            {% for op in fp.opinions %}
-              <div class="py-2{% if not forloop.last %} border-bottom{% endif %}">
-                <a class="fw-bold d-block mb-1" style="font-family:var(--ob-font-serif);font-size:1.03rem;" href="{{ op.get_detail_url }}">
-                  {{ op.title|ob_accent_quotes }}
-                </a>
-                {% if op.subtitle or op.lead %}
-                  <p class="small text-muted mb-1">{{ op.subtitle|default:op.lead|truncatechars:110 }}</p>
-                {% endif %}
-                {% if op.date_published %}
-                  <span class="small text-muted">{{ op.date_published|date:"d E Y" }}</span>
-                {% endif %}
-              </div>
-            {% endfor %}
-          </div>
-        {% endif %}
-
-        {% if fp.most_read %}
-          <div class="ob-sidebar-box mb-0">
-            <div class="d-flex align-items-center justify-content-between mb-2">
-              <h3 class="ob-sidebar-box__title mb-0 border-0 pb-0">Самое читаемое</h3>
-              <a class="small fw-semibold" href="/chitaemoe/">Топ →</a>
-            </div>
-            <hr class="mt-1 mb-2">
-            <ol class="ob-ranked-list">
-              {% for mr in fp.most_read %}
-                <li class="ob-ranked-item">
-                  <span class="ob-ranked-num">{{ forloop.counter|stringformat:"02d" }}</span>
-                  <div>
-                    <a class="fw-semibold d-block" href="{{ mr.get_detail_url }}">{{ mr.title }}</a>
-                    <div class="small text-muted mt-1">
-                      {% if mr.statistic %}<i class="fa fa-eye me-1" aria-hidden="true"></i>{{ mr.statistic }} · {% endif %}
-                      {% if mr.date_published %}{{ mr.date_published|date:"d.m.Y" }}{% endif %}
-                    </div>
-                  </div>
-                </li>
-              {% endfor %}
-            </ol>
-          </div>
-        {% endif %}
-      </aside>
-    </div>
-
-    {# === ПОЛОСА 4: Авторы и колумнисты редакции === #}
-    {% if fp.authors %}
-      <div class="ob-section-rule">
-        <h2 class="ob-section-rule__title">Авторы и редакция</h2>
-        <a class="ob-section-rule__more" href="/avtory/">Все авторы →</a>
-      </div>
-      <div class="row g-3">
-        {% for au in fp.authors %}
-          {% person_avatar_url au 160 as av_url %}
-          <div class="col-sm-6 col-md-4 col-xl-3">
-            <a class="ob-author-chip" href="{{ au.get_detail_url }}">
-              {% if av_url %}
-                <img class="ob-author-chip__avatar" src="{{ av_url }}" alt="{{ au.name }}" loading="lazy">
-              {% elif au.photo and au.photo.url %}
-                <img class="ob-author-chip__avatar" src="{{ au.photo.url }}" alt="{{ au.name }}" loading="lazy">
-              {% else %}
-                <span class="ob-author-chip__avatar">{{ au.initials }}</span>
-              {% endif %}
-              <div>
-                <h3 class="ob-author-chip__name">{{ au.name }}</h3>
-                <p class="ob-author-chip__role">{{ au.position|default:"Автор «Открытого Белгорода»" }}</p>
-              </div>
-            </a>
-          </div>
-        {% endfor %}
-      </div>
-    {% endif %}
-
-    {# === ПОЛОСА 5: Интерактивный фасетный поток публикаций EDW === #}
+    {# === ПОЛОСА 6А: Интерактивный фасетный поток публикаций EDW === #}
     {% if fp.archive_dm_id %}
       <div class="ob-section-rule">
         <h2 class="ob-section-rule__title">Лента публикаций по рубрикам</h2>
@@ -328,5 +422,30 @@
   {% if fp.archive_dm_id %}
     {% datamart fp.archive_dm_id limit=12 title="Лента публикаций" view="tile" %}
   {% endif %}
+
+  {# === ПОЛОСА 6Б: Архитектурная врезка «Не пропустите главное / Предложить тему» над подвалом === #}
+  <section class="ob-city-pitch" aria-label="Связь с редакцией и социальные сети">
+    <div class="ob-city-pitch__skyline" aria-hidden="true">
+      {% include "partials/ob_skyline_svg.html" %}
+    </div>
+    <div class="container position-relative">
+      <div class="ob-city-pitch__card">
+        <div class="ob-city-pitch__kicker">Открытая городская редакция · Белгород</div>
+        <h2 class="ob-city-pitch__title">Не пропустите главное и предлагайте свои темы</h2>
+        <p class="ob-city-pitch__text">
+          Знаете важную городскую историю, локальный проект или героя для рубрики «Земляк дня»?
+          Напишите дежурному редактору или следите за выпусками «Открытого Белгорода» в соцсетях.
+        </p>
+        <div class="ob-city-pitch__actions">
+          <a class="ob-btn ob-btn--primary" href="/contacts/">Предложить тему редакции</a>
+          {% for s_url, s_label, s_icon in ob_social_links %}
+            <a class="ob-btn ob-btn--ghost" href="{{ s_url }}" target="_blank" rel="noopener noreferrer">
+              <i class="fa {{ s_icon }} me-1" aria-hidden="true"></i>{{ s_label }}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
 </div>
 {% endblock %}
