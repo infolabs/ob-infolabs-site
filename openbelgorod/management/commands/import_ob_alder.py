@@ -552,7 +552,10 @@ class Command(BaseCommand):
                 dmid = int(dm["id"])
                 is_person_dm = bool(person_type_tids & set(dm_terms_map.get(dmid, []))) or dm["slug"] == "avtory"
                 vc_raw = str(dm.get("view_component") or "tile")
-                vc = "list" if "list" in vc_raw else "tile"
+                # Editorial rubrics (#70 tochka-zreniya, #85 rabota, #93 likbez, #94 po-russki)
+                # rendered as photo-card magazine grids in legacy page_builder (ob-datamart).
+                rubric_tile_slugs = {"tochka-zreniya", "rabota", "likbez", "po-russki"}
+                vc = "tile" if dm["slug"] in rubric_tile_slugs else ("list" if "list" in vc_raw else "tile")
                 ord_val = _map_datamart_ordering(dm.get("ordering"), is_person_mart=is_person_dm)
                 pg.execute(
                     f"""
@@ -574,9 +577,15 @@ class Command(BaseCommand):
                 )
         DataMartModel.objects.rebuild()
         valid_dm_ids = set(DataMartModel.objects.values_list("id", flat=True))
-        for dmid, tids in dm_terms_map.items():
-            if dmid in valid_dm_ids:
-                DataMartModel.objects.get(pk=dmid).terms.add(*tids)
+        dm_terms_tbl = DataMartModel.materialized.terms.through._meta.db_table
+        with connection.cursor() as pg:
+            for dmid, tids in dm_terms_map.items():
+                if dmid in valid_dm_ids:
+                    for tid in sorted(set(tids)):
+                        pg.execute(
+                            f'INSERT INTO "{dm_terms_tbl}" (datamart_id, term_id) VALUES (%s, %s) ON CONFLICT DO NOTHING',
+                            [dmid, tid],
+                        )
 
         # 4. Pre-index Entity metadata & EntityImages
         entities_by_id = {int(e["id"]): e for e in tables.get("alder_entity", [])}
@@ -720,10 +729,15 @@ class Command(BaseCommand):
             unpub_dt = _parse_dt(row.get("unpublish_at"))
             status_val = row.get("status") or "draft"
             tags_list = _split_ob_tags(row.get("tags") or "")
+            is_live = (
+                bool(emeta.get("active", True))
+                and status_val == "published"
+                and (unpub_dt is None or unpub_dt > now)
+            )
 
             pub_obj = Pub(
                 id=pk,
-                active=bool(emeta.get("active", True)),
+                active=is_live,
                 title=(row.get("title") or f"Публикация #{pk}")[:255],
                 subtitle=(row.get("subtitle") or "")[:255],
                 lead=row.get("lead") or "",
@@ -744,11 +758,7 @@ class Command(BaseCommand):
             pub_obj.save()
             Pub.objects.filter(pk=pk).update(created_at=created_dt, updated_at=updated_dt)
             valid_entity_ids.add(pk)
-            if (
-                bool(emeta.get("active", True))
-                and status_val == "published"
-                and (unpub_dt is None or unpub_dt > now)
-            ):
+            if is_live:
                 live_pub_urls[pk] = f"{section_path}{pk}.html"
 
         # Scoped HotTags: object_id is BlockItem ID, target_publication_id is target article
@@ -1258,12 +1268,24 @@ class Command(BaseCommand):
                 continue
 
             pos = 0
+            page_dm_ids = [
+                dmid
+                for ci in page_citems.get(leg_id, [])
+                if ct_by_id.get(int(ci["polymorphic_ctype_id"]), "") == "datamartitem"
+                for dmid in dmi_to_dms.get(int(ci["id"]), [])
+                if dmid in valid_dm_ids
+            ]
+            has_own_rubric_dm = any(d != 66 for d in page_dm_ids)
             for ci in page_citems.get(leg_id, []):
                 cid = int(ci["id"])
                 mname = ct_by_id.get(int(ci["polymorphic_ctype_id"]), "")
                 if mname == "datamartitem":
                     for dmid in dmi_to_dms.get(cid, []):
                         if dmid not in valid_dm_ids:
+                            continue
+                        # Skip decorative ob-daily-slider (DataMart #66 "Микрорубрики") on rubric pages
+                        # that already have their own dedicated rubric DataMart.
+                        if dmid == 66 and has_own_rubric_dm:
                             continue
                         dm_obj = DataMartModel.objects.get(pk=dmid)
                         Block.objects.create(
@@ -1380,6 +1402,12 @@ class Command(BaseCommand):
                 lt.terms.add(*lt_tids)
 
         from edw_publisher.blocks.loader import load_blocks
+
+        # Validate system role & anonymity terms on legacy Persons so DataMart #53 (/avtory/) matches all 11 authors
+        for person_obj in Person.objects.filter(is_service_agent=False):
+            orig_p_updated = person_obj.updated_at
+            person_obj.save(force_validate_terms=True)
+            Person.objects.filter(pk=person_obj.pk).update(updated_at=orig_p_updated)
 
         all_pubs = list(Pub.objects.all())
         bmap = load_blocks([p.pk for p in all_pubs], live_only=False)

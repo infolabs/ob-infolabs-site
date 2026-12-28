@@ -1790,6 +1790,29 @@ html[data-ob-theme="bw"] .ob-infolabs-logo {
   stroke-dashoffset: 135.09;
 }
 
+@media (max-width: 1399.98px) {
+  .ob-navbar__inner {
+    gap: 0.55rem;
+  }
+  .ob-brand__img {
+    height: 40px;
+  }
+  .ob-nav-link {
+    padding: 0.38rem 0.46rem;
+    font-size: 0.86rem;
+  }
+  .ob-icon-btn {
+    padding: 0.38rem 0.68rem;
+    font-size: 0.83rem;
+  }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .ob-nav-item--secondary:not(:has(.is-active)) {
+    display: none;
+  }
+}
+
 @media (max-width: 991.98px) {
   .ob-nav-primary {
     display: none;

@@ -50,6 +50,17 @@ class Publication(PublicationMixin, Entity):
         verbose_name = "Публикация"
         verbose_name_plural = "Публикации"
 
+    def pre_save_entity(self, origin, *args, **kwargs):
+        super().pre_save_entity(origin, *args, **kwargs)
+        from django.utils import timezone
+
+        now = timezone.now()
+        is_expired = self.unpublish_at is not None and self.unpublish_at <= now
+        if self.status != "published" or is_expired:
+            self.active = False
+        elif origin is not None and origin.status != "published" and self.status == "published":
+            self.active = True
+
 
 class Person(PersonMixin, Entity):
     ORDERING_MODES = (
@@ -63,6 +74,50 @@ class Person(PersonMixin, Entity):
     class Meta:
         verbose_name = "Персона"
         verbose_name_plural = "Авторы и редакция"
+
+    def pre_save_entity(self, origin, *args, **kwargs):
+        super().pre_save_entity(origin, *args, **kwargs)
+        if self.is_service_agent or (not self.is_published and not self.is_anonymous):
+            self.active = False
+
+    def validate_terms(self, origin, **kwargs):
+        super().validate_terms(origin, **kwargs)
+        if not self.pk:
+            return
+        from edw.models.term import TermModel
+
+        # Sync legacy Alder system facets under entity/person_wrapper/ required by DataMart #53 (/avtory/)
+        state_parent = TermModel.objects.filter(path="entity/person_wrapper/state").first()
+        if state_parent is not None:
+            role_term = (
+                TermModel.objects.filter(path=f"entity/person_wrapper/state/{self.role}").first()
+                or TermModel.objects.filter(path="entity/person_wrapper/state/journalist").first()
+            )
+            stale_roles = list(
+                state_parent.get_children().exclude(pk=role_term.pk if role_term else None).values_list("id", flat=True)
+            )
+            if stale_roles:
+                self.terms.remove(*stale_roles)
+            if role_term is not None:
+                self.terms.add(role_term.pk)
+
+        anon_parent = TermModel.objects.filter(path="entity/person_wrapper/is-anonymous").first()
+        if anon_parent is not None:
+            anon_slug = "is-anonymous-true" if self.is_anonymous else "is-anonymous-false"
+            anon_term = TermModel.objects.filter(path=f"entity/person_wrapper/is-anonymous/{anon_slug}").first()
+            stale_anon = list(
+                anon_parent.get_children().exclude(pk=anon_term.pk if anon_term else None).values_list("id", flat=True)
+            )
+            if stale_anon:
+                self.terms.remove(*stale_anon)
+            if anon_term is not None:
+                self.terms.add(anon_term.pk)
+
+        if self.is_published and not self.is_anonymous and not self.is_service_agent:
+            for root_path in ("publication-genre", "publication-subject"):
+                root_term = TermModel.objects.filter(path=root_path).first()
+                if root_term is not None and not self.terms.filter(path__startswith=root_path).exists():
+                    self.terms.add(root_term.pk)
 
 
 class LayoutTemplate(LayoutTemplateMixin, Entity):

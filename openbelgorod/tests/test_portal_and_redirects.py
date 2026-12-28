@@ -211,3 +211,42 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
     r_red = client.get("/extra/gorod/", HTTP_HOST="ob.infolabs.ru")
     assert r_red.status_code == 301
     assert r_red["Location"] == "/gorod/"
+
+
+@pytest.mark.django_db
+def test_draft_publications_excluded_from_active_datamarts_and_author_terms_synced():
+    _seed_entity_type_terms()
+    pw = Term.objects.create(slug="person_wrapper", parent=Term.objects.get(slug="entity"), name="Персона", semantic_rule=Term.OR_RULE, system_flags=63)
+    st_root = Term.objects.create(slug="state", parent=pw, name="Роль", semantic_rule=Term.XOR_RULE, system_flags=63)
+    st_chief = Term.objects.create(slug="editor_in_chief", parent=st_root, name="Главред", semantic_rule=Term.OR_RULE, system_flags=63)
+    an_root = Term.objects.create(slug="is-anonymous", parent=pw, name="Аноним", semantic_rule=Term.XOR_RULE, system_flags=63)
+    an_false = Term.objects.create(slug="is-anonymous-false", parent=an_root, name="Нет", semantic_rule=Term.OR_RULE, system_flags=63)
+
+    author = Person.objects.create(
+        name="Татьяна Киреева",
+        slug="tatyana-kireeva",
+        section_path="/avtory/",
+        role="editor_in_chief",
+        is_published=True,
+        is_anonymous=False,
+    )
+    author.save(force_validate_terms=True)
+    author_tids = set(author.terms.values_list("id", flat=True))
+    assert st_chief.pk in author_tids
+    assert an_false.pk in author_tids
+
+    draft = Publication.objects.create(
+        title="Черновик репортажа",
+        status="draft",
+        section_path="/novosti/",
+    )
+    assert draft.active is False
+    assert not Entity.objects.active().filter(pk=draft.pk).exists()
+
+    now = timezone.now()
+    draft.status = "published"
+    draft.published_at = now
+    draft.publish_at = now
+    draft.save()
+    assert draft.active is True
+    assert Entity.objects.active().filter(pk=draft.pk).exists()
