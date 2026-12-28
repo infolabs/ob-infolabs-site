@@ -373,9 +373,10 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     assert "Мне повезёт!" in html_art
     assert "{#" not in html_art and "#}" not in html_art
 
-    # Verify homepage omits panorama & «Мне повезёт!» while rendering footer_top pitch only on homepage
+    # Verify homepage omits top hero panorama & «Мне повезёт!» while rendering pre_footer skyline & footer_top pitch
     r_home_sky = client.get("/", HTTP_HOST="ob.infolabs.ru").content.decode("utf-8")
-    assert "data-ob-sky-ribbon" not in r_home_sky
+    assert "ob-city-hero__stage" not in r_home_sky
+    assert "ob-footer-skyline" in r_home_sky
     assert "ob-footer-banner" in r_home_sky
     assert "Мне повезёт!" not in r_home_sky
     assert "{#" not in r_home_sky and "#}" not in r_home_sky

@@ -26,7 +26,7 @@
   </div>
 </section>
 
-<div class="ob-frontpage">
+<div class="ob-frontpage pb-2">
   <div class="container">
     <h1 class="visually-hidden">Открытый Белгород — главная полоса городской интернет-газеты</h1>
 
@@ -438,6 +438,12 @@
       <a class="ob-archive-pill ob-archive-pill--all" href="/vse-publikacii/">Весь архив →</a>
     </nav>
   </div>
+</div>
+{% endblock %}
+
+{% block pre_footer %}
+<div class="ob-footer-skyline" data-ob-sky-scene aria-hidden="true">
+  {% include "partials/ob_skyline_svg.html" with interactive=1 %}
 </div>
 {% endblock %}
 
