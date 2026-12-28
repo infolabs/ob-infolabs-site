@@ -40,6 +40,7 @@ _SCRIPT_RE = re.compile(r"<script[^>]*>.*?</script>", re.I | re.S)
 _IF0_RE = re.compile(r"(?:<!--\s*)?\{%\s*if\s+0\s*%\}(?:\s*-->)?.*?(?:<!--\s*)?\{%\s*endif\s*%\}(?:\s*-->)?", re.S)
 _ADDTOBLOCK_RE = re.compile(r"\{%\s*addtoblock\b.*?%\}.*?\{%\s*endaddtoblock\s*%\}", re.S)
 _DJTAG_RE = re.compile(r"\{%.*?%\}", re.S)
+_DJVAR_RE = re.compile(r"\{\{.*?\}\}|\{[^{}<>\n]{1,80}\}\}", re.S)
 _COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 
 _RU_TRANSLIT = {
@@ -157,6 +158,7 @@ def _clean_html(raw_html: str, *, extract_embeds: bool = True, page_title: str =
     if page_title:
         s = re.sub(r"\{\{\s*page\.title\s*\}\}", page_title, s)
     s = _DJTAG_RE.sub("", s)
+    s = _DJVAR_RE.sub("", s)
     s = _COMMENT_RE.sub("", s)
     s = _STYLE_RE.sub("", s)
     s = _SCRIPT_RE.sub("", s)
@@ -1282,21 +1284,10 @@ class Command(BaseCommand):
                         )
                         pos += 1
                         page_blocks_created += 1
-                elif mname == "templateitem" and cid in ti_by_id:
-                    u = (ti_by_id[cid].get("template") or "").strip()
-                    raw_tpl = pb_files.get(u, "")
-                    if raw_tpl:
-                        cleaned, _ = _clean_html(raw_tpl, extract_embeds=False, page_title=page_obj.title)
-                        if cleaned:
-                            Block.objects.create(
-                                entity_id=page_obj.pk,
-                                position=pos,
-                                block_type="rich_text",
-                                data=block_registry.validate("rich_text", {"html": cleaned}),
-                                legacy_ref=f"templateitem:{cid}",
-                            )
-                            pos += 1
-                            page_blocks_created += 1
+                elif mname == "templateitem":
+                    # Legacy SimplePage TemplateItems were page_builder rubric-header chrome
+                    # ({{ breadcrumb.title }} / "Мне повезёт!") replaced by layouts/page.html.
+                    continue
                 elif mname in ("textitem", "rawhtmlitem"):
                     raw_chunk = (
                         (tx_by_id.get(cid) or {}).get("text") or ""

@@ -60,6 +60,15 @@ def test_clean_html_upgrades_known_iframe_to_https_embed():
     assert embeds == [("youtube", "https://www.youtube.com/embed/dQw4w9WgXcQ")]
 
 
+def test_clean_html_strips_legacy_dtl_tags_and_broken_variable_braces():
+    raw = '{% load fluent_pages_tags %}<p>{ breadcrumb.title }} {{ other.var }} Чистый текст</p>'
+    cleaned, _ = _clean_html(raw, extract_embeds=False)
+    assert "breadcrumb" not in cleaned
+    assert "{{" not in cleaned
+    assert "}}" not in cleaned
+    assert "Чистый текст" in cleaned
+
+
 def test_datamart_ordering_mapping():
     assert _map_datamart_ordering("-publication__pinned,-publication__created_at", is_person_mart=False) == (
         "-publication__pinned,-publication__published_at"
