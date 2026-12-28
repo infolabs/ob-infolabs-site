@@ -219,6 +219,7 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
         assert "ob-columnist-card" in h_html
         assert "1 материал" in h_html
         assert "/gorod/1521.html" in h_html
+        assert "ob-archive-rubrics" in h_html
         assert "ob-city-pitch" in h_html
 
     # Robots.txt disallows indexing on demo stand

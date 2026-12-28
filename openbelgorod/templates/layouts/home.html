@@ -410,18 +410,34 @@
       </div>
     {% endif %}
 
-    {# === ПОЛОСА 6А: Интерактивный фасетный поток публикаций EDW === #}
+    {# === ПОЛОСА 6А: Компактный тизер «Свежее в архиве» (1 ряд × 4 карточки) + Навигатор остальных рубрик === #}
     {% if fp.archive_dm_id %}
-      <div class="ob-section-rule">
-        <h2 class="ob-section-rule__title">Лента публикаций по рубрикам</h2>
-        <a class="ob-section-rule__more" href="/vse-publikacii/">Полный архив →</a>
+      <div class="ob-section-rule mb-2">
+        <h2 class="ob-section-rule__title">Свежее в архиве издания</h2>
+        <a class="ob-section-rule__more" href="/vse-publikacii/">Полный архив с фильтрами →</a>
       </div>
     {% endif %}
   </div>
 
   {% if fp.archive_dm_id %}
-    {% datamart fp.archive_dm_id limit=12 title="Лента публикаций" view="tile" %}
+    <div class="ob-home-teaser-dm">
+      {% datamart fp.archive_dm_id limit=4 title="Свежее в архиве" show_tree=False date_filter="off" grid_class="ex-dm-teaser" view="tile" %}
+    </div>
   {% endif %}
+
+  <div class="container">
+    <nav class="ob-archive-rubrics" aria-label="Другие тематические рубрики и полный архив">
+      <span class="ob-archive-rubrics__label">Ещё рубрики:</span>
+      <a class="ob-archive-pill" href="/biznes/">Бизнес</a>
+      <a class="ob-archive-pill" href="/eda/">Еда</a>
+      <a class="ob-archive-pill" href="/zdorove/">Здоровье</a>
+      <a class="ob-archive-pill" href="/razvlecheniya/">Развлечения</a>
+      <a class="ob-archive-pill" href="/rabota/">Работа</a>
+      <a class="ob-archive-pill" href="/likbez/">Ликбез</a>
+      <a class="ob-archive-pill" href="/puteshestviya/">Путешествия</a>
+      <a class="ob-archive-pill ob-archive-pill--all" href="/vse-publikacii/">Весь архив →</a>
+    </nav>
+  </div>
 
   {# === ПОЛОСА 6Б: Архитектурная врезка «Не пропустите главное / Предложить тему» над подвалом === #}
   <section class="ob-city-pitch" aria-label="Связь с редакцией и социальные сети">
