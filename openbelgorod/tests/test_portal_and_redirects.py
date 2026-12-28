@@ -283,7 +283,7 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
         assert bad_tag not in au_html
 
     css_text = (Path(__file__).resolve().parents[1] / "static" / "openbelgorod" / "ob-editorial.css").read_text("utf-8")
-    mono_block = css_text.split(".ob-person-monogram {", 1)[1].split("}", 1)[0]
+    mono_block = css_text.split("\n.ob-person-monogram {", 1)[1].split("}", 1)[0]
     assert "min-height: 0;" in mono_block
     assert "line-height: 1;" in mono_block
     assert "rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))" in css_text
@@ -570,6 +570,14 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     assert int(b0_after.data["file_id"]) == im_main.pk
     ht_ei = EntityImageModel.objects.get(entity=pub_dup, key="hero_thumb")
     assert ht_ei.image_id == im_crop.pk
+    assert ht_ei.order == 1
+    first_ei_after = EntityImageModel.objects.filter(entity=pub_dup).order_by("order", "id").first()
+    assert first_ei_after.image_id == im_main.pk
+
+    from openbelgorod.templatetags.ob_tags import ob_catalog_cover_url
+
+    cat_cover = ob_catalog_cover_url(pub_dup)
+    assert "volontery_kovid_gl" in cat_cover and "insta_volontery_kovid" not in cat_cover
 
     html_dup = client.get("/gorod/1902.html", HTTP_HOST="ob.infolabs.ru").content.decode("utf-8")
     assert "ob-hero-vignette--square" in html_dup

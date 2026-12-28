@@ -487,20 +487,63 @@ def ob_author_rubrics(person, limit: int = 8) -> list[dict[str, Any]]:
     return out
 
 
-@register.simple_tag
-def ob_cover_file(pub):
-    """Return the first attached FilerImage file field for a Publication, if present."""
-    if pub is None:
+def _select_landscape_cover_image(pub):
+    """Select the best FilerImage for 16:10 catalog/card thumbnails, preferring clean horizontal photos over square SMM cards."""
+    if pub is None or not hasattr(pub, "entityimage_set"):
         return None
     prefetched = getattr(pub, "_prefetched_objects_cache", {})
     if "entityimage_set" in prefetched:
-        imgs = prefetched["entityimage_set"]
-        first = imgs[0] if imgs else None
+        eis = sorted(prefetched["entityimage_set"], key=lambda x: (getattr(x, "order", 0) or 0, getattr(x, "id", 0) or 0))
     else:
-        first = pub.entityimage_set.select_related("image").order_by("order", "id").first()
-    if first and getattr(first, "image", None) and getattr(first.image, "file", None):
-        return first.image.file
+        eis = list(pub.entityimage_set.select_related("image").order_by("order", "id"))
+    valid = [ei for ei in eis if getattr(ei, "image", None) and getattr(ei.image, "file", None)]
+    if not valid:
+        return None
+
+    first_im = valid[0].image
+    w0 = float(getattr(first_im, "_width", 0) or getattr(first_im.file, "width", 0) or 0)
+    h0 = float(getattr(first_im, "_height", 0) or getattr(first_im.file, "height", 0) or 0)
+    if w0 > 0 and h0 > 0 and w0 <= h0 * 1.18:
+        # First image is square or portrait: prefer an attached clean horizontal cover (key="" first) if available
+        for prefer_unkeyed in (True, False):
+            for ei in valid[1:]:
+                if prefer_unkeyed and (getattr(ei, "key", "") or "") != "":
+                    continue
+                im = ei.image
+                w = float(getattr(im, "_width", 0) or getattr(im.file, "width", 0) or 0)
+                h = float(getattr(im, "_height", 0) or getattr(im.file, "height", 0) or 0)
+                if w > 0 and h > 0 and w > h * 1.18:
+                    return im
+    return first_im
+
+
+@register.simple_tag
+def ob_cover_file(pub):
+    """Return the best attached FilerImage file field for 16:10 Publication cards, if present."""
+    im = _select_landscape_cover_image(pub)
+    if im is not None and getattr(im, "file", None):
+        return im.file
     return None
+
+
+@register.simple_tag
+def ob_catalog_cover_url(pub) -> str:
+    """Return a 640x400 DataMart thumbnail URL using clean horizontal cover (or top-third crop for portrait-only entries)."""
+    im = _select_landscape_cover_image(pub)
+    if im is None or not getattr(im, "file", None):
+        return ""
+    from easy_thumbnails.files import get_thumbnailer
+
+    w = float(getattr(im, "_width", 0) or getattr(im.file, "width", 0) or 0)
+    h = float(getattr(im, "_height", 0) or getattr(im.file, "height", 0) or 0)
+    crop_mode = ",15" if (w > 0 and h > 0 and w <= h * 1.18) else "center"
+    try:
+        th = get_thumbnailer(im.file).get_thumbnail({"size": (640, 400), "crop": crop_mode, "upscale": True})
+        if th and th.url:
+            return th.url
+    except Exception:
+        pass
+    return getattr(im, "url", "") or getattr(im.file, "url", "") or ""
 
 
 def _dm_pubs(slug: str, limit: int, *, exclude_ids: set[int] | None = None, ordering: str = "") -> list[Publication]:

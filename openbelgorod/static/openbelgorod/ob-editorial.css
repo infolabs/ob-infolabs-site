@@ -3325,12 +3325,18 @@ html[data-ob-theme="wb"] .ex-data-mart-container ul.pagination>li.active>span {
   inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
   display: block !important;
 }
 
 .ex-data-mart-container .entities.ex-tiles .ex-wrap-thumbnail img {
   width: 100% !important;
   height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
   object-fit: cover !important;
   object-position: center 22% !important;
   display: block !important;
@@ -3616,19 +3622,78 @@ html[data-ob-theme="wb"] .ex-data-mart-container ul.pagination>li.active>span {
 }
 
 @media (max-width: 575.98px) {
+  .ex-data-mart-container .entities.list-items>.list-item {
+    margin-bottom: 10px !important;
+  }
+
+  .ex-data-mart-container .entities.list-items>.list-item .wrap-list-item {
+    padding: 12px 14px !important;
+  }
+
   .ex-data-mart-container .entities.list-items .wrap-list-item__content {
-    flex-direction: column !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
   }
 
   .ex-data-mart-container .entities.list-items .wrap-list-item__image {
-    flex: 0 0 auto !important;
-    width: 100% !important;
-    max-width: 100% !important;
+    flex: 0 0 98px !important;
+    width: 98px !important;
+    max-width: 98px !important;
+  }
+
+  .ex-data-mart-container .entities.list-items .wrap-list-item__image .ex-media {
+    aspect-ratio: 4 / 3 !important;
   }
 
   .ex-data-mart-container .entities.list-items .wrap-list-item--person .wrap-list-item__image {
-    width: 88px !important;
-    max-width: 88px !important;
+    flex: 0 0 64px !important;
+    width: 64px !important;
+    max-width: 64px !important;
+  }
+
+  .ex-data-mart-container .entities.list-items .wrap-list-item--person .ob-person-monogram {
+    font-size: 1.15rem;
+  }
+
+  .ex-data-mart-container .entities.list-items .wrap-list-item .ex-ribbons {
+    display: none !important;
+  }
+
+  .ex-data-mart-container .entities.list-items .ex-pub-list-meta {
+    gap: 4px 6px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .ex-data-mart-container .entities.list-items .ex-pub-list-date {
+    font-size: 0.74rem;
+  }
+
+  .ex-data-mart-container .entities.list-items .ex-pub-list-rubric {
+    padding: 1px 6px;
+    font-size: 0.66rem;
+  }
+
+  .ex-data-mart-container .entities.list-items .wrap-list-item__description h4 {
+    font-size: 0.98rem !important;
+    line-height: 1.26 !important;
+    margin-bottom: 4px !important;
+  }
+
+  .ex-data-mart-container .entities.list-items .wrap-list-item__description p {
+    font-size: 0.83rem;
+    line-height: 1.36;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .ex-data-mart-container .entities.list-items .ex-description-wrapper .ex-attrs,
+  .ex-data-mart-container .entities.list-items .ex-description-wrapper .ex-tags {
+    padding-top: 5px !important;
+    font-size: 0.75rem !important;
   }
 }
 

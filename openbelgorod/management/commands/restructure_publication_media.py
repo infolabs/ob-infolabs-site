@@ -27,6 +27,13 @@ MAIN_PAT = re.compile(
 )
 
 
+def _dims(im) -> tuple[float, float]:
+    return (
+        float(getattr(im, "_width", 0) or 0),
+        float(getattr(im, "_height", 0) or 0),
+    )
+
+
 def _is_square(im) -> bool:
     w = float(getattr(im, "_width", 0) or 0)
     h = float(getattr(im, "_height", 0) or 0)
@@ -412,6 +419,36 @@ class Command(BaseCommand):
                             if rb.position != idx:
                                 ContentBlock.objects.filter(pk=rb.pk).update(position=idx)
 
+                # 4. Ensure clean horizontal photo leads order=0 ahead of any square/portrait hero_thumb
+                eis_cur = list(EntityImageModel.objects.filter(entity_id=pid).order_by("order", "id"))
+                if len(eis_cur) >= 2:
+                    first_ei = eis_cur[0]
+                    im0 = img_map.get(first_ei.image_id)
+                    w0, h0 = _dims(im0)
+                    first_is_sq_or_smm = (
+                        (w0 > 0 and h0 > 0 and w0 <= h0 * 1.18)
+                        or bool(SMM_TEXT_PAT.search(str(getattr(im0, "original_filename", "") or "")))
+                    )
+                    if first_ei.key == "hero_thumb" and first_is_sq_or_smm:
+                        horiz_ei = next(
+                            (
+                                x
+                                for x in eis_cur[1:]
+                                if (x.key or "") == ""
+                                and _dims(img_map.get(x.image_id))[0] > _dims(img_map.get(x.image_id))[1] * 1.18
+                            ),
+                            None,
+                        )
+                        if horiz_ei is not None:
+                            reason_counts["horizontal_cover_promoted_order0"] += 1
+                            stats["horizontal_covers_promoted"] += 1
+                            pub_modified = True
+                            if not dry_run:
+                                horiz_ei.order = 0
+                                horiz_ei.save(update_fields=["order"])
+                                first_ei.order = 1
+                                first_ei.save(update_fields=["order"])
+
                 if pub_modified:
                     stats["publications_restructured"] += 1
 
@@ -431,10 +468,15 @@ class Command(BaseCommand):
 
     @staticmethod
     def _assign_hero_thumb_ei(EntityImageModel, entity_id: int, thumb_fid: int, main_fid: int, img_map: dict[int, Any]):
-        """Mark thumb_fid as key='hero_thumb' and keep catalog primary order clean (text-free photo first for SMM cards)."""
+        """Mark thumb_fid as key='hero_thumb' and keep horizontal main photo at order=0 whenever thumb is square/portrait or SMM card."""
         thumb_im = img_map.get(thumb_fid)
+        main_im = img_map.get(main_fid)
         thumb_name = str(getattr(thumb_im, "original_filename", "") or "")
-        is_smm_text_card = bool(SMM_TEXT_PAT.search(thumb_name))
+        tw, th = _dims(thumb_im)
+        mw, mh = _dims(main_im)
+        prefer_main_for_catalog = bool(SMM_TEXT_PAT.search(thumb_name)) or (
+            tw > 0 and th > 0 and tw <= th * 1.18 and mw > mh * 1.18
+        )
 
         # Clear any previous hero_thumb tag on this publication
         EntityImageModel.objects.filter(entity_id=entity_id, key="hero_thumb").exclude(image_id=thumb_fid).update(key="")
@@ -443,7 +485,7 @@ class Command(BaseCommand):
         if thumb_rows:
             keep = thumb_rows[0]
             keep.key = "hero_thumb"
-            keep.order = 1 if is_smm_text_card else 0
+            keep.order = 1 if prefer_main_for_catalog else 0
             keep.save(update_fields=["key", "order"])
             if len(thumb_rows) > 1:
                 EntityImageModel.objects.filter(pk__in=[r.pk for r in thumb_rows[1:]]).delete()
@@ -452,14 +494,14 @@ class Command(BaseCommand):
                 entity_id=entity_id,
                 image_id=thumb_fid,
                 key="hero_thumb",
-                order=1 if is_smm_text_card else 0,
+                order=1 if prefer_main_for_catalog else 0,
             )
 
         if main_fid != thumb_fid:
             main_rows = list(EntityImageModel.objects.filter(entity_id=entity_id, image_id=main_fid).order_by("id"))
             if main_rows:
                 mkeep = main_rows[0]
-                mkeep.order = 0 if is_smm_text_card else 1
+                mkeep.order = 0 if prefer_main_for_catalog else 1
                 if mkeep.key == "hero_thumb":
                     mkeep.key = ""
                 mkeep.save(update_fields=["key", "order"])
