@@ -84,11 +84,7 @@
           <circle class="ob-pupil" cx="143" cy="84" r="10.5" fill="var(--ob-eyes)" />
           <path d="M77 134 Q97.5 153 118 134" fill="none" stroke="currentColor" stroke-width="6.5"
             stroke-linecap="round" />
-          <text x="208" y="75" font-family="'Golos Text', 'PT Sans', Arial, sans-serif" font-size="37" font-weight="500"
-            letter-spacing="1.6" fill="currentColor">ОТКРЫТЫИ</text>
-          <rect x="424" y="38" width="21" height="5" rx="2.5" fill="var(--ob-eyes)" />
-          <text x="207" y="121" font-family="'Golos Text', 'PT Sans', Arial, sans-serif" font-size="40.5"
-            font-weight="700" letter-spacing="0.8" fill="currentColor">БЕЛГОРОД</text>
+          {% include "partials/ob_brand_wordmark_svg.html" %}
         </svg>
       </a>
 
@@ -192,7 +188,7 @@
     <div class="row g-4">
       <div class="col-lg-4">
         <a href="/" class="d-inline-block">
-          <img class="ob-footer__logo" src="{% static 'openbelgorod/brand/logo-openbelgorod-white.svg' %}"
+          <img class="ob-footer__logo" src="{% static 'openbelgorod/brand/logo-openbelgorod-white.svg' %}?v=2"
             alt="Открытый Белгород">
         </a>
         <p class="small mb-2" style="opacity:0.84;max-width:340px;">

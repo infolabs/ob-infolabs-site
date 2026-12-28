@@ -387,6 +387,8 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     assert "ob-city-hero__stage" not in r_home_sky
     assert "ob-footer-skyline" in r_home_sky
     assert "ob-footer-banner" in r_home_sky
+    assert "ОТКРЫТЫИ</text>" not in r_home_sky
+    assert "logo-openbelgorod-white.svg?v=2" in r_home_sky
     assert "Мне повезёт!" not in r_home_sky
     assert "{#" not in r_home_sky and "#}" not in r_home_sky
 
