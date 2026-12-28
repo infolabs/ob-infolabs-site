@@ -690,4 +690,50 @@
     },
     true
   );
+
+  // 5. Interactive 3D-Tilt & Cursor Sheen on Article Split-Hero Vignette (by analogy with infolabs.ru)
+  var supportsHover = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  var heroVignettes = Array.prototype.slice.call(document.querySelectorAll(".ob-hero-vignette"));
+  if (supportsHover && heroVignettes.length) {
+    var MAX_VIGNETTE_TILT = 5.4;
+    heroVignettes.forEach(function (vignette) {
+      var frame = vignette.querySelector(".ob-hero-vignette__frame");
+      if (!frame) return;
+      var tiltRaf = 0;
+
+      vignette.addEventListener("pointermove", function (ev) {
+        if (!canAnimate() || ev.pointerType === "touch") return;
+        var rect = frame.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var x = ev.clientX - rect.left;
+        var y = ev.clientY - rect.top;
+        if (y > rect.height + 16) return;
+        var nx = Math.max(-1, Math.min(1, (x / rect.width) * 2 - 1));
+        var ny = Math.max(-1, Math.min(1, (y / rect.height) * 2 - 1));
+        if (tiltRaf) window.cancelAnimationFrame(tiltRaf);
+        tiltRaf = window.requestAnimationFrame(function () {
+          vignette.classList.add("is-tilting");
+          vignette.style.setProperty("--mx", x.toFixed(1) + "px");
+          vignette.style.setProperty("--my", y.toFixed(1) + "px");
+          vignette.style.setProperty("--rx", (-ny * MAX_VIGNETTE_TILT).toFixed(2) + "deg");
+          vignette.style.setProperty("--ry", (nx * MAX_VIGNETTE_TILT).toFixed(2) + "deg");
+          vignette.style.setProperty("--sx", (-nx * 7).toFixed(1) + "px");
+          vignette.style.setProperty("--sy", (-ny * 6).toFixed(1) + "px");
+          vignette.style.setProperty("--emo-x", (nx * 4.5).toFixed(1) + "px");
+          vignette.style.setProperty("--emo-y", (ny * 4.0).toFixed(1) + "px");
+        });
+      }, { passive: true });
+
+      vignette.addEventListener("pointerleave", function () {
+        if (tiltRaf) window.cancelAnimationFrame(tiltRaf);
+        vignette.classList.remove("is-tilting");
+        vignette.style.setProperty("--rx", "0deg");
+        vignette.style.setProperty("--ry", "0deg");
+        vignette.style.setProperty("--sx", "0px");
+        vignette.style.setProperty("--sy", "0px");
+        vignette.style.setProperty("--emo-x", "0px");
+        vignette.style.setProperty("--emo-y", "0px");
+      }, { passive: true });
+    });
+  }
 })();
