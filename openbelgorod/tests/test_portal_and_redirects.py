@@ -311,12 +311,15 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     assert "ob-skyline-svg" in html_art
     assert "ob-emo-svg--fun" in html_art
     assert "Мне повезёт!" in html_art
+    assert "{#" not in html_art and "#}" not in html_art
 
     # Verify Belgorod skyline & «Мне повезёт!» button on rubric page
     r_sec = client.get(sec.path, HTTP_HOST="ob.infolabs.ru")
     assert r_sec.status_code == 200
-    assert "ob-skyline-svg" in r_sec.content.decode("utf-8")
-    assert "/random/?section=" in r_sec.content.decode("utf-8")
+    html_sec = r_sec.content.decode("utf-8")
+    assert "ob-skyline-svg" in html_sec
+    assert "/random/?section=" in html_sec
+    assert "{#" not in html_sec and "#}" not in html_sec
 
     # Verify /random/ redirects with Cache-Control: no-store to a live article
     r_rnd = client.get("/random/", HTTP_HOST="ob.infolabs.ru")
