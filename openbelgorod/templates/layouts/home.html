@@ -6,13 +6,8 @@
 {% block content %}
 {% ob_frontpage_data as fp %}
 
-{# === ФИРМЕННАЯ ИНТЕРАКТИВНАЯ ПАНОРАМА «БЕЛЫЙ ГОРОД» И ПОЛКА МИКРОРУБРИК === #}
-<section class="ob-city-hero" data-ob-sky-scene aria-label="Панорама Белгорода и спецрубрики издания">
-  <div class="container">
-    <div class="ob-city-hero__stage" aria-hidden="true">
-      {% include "partials/ob_skyline_svg.html" with interactive=1 %}
-    </div>
-  </div>
+{# === ПОЛКА ФИРМЕННЫХ МИКРОРУБРИК ИЗДАНИЯ === #}
+<section class="ob-city-hero" aria-label="Спецрубрики издания">
   <div class="ob-city-hero__shelf">
     <div class="container">
       <div class="ob-city-hero__bar">
@@ -26,10 +21,6 @@
             </a>
           {% endfor %}
         </nav>
-        <a class="ob-lucky-btn ob-lucky-btn--hero" href="/random/" title="Открыть случайную интересную историю из архива">
-          {% include "partials/ob_microrubric_svg.html" with icon="die" %}
-          <span>Мне повезёт!</span>
-        </a>
       </div>
     </div>
   </div>

@@ -315,9 +315,10 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     assert "Мне повезёт!" in html_art
     assert "{#" not in html_art and "#}" not in html_art
 
-    # Verify continuous drift mode on homepage & random-static on rubric page
+    # Verify homepage omits panorama & «Мне повезёт!», while inner rubric & article pages keep random-static skyline + «Мне повезёт!»
     r_home_sky = client.get("/", HTTP_HOST="ob.infolabs.ru").content.decode("utf-8")
-    assert 'data-ob-sky-mode="drift"' in r_home_sky
+    assert "data-ob-sky-ribbon" not in r_home_sky
+    assert "Мне повезёт!" not in r_home_sky
     assert "{#" not in r_home_sky and "#}" not in r_home_sky
 
     r_sec = client.get(sec.path, HTTP_HOST="ob.infolabs.ru")
