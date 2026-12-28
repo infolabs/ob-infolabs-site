@@ -365,8 +365,8 @@ html[data-ob-theme="wb"] .ob-a11y-btn.is-active {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.14rem 0.56rem;
-  border-radius: 999px;
+  padding: 0.16rem 0.56rem;
+  border-radius: var(--ob-radius-sm);
   border: 1px solid var(--ob-rule);
   background: var(--ob-card);
   color: var(--ob-ink) !important;
@@ -379,29 +379,30 @@ html[data-ob-theme="wb"] .ob-a11y-btn.is-active {
   color: var(--ob-eyes);
 }
 .ob-lucky-top:hover {
-  border-color: var(--ob-eyes);
-  color: var(--ob-accent) !important;
+  border-color: var(--ob-navy);
+  background: var(--ob-paper);
+  color: var(--ob-navy) !important;
 }
 
 .ob-lucky-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.48rem;
-  padding: 0.48rem 0.98rem;
-  border-radius: 8px;
-  border: 1px solid var(--ob-rule-strong);
+  justify-content: center;
+  gap: 0.45rem;
+  height: 36px;
+  padding: 0 0.95rem;
+  border-radius: var(--ob-radius-sm);
+  border: 1px solid var(--ob-rule);
   background: var(--ob-card);
   color: var(--ob-ink);
-  font-weight: 700;
-  font-size: 0.82rem;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-weight: 600;
+  font-size: 0.85rem;
   white-space: nowrap;
-  box-shadow: 0 3px 10px rgba(13, 41, 60, 0.05);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 .ob-lucky-btn svg {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
   color: var(--ob-eyes);
   transition: transform 0.28s ease;
 }
@@ -458,16 +459,19 @@ html[data-ob-theme="bw"] .ob-brand__img--default {
 .ob-icon-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.4rem;
+  height: 36px;
   border: 1px solid var(--ob-rule);
   background: var(--ob-paper);
   color: var(--ob-ink);
-  border-radius: 999px;
-  padding: 0.42rem 0.82rem;
-  font-size: 0.86rem;
+  border-radius: var(--ob-radius-sm);
+  padding: 0 0.82rem;
+  font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
   line-height: 1.2;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 .ob-icon-btn:hover,
 .ob-icon-btn.is-active {
@@ -1193,10 +1197,10 @@ html[data-ob-calm="1"] .ob-city-hero__stage {
   display: inline-flex;
   align-items: center;
   gap: 0.28rem;
-  padding: 0.16rem 0.58rem;
-  border-radius: 999px;
+  padding: 0.2rem 0.58rem;
+  border-radius: var(--ob-radius-sm);
   border: 1px solid var(--ob-rule);
-  background: var(--ob-paper);
+  background: var(--ob-card);
   font-size: 0.77rem;
   font-weight: 600;
   color: var(--ob-ink);
@@ -1431,11 +1435,12 @@ html[data-ob-calm="1"] .ob-hero-vignette {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.38rem 0.85rem;
-  border-radius: 999px;
-  background: var(--ob-paper);
+  height: 34px;
+  padding: 0 0.82rem;
+  border-radius: var(--ob-radius-sm);
+  background: var(--ob-card);
   border: 1px solid var(--ob-rule);
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 600;
 }
 .ob-subnav__pill:hover {
@@ -2386,19 +2391,92 @@ html[data-ob-calm="1"] .ob-hero-vignette {
   font-weight: 700;
 }
 
-/* v0.2 Temporal Toolbar */
+/* v0.2 Temporal Toolbar & Sidebar Filter Controls (Unified 6px Control System) */
+.ex-data-mart-container .dm-date-filter {
+  border-bottom: 1px solid var(--ob-rule) !important;
+  padding-bottom: 12px !important;
+  margin-bottom: 12px !important;
+}
+.ex-data-mart-container .dm-facet-search-wrap,
+.ex-data-mart-container .dm-sidebar-reset-row {
+  border-bottom: 1px solid var(--ob-rule) !important;
+}
+.ex-data-mart-container .dm-sidebar-reset-btn {
+  border-radius: var(--ob-radius-sm) !important;
+  border: 1px solid var(--ob-rule) !important;
+  background: var(--ob-paper) !important;
+  color: var(--ob-navy) !important;
+  font-family: var(--ob-font-ui) !important;
+  font-weight: 600 !important;
+  padding: 3px 9px !important;
+}
+.ex-data-mart-container .dm-sidebar-reset-btn:hover {
+  background: var(--ob-navy) !important;
+  border-color: var(--ob-navy) !important;
+  color: #FFFFFF !important;
+}
 .ex-data-mart-container .dm-date-filter--toolbar {
-  background: var(--ob-card);
-  border: 1px solid var(--ob-rule);
-  border-radius: var(--ob-radius);
-  padding: 14px 18px;
-  margin: 0 0 20px 0;
+  background: var(--ob-card) !important;
+  border: 1px solid var(--ob-rule) !important;
+  border-radius: var(--ob-radius) !important;
+  padding: 14px 18px !important;
+  margin: 0 0 20px 0 !important;
+}
+.ex-data-mart-container .dm-date-preset {
+  height: 30px !important;
+  border-radius: var(--ob-radius-sm) !important;
+  border: 1px solid var(--ob-rule) !important;
+  background: var(--ob-card) !important;
+  color: var(--ob-ink-soft) !important;
+  font-family: var(--ob-font-ui) !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+}
+.ex-data-mart-container .dm-date-year-chip,
+.ex-data-mart-container .dm-date-year-more {
+  height: 26px !important;
+  padding: 0 8px !important;
+  border-radius: var(--ob-radius-sm) !important;
+  border: 1px solid var(--ob-rule) !important;
+  background: var(--ob-paper) !important;
+  color: var(--ob-ink-soft) !important;
+  font-family: var(--ob-font-ui) !important;
+  font-size: 0.74rem !important;
+  font-weight: 600 !important;
+}
+.ex-data-mart-container .dm-date-preset:hover:not(.is-active),
+.ex-data-mart-container .dm-date-year-chip:hover:not(.is-active),
+.ex-data-mart-container .dm-date-year-more:hover {
+  border-color: var(--ob-navy) !important;
+  background: var(--ob-paper) !important;
+  color: var(--ob-navy) !important;
 }
 .ex-data-mart-container .dm-date-preset.is-active,
 .ex-data-mart-container .dm-date-year-chip.is-active {
   background: var(--ob-navy) !important;
   border-color: var(--ob-navy) !important;
   color: #FFFFFF !important;
+}
+.ex-data-mart-container .dm-date-field input[type="date"],
+.ex-data-mart-container .dm-facet-search {
+  height: 34px !important;
+  border-radius: var(--ob-radius-sm) !important;
+  border: 1px solid var(--ob-rule) !important;
+  background: var(--ob-paper) !important;
+  color: var(--ob-ink) !important;
+  font-family: var(--ob-font-ui) !important;
+  font-size: 0.8rem !important;
+  box-shadow: none !important;
+}
+.ex-data-mart-container .dm-date-field input[type="date"]:focus,
+.ex-data-mart-container .dm-facet-search:focus {
+  background: var(--ob-card) !important;
+  border-color: var(--ob-eyes) !important;
+  box-shadow: 0 0 0 3px var(--ob-eyes-soft) !important;
+}
+.ex-data-mart-container .dm-date-hist-bar .dm-date-hist-fill,
+.ex-data-mart-container .dm-range-track {
+  background: var(--ob-rule);
 }
 .ex-data-mart-container .dm-date-hist-bar.is-in-range .dm-date-hist-fill {
   background: var(--ob-eyes);
@@ -2410,104 +2488,213 @@ html[data-ob-calm="1"] .ob-hero-vignette {
   background: var(--ob-accent) !important;
   opacity: 1;
 }
+.ex-data-mart-container .sidebar-filter .ex-filters-mobile-bar .ex-btn {
+  height: 36px !important;
+  padding: 0 14px !important;
+  border-radius: var(--ob-radius-sm) !important;
+  border: 1px solid var(--ob-rule) !important;
+  background: var(--ob-card) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  color: var(--ob-ink) !important;
+  font-family: var(--ob-font-ui) !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+}
 
-/* DataMart Top Toolbar (View / Sort / Count) */
+/* DataMart Top Toolbar (View / Sort / Count — Unified 34px Controls) */
 .ex-data-mart-container .main-col__top.maincol-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 16px;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: flex-start !important;
+  align-items: center !important;
+  gap: 10px 20px !important;
   margin: 0 0 22px 0 !important;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--ob-rule);
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid var(--ob-rule) !important;
+}
+.ex-data-mart-container .main-col__top .maincol-top__col {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  margin: 0 !important;
+  min-width: 0 !important;
 }
 .ex-data-mart-container .maincol-top ul.ex-inline {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+.ex-data-mart-container .maincol-top ul.ex-inline > li {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin: 0 !important;
+}
+.ex-data-mart-container .maincol-top ul.ex-inline > li > span {
+  font-family: var(--ob-font-ui) !important;
+  font-size: 0.82rem !important;
+  font-weight: 500 !important;
+  color: var(--ob-muted) !important;
+  white-space: nowrap !important;
 }
 .ex-data-mart-container .ex-view-as .ex-btn-group {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  background: var(--ob-paper-alt);
-  border-radius: 999px;
-}
-.ex-data-mart-container .ex-view-as .ex-btn-group .ex-btn {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 999px !important;
-  color: var(--ob-muted) !important;
-  font-size: 0.85rem !important;
-  font-weight: 600 !important;
-  padding: 5px 13px !important;
   display: inline-flex !important;
   align-items: center !important;
-  gap: 6px !important;
-  cursor: pointer;
-}
-.ex-data-mart-container .ex-view-as .ex-btn-group .ex-btn.active {
-  background: var(--ob-card) !important;
-  color: var(--ob-ink) !important;
-}
-.ex-data-mart-container .ex-order-by .ex-btn,
-.ex-data-mart-container .ex-dropdown .ex-btn {
+  height: 34px !important;
+  gap: 2px !important;
+  padding: 2px !important;
+  box-sizing: border-box !important;
   background: var(--ob-card) !important;
   border: 1px solid var(--ob-rule) !important;
-  border-radius: 999px !important;
-  color: var(--ob-ink) !important;
-  font-size: 0.85rem !important;
+  border-radius: var(--ob-radius-sm) !important;
+}
+.ex-data-mart-container .ex-view-as .ex-btn-group .ex-btn {
+  float: none !important;
+  margin: 0 !important;
+  height: 28px !important;
+  padding: 0 11px !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  border-radius: 4px !important;
+  color: var(--ob-muted) !important;
+  font-family: var(--ob-font-ui) !important;
+  font-size: 0.83rem !important;
   font-weight: 600 !important;
-  padding: 5px 14px !important;
+  line-height: 1 !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 6px !important;
+  text-decoration: none !important;
   cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
-.ex-data-mart-container .ex-dropdown {
+.ex-data-mart-container .ex-view-as .ex-btn-group .ex-btn .ex-icon-slug {
+  margin-right: 0 !important;
+  font-size: 0.8rem !important;
+  line-height: 1 !important;
+}
+.ex-data-mart-container .ex-view-as .ex-btn-group .ex-btn:hover:not(.active) {
+  background: var(--ob-paper) !important;
+  color: var(--ob-ink) !important;
+}
+.ex-data-mart-container .ex-view-as .ex-btn-group .ex-btn.active {
+  background: var(--ob-navy) !important;
+  color: #FFFFFF !important;
+}
+.ex-data-mart-container .ex-order-by .ex-btn,
+.ex-data-mart-container .ex-howmany-items .ex-btn,
+.ex-data-mart-container .ex-dropdown .ex-btn {
+  height: 34px !important;
+  padding: 0 12px !important;
+  box-sizing: border-box !important;
+  background: var(--ob-card) !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border: 1px solid var(--ob-rule) !important;
+  border-radius: var(--ob-radius-sm) !important;
+  color: var(--ob-ink) !important;
+  font-family: var(--ob-font-ui) !important;
+  font-size: 0.83rem !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.ex-data-mart-container .ex-order-by .ex-btn:hover,
+.ex-data-mart-container .ex-howmany-items .ex-btn:hover,
+.ex-data-mart-container .ex-dropdown .ex-btn:hover,
+.ex-data-mart-container .ex-dropdown.ex-state-opened .ex-btn,
+.ex-data-mart-container .ex-dropdown.open .ex-btn {
+  border-color: var(--ob-navy) !important;
+  background: var(--ob-paper) !important;
+  color: var(--ob-navy) !important;
+}
+.ex-data-mart-container .ex-dropdown .ex-btn .ex-icon-caret-down {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-left: 2px !important;
+  font-size: 0.76rem !important;
+  color: var(--ob-muted) !important;
+}
+.ex-data-mart-container .ex-dropdown,
+.ex-data-mart-container .ex-sort-dropdown {
   position: relative;
   display: inline-block;
 }
+.ex-data-mart-container .ex-dropdown .ex-dropdown-menu,
+.ex-data-mart-container .ex-sort-dropdown .ex-dropdown-menu2 {
+  position: absolute !important;
+  top: calc(100% + 5px) !important;
+  left: 0 !important;
+  min-width: 100% !important;
+  z-index: 80 !important;
+  list-style: none !important;
+  margin: 0 !important;
+  padding: 4px !important;
+  background: var(--ob-card) !important;
+  border: 1px solid var(--ob-rule) !important;
+  border-radius: var(--ob-radius-sm) !important;
+  box-shadow: 0 12px 28px rgba(13, 41, 60, 0.12) !important;
+}
 .ex-data-mart-container .ex-dropdown .ex-dropdown-menu {
   display: none;
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  min-width: 185px;
-  z-index: 60;
-  list-style: none;
-  margin: 0;
-  padding: 6px !important;
-  background: var(--ob-card);
-  border: 1px solid var(--ob-rule) !important;
-  border-radius: var(--ob-radius) !important;
-  box-shadow: 0 14px 32px rgba(13, 41, 60, 0.14) !important;
+  min-width: 180px !important;
+}
+.ex-data-mart-container .ex-sort-dropdown .ex-dropdown-menu2.ex-dropdown-hide {
+  display: none !important;
 }
 .ex-data-mart-container .ex-dropdown.open > .ex-dropdown-menu,
 .ex-data-mart-container .ex-dropdown.is-open > .ex-dropdown-menu {
   display: block;
 }
-.ex-data-mart-container .ex-dropdown .ex-dropdown-menu > li > a {
-  display: block;
-  padding: 7px 11px;
-  border-radius: var(--ob-radius-sm);
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--ob-ink);
+.ex-data-mart-container .ex-dropdown .ex-dropdown-menu > li > a,
+.ex-data-mart-container .ex-sort-dropdown .ex-dropdown-menu2 > li > a {
+  display: block !important;
+  padding: 7px 11px !important;
+  border-radius: 4px !important;
+  font-family: var(--ob-font-ui) !important;
+  font-size: 0.83rem !important;
+  font-weight: 500 !important;
+  color: var(--ob-ink) !important;
+  text-decoration: none !important;
 }
 .ex-data-mart-container .ex-dropdown .ex-dropdown-menu > li.active > a,
-.ex-data-mart-container .ex-dropdown .ex-dropdown-menu > li > a:hover {
+.ex-data-mart-container .ex-dropdown .ex-dropdown-menu > li > a:hover,
+.ex-data-mart-container .ex-sort-dropdown .ex-dropdown-menu2 > li.active > a,
+.ex-data-mart-container .ex-sort-dropdown .ex-dropdown-menu2 > li > a:hover,
+.ex-data-mart-container .ex-sort-dropdown .ex-dropdown-menu2 > li > a:focus {
   background: var(--ob-paper) !important;
   color: var(--ob-accent) !important;
 }
 .ex-data-mart-container .maincol-top .ex-statistic {
-  margin-left: auto;
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--ob-muted);
+  position: static !important;
+  top: auto !important;
+  margin: 0 0 0 auto !important;
+  font-family: var(--ob-font-ui) !important;
+  font-size: 0.83rem !important;
+  font-weight: 600 !important;
+  color: var(--ob-muted) !important;
+  font-variant-numeric: tabular-nums;
+}
+html[data-ob-theme="wb"] .ex-data-mart-container .ex-view-as .ex-btn-group .ex-btn.active,
+html[data-ob-theme="wb"] .ex-data-mart-container .dm-date-preset.is-active,
+html[data-ob-theme="wb"] .ex-data-mart-container .dm-date-year-chip.is-active,
+html[data-ob-theme="wb"] .ex-data-mart-container ul.ex-pagination > li.ex-active > a,
+html[data-ob-theme="wb"] .ex-data-mart-container ul.ex-pagination > li.ex-active > span,
+html[data-ob-theme="wb"] .ex-data-mart-container ul.pagination > li.active > a,
+html[data-ob-theme="wb"] .ex-data-mart-container ul.pagination > li.active > span {
+  background: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+  color: #000000 !important;
 }
 
 /* DataMart Tile Grid (.entities.ex-tiles) */
@@ -2858,6 +3045,11 @@ html[data-ob-calm="1"] .ob-hero-vignette {
   padding: 0 !important;
   margin: 26px 0 0 !important;
 }
+.ex-data-mart-container ul.ex-pagination > li,
+.ex-data-mart-container ul.pagination > li {
+  display: inline-flex !important;
+  margin: 0 !important;
+}
 .ex-data-mart-container ul.ex-pagination > li > a,
 .ex-data-mart-container ul.ex-pagination > li > span,
 .ex-data-mart-container ul.pagination > li > a,
@@ -2865,16 +3057,26 @@ html[data-ob-calm="1"] .ob-hero-vignette {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-width: 38px !important;
-  height: 38px !important;
-  padding: 0 12px !important;
-  border-radius: 999px !important;
+  min-width: 34px !important;
+  height: 34px !important;
+  padding: 0 11px !important;
+  margin: 0 !important;
+  float: none !important;
+  border-radius: var(--ob-radius-sm) !important;
   background: var(--ob-card) !important;
   border: 1px solid var(--ob-rule) !important;
   color: var(--ob-ink) !important;
-  font-size: 0.88rem !important;
+  font-family: var(--ob-font-ui) !important;
+  font-size: 0.85rem !important;
   font-weight: 600 !important;
   text-decoration: none !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.ex-data-mart-container ul.ex-pagination > li > a:hover,
+.ex-data-mart-container ul.pagination > li > a:hover {
+  border-color: var(--ob-navy) !important;
+  background: var(--ob-paper) !important;
+  color: var(--ob-navy) !important;
 }
 .ex-data-mart-container ul.ex-pagination > li.ex-active > a,
 .ex-data-mart-container ul.ex-pagination > li.ex-active > span,
@@ -2883,6 +3085,13 @@ html[data-ob-calm="1"] .ob-hero-vignette {
   background: var(--ob-navy) !important;
   border-color: var(--ob-navy) !important;
   color: #FFFFFF !important;
+}
+.ex-data-mart-container ul.ex-pagination > li.ex-disabled > a,
+.ex-data-mart-container ul.ex-pagination > li.ex-disabled > span,
+.ex-data-mart-container ul.pagination > li.disabled > a,
+.ex-data-mart-container ul.pagination > li.disabled > span {
+  opacity: 0.45 !important;
+  pointer-events: none !important;
 }
 
 .ob-person-monogram {
@@ -2967,8 +3176,8 @@ html[data-ob-calm="1"] .ob-hero-vignette {
   border: 1px solid var(--ob-rule);
   background: var(--ob-paper);
   color: var(--ob-ink);
-  border-radius: 999px;
-  padding: 0.34rem 0.8rem;
+  border-radius: var(--ob-radius-sm);
+  padding: 0.34rem 0.78rem;
   font-size: 0.84rem;
   font-weight: 500;
   cursor: pointer;
