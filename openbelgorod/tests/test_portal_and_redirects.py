@@ -287,6 +287,8 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
     assert author.get_summary_extra()["competencies"] == ["Город"]
     css_text = (Path(__file__).resolve().parents[1] / "static" / "openbelgorod" / "ob-editorial.css").read_text("utf-8")
     assert ".ex-data-mart-container .ex-person-tags {" in css_text
+    a11y_hero_block = css_text.split('html[data-ob-theme="blue"] .ob-city-hero {', 1)[1].split("}", 1)[0]
+    assert "border-bottom: 0;" in a11y_hero_block
     mono_block = css_text.split("\n.ob-person-monogram {", 1)[1].split("}", 1)[0]
     assert "min-height: 0;" in mono_block
     assert "line-height: 1;" in mono_block

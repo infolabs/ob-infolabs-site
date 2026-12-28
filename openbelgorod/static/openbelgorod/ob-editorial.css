@@ -1059,8 +1059,8 @@ html[data-ob-calm="1"] .ob-skyline-svg .ob-skyline__wheel {
 html[data-ob-theme="bw"] .ob-city-hero,
 html[data-ob-theme="wb"] .ob-city-hero,
 html[data-ob-theme="blue"] .ob-city-hero {
-  background: var(--ob-paper-alt);
-  border-bottom: 1px solid var(--ob-rule);
+  background: linear-gradient(180deg, var(--ob-paper-alt) 0%, var(--ob-paper) 100%);
+  border-bottom: 0;
 }
 
 .ob-city-hero__stage {
