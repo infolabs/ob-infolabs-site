@@ -304,20 +304,26 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
         data=block_registry.validate("rich_text", {"html": "<p>Репортаж о фестивале воздухоплавания.</p>"}),
     )
 
-    # Verify Belgorod skyline & emotional SVG medallion on article page
+    # Verify Belgorod 5-scene looped skyline & emotional SVG medallion on article page
     r_art = client.get("/gorod/1901.html", HTTP_HOST="ob.infolabs.ru")
     assert r_art.status_code == 200
     html_art = r_art.content.decode("utf-8")
-    assert "ob-skyline-svg" in html_art
+    assert 'data-ob-sky-mode="random-static"' in html_art
+    for scene_cls in ("ob-scene-vladimir", "ob-scene-shchepkin", "ob-scene-wheel", "ob-scene-rotonda", "ob-scene-diorama"):
+        assert scene_cls in html_art
     assert "ob-emo-svg--fun" in html_art
     assert "Мне повезёт!" in html_art
     assert "{#" not in html_art and "#}" not in html_art
 
-    # Verify Belgorod skyline & «Мне повезёт!» button on rubric page
+    # Verify continuous drift mode on homepage & random-static on rubric page
+    r_home_sky = client.get("/", HTTP_HOST="ob.infolabs.ru").content.decode("utf-8")
+    assert 'data-ob-sky-mode="drift"' in r_home_sky
+    assert "{#" not in r_home_sky and "#}" not in r_home_sky
+
     r_sec = client.get(sec.path, HTTP_HOST="ob.infolabs.ru")
     assert r_sec.status_code == 200
     html_sec = r_sec.content.decode("utf-8")
-    assert "ob-skyline-svg" in html_sec
+    assert 'data-ob-sky-mode="random-static"' in html_sec
     assert "/random/?section=" in html_sec
     assert "{#" not in html_sec and "#}" not in html_sec
 

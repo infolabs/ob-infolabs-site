@@ -931,6 +931,31 @@ html[data-ob-calm="1"] .ob-skyline-svg .ob-skyline__wheel {
   animation: none !important;
 }
 
+/* Seamless 3-Tile Looped Belgorod Skyline Ribbon */
+.ob-skyline-ribbon {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.ob-skyline-track {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  height: 100%;
+  width: max-content;
+  will-change: transform;
+}
+
+.ob-skyline-tile {
+  height: 100%;
+  width: auto;
+  aspect-ratio: 1800 / 208;
+  flex: 0 0 auto;
+  display: block;
+}
+
 /* Front-page Interactive «Белый город» Panorama Stage & Dedicated Micro-Rubric Shelf */
 .ob-city-hero {
   position: relative;
@@ -940,25 +965,22 @@ html[data-ob-calm="1"] .ob-skyline-svg .ob-skyline__wheel {
 }
 
 .ob-city-hero__stage {
-  height: 122px;
+  height: 124px;
   padding-top: 6px;
   display: flex;
   align-items: flex-end;
-  justify-content: center;
+  justify-content: flex-start;
   color: var(--ob-ink);
-  opacity: 0.36;
+  opacity: 0.4;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000000 5%, #000000 95%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000000 5%, #000000 95%, transparent 100%);
 }
-html[data-ob-theme="bw"] .ob-city-hero__stage { opacity: 0.55; }
-html[data-ob-theme="wb"] .ob-city-hero__stage { opacity: 0.45; }
-.ob-city-hero__stage .ob-skyline-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
+html[data-ob-theme="bw"] .ob-city-hero__stage { opacity: 0.6; }
+html[data-ob-theme="wb"] .ob-city-hero__stage { opacity: 0.48; }
 @media (max-width: 767.98px) {
   .ob-city-hero__stage {
-    height: 78px;
+    height: 82px;
   }
 }
 
@@ -1039,27 +1061,24 @@ html[data-ob-theme="wb"] .ob-city-hero__stage { opacity: 0.45; }
   position: absolute;
   right: 0;
   bottom: 0;
-  top: 0;
-  width: min(100%, 1080px);
+  top: 6px;
+  width: min(100%, 1200px);
+  max-height: 198px;
+  margin-top: auto;
   pointer-events: none;
   color: var(--ob-ink);
-  opacity: 0.145;
+  opacity: 0.24;
   display: flex;
   align-items: flex-end;
-  justify-content: flex-end;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.22) 26%, rgba(0, 0, 0, 0.92) 66%, #000000 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.22) 26%, rgba(0, 0, 0, 0.92) 66%, #000000 100%);
+  justify-content: flex-start;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.16) 20%, rgba(0, 0, 0, 0.94) 48%, #000000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.16) 20%, rgba(0, 0, 0, 0.94) 48%, #000000 100%);
 }
-html[data-ob-theme="bw"] .ob-page-header__skyline { opacity: 0.22; }
-html[data-ob-theme="wb"] .ob-page-header__skyline { opacity: 0.2; }
+html[data-ob-theme="bw"] .ob-page-header__skyline { opacity: 0.38; }
+html[data-ob-theme="wb"] .ob-page-header__skyline { opacity: 0.3; }
 html[data-ob-calm="1"] .ob-page-header__skyline,
 html[data-ob-calm="1"] .ob-city-hero__stage {
   display: none !important;
-}
-.ob-page-header__skyline .ob-skyline-svg {
-  width: 100%;
-  height: 100%;
-  max-height: 205px;
 }
 
 .ob-rubric-header-grid {

@@ -450,72 +450,139 @@
     return true;
   }
 
-  // 1. Floating «Небосвод Белогорья» hot-air balloons + subtle cursor parallax on [data-ob-sky-scene]
-  var skyScene = document.querySelector("[data-ob-sky-scene]");
-  if (skyScene) {
-    var balloons = Array.prototype.slice.call(skyScene.querySelectorAll("[data-sky-balloon]"));
-    var parallaxLayers = Array.prototype.slice.call(skyScene.querySelectorAll("[data-sky-depth]"));
-    var skyVisible = true;
-    var skyRaf = 0;
-    var targetMX = 0, targetMY = 0, curMX = 0, curMY = 0;
+  // 1. Seamless 360° Looped Belgorod Panorama Ribbon:
+  //    - Inner headers (data-ob-sky-mode="random-static"): picks a non-repeating random
+  //      Belgorod landmark (0: Vladimir, 1: Shchepkin Theatre, 2: Ferris Wheel,
+  //      3: Rotonda & Balloons, 4: Diorama & Chalk Hills) and centers it in the open header zone.
+  //    - Front page (data-ob-sky-mode="drift"): starts at a random phase and glides
+  //      seamlessly in a continuous circle (~4.5 px/s) + gentle balloon buoyancy.
+  var skyRibbons = Array.prototype.slice.call(document.querySelectorAll("[data-ob-sky-ribbon]"));
+  var SCENE_COUNT = 5;
 
-    skyScene.addEventListener("pointermove", function (ev) {
-      if (!canAnimate()) return;
-      var rect = skyScene.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      targetMX = ((ev.clientX - rect.left) / rect.width - 0.5) * 2;
-      targetMY = ((ev.clientY - rect.top) / rect.height - 0.5) * 2;
-    }, { passive: true });
+  function pickNonRepeatingScene() {
+    var prev = -1;
+    try {
+      var raw = window.sessionStorage ? window.sessionStorage.getItem("ob_sky_scene") : null;
+      if (raw !== null && !isNaN(parseInt(raw, 10))) prev = parseInt(raw, 10);
+    } catch (e) {}
+    var idx = Math.floor(Math.random() * SCENE_COUNT);
+    if (idx === prev) {
+      idx = (idx + 1 + Math.floor(Math.random() * (SCENE_COUNT - 1))) % SCENE_COUNT;
+    }
+    try {
+      if (window.sessionStorage) window.sessionStorage.setItem("ob_sky_scene", String(idx));
+    } catch (e) {}
+    return idx;
+  }
 
-    skyScene.addEventListener("pointerleave", function () {
-      targetMX = 0;
-      targetMY = 0;
-    }, { passive: true });
+  skyRibbons.forEach(function (ribbon) {
+    var track = ribbon.querySelector("[data-ob-sky-track]");
+    var firstTile = track ? track.querySelector(".ob-skyline-tile") : null;
+    if (!track || !firstTile) return;
 
-    function tickSky(ts) {
-      skyRaf = 0;
-      if (!skyVisible || !canAnimate()) return;
-      var t = ts * 0.001;
-      curMX += (targetMX - curMX) * 0.06;
-      curMY += (targetMY - curMY) * 0.06;
+    var mode = ribbon.getAttribute("data-ob-sky-mode") || "random-static";
+    var chosenScene = pickNonRepeatingScene();
+    var balloons = Array.prototype.slice.call(track.querySelectorAll("[data-sky-balloon]"));
 
-      for (var i = 0; i < balloons.length; i++) {
-        var b = balloons[i];
-        var idx = i + 1;
-        var depth = parseFloat(b.getAttribute("data-sky-depth") || "0.7");
-        var driftX = Math.sin(t * (0.28 / idx) + idx * 1.7) * (13 * depth) + curMX * (10 * depth);
-        var driftY = Math.cos(t * (0.44 / idx) + idx * 0.9) * (5.2 * depth) + curMY * (4.5 * depth);
-        b.style.transform = "translate3d(" + driftX.toFixed(2) + "px, " + driftY.toFixed(2) + "px, 0)";
+    function measureTileWidth() {
+      var w = firstTile.getBoundingClientRect().width;
+      if (!w) {
+        var h = ribbon.getBoundingClientRect().height || 140;
+        w = h * (1800 / 208);
       }
-
-      for (var j = 0; j < parallaxLayers.length; j++) {
-        var layer = parallaxLayers[j];
-        if (layer.hasAttribute("data-sky-balloon")) continue;
-        var d = parseFloat(layer.getAttribute("data-sky-depth") || "0.3");
-        var lx = curMX * (8 * d);
-        var ly = curMY * (3 * d);
-        layer.style.transform = "translate3d(" + lx.toFixed(2) + "px, " + ly.toFixed(2) + "px, 0)";
-      }
-
-      skyRaf = window.requestAnimationFrame(tickSky);
+      return w;
     }
 
-    function startSky() {
-      if (!skyRaf && skyVisible && canAnimate()) {
-        skyRaf = window.requestAnimationFrame(tickSky);
+    if (mode === "random-static") {
+      function applyStaticSceneOffset() {
+        var tileW = measureTileWidth();
+        var vpW = ribbon.getBoundingClientRect().width || window.innerWidth;
+        var header = ribbon.closest(".ob-page-header");
+        var hasSplitMedia = Boolean(header && header.querySelector(".ob-split-hero--with-media"));
+        // Place chosen landmark center in the unobstructed right zone (or between headline and split cover card)
+        var focalX = hasSplitMedia && window.innerWidth >= 992
+          ? Math.max(vpW * 0.44, vpW - 520)
+          : vpW - Math.min(275, vpW * 0.26);
+        var sceneRatio = (chosenScene + 0.5) / SCENE_COUNT;
+        var rawOffset = (tileW + sceneRatio * tileW) - focalX;
+        var wrapped = ((rawOffset % tileW) + tileW) % tileW;
+        track.style.transform = "translate3d(" + (-wrapped).toFixed(1) + "px, 0, 0)";
+      }
+
+      applyStaticSceneOffset();
+      window.addEventListener("resize", applyStaticSceneOffset, { passive: true });
+      return;
+    }
+
+    // Continuous circular glide on the homepage («Белый город»)
+    var tileWidth = measureTileWidth();
+    var phasePx = Math.random() * tileWidth;
+    var visible = true;
+    var rafId = 0;
+    var lastTs = 0;
+    var targetMX = 0, curMX = 0;
+    var hostScene = ribbon.closest("[data-ob-sky-scene]") || ribbon;
+
+    hostScene.addEventListener("pointermove", function (ev) {
+      if (!canAnimate()) return;
+      var rect = hostScene.getBoundingClientRect();
+      if (!rect.width) return;
+      targetMX = ((ev.clientX - rect.left) / rect.width - 0.5) * 2;
+    }, { passive: true });
+
+    hostScene.addEventListener("pointerleave", function () {
+      targetMX = 0;
+    }, { passive: true });
+
+    window.addEventListener("resize", function () {
+      tileWidth = measureTileWidth();
+    }, { passive: true });
+
+    // Position immediately at random phase even before animation starts
+    track.style.transform = "translate3d(" + (-phasePx).toFixed(1) + "px, 0, 0)";
+
+    function tickDrift(ts) {
+      rafId = 0;
+      if (!visible || !canAnimate()) {
+        lastTs = 0;
+        return;
+      }
+      var dt = lastTs ? Math.min(0.1, (ts - lastTs) * 0.001) : 0.016;
+      lastTs = ts;
+      if (!tileWidth) tileWidth = measureTileWidth();
+
+      curMX += (targetMX - curMX) * 0.05;
+      phasePx = (phasePx + dt * (4.6 + curMX * 1.8) + tileWidth) % tileWidth;
+      track.style.transform = "translate3d(" + (-phasePx).toFixed(2) + "px, 0, 0)";
+
+      var t = ts * 0.001;
+      for (var i = 0; i < balloons.length; i++) {
+        var b = balloons[i];
+        var kind = (i % 2) + 1;
+        var dy = Math.cos(t * (0.45 / kind) + kind) * 4.2;
+        var dx = Math.sin(t * (0.3 / kind) + kind) * 5.5;
+        b.style.transform = "translate3d(" + dx.toFixed(2) + "px, " + dy.toFixed(2) + "px, 0)";
+      }
+
+      rafId = window.requestAnimationFrame(tickDrift);
+    }
+
+    function startDrift() {
+      if (!rafId && visible && canAnimate()) {
+        rafId = window.requestAnimationFrame(tickDrift);
       }
     }
 
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (entries) {
-        skyVisible = Boolean(entries[0] && entries[0].isIntersecting);
-        if (skyVisible) startSky();
-      }, { threshold: 0.05 }).observe(skyScene);
+        visible = Boolean(entries[0] && entries[0].isIntersecting);
+        if (visible) startDrift();
+      }, { threshold: 0.05 }).observe(ribbon);
     }
 
-    document.addEventListener("visibilitychange", startSky);
-    startSky();
-  }
+    document.addEventListener("visibilitychange", startDrift);
+    startDrift();
+  });
 
   // 2. Delicate cursor-glance & rare soft blink for «об» mascot pupils (header brand & article medallion)
   var activeMascots = Array.prototype.slice.call(
