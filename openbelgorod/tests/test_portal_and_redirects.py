@@ -220,10 +220,9 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
         assert "1 материал" in h_html
         assert "/gorod/1521.html" in h_html
         assert "ob-archive-rubrics" in h_html
-        assert "ob-footer-pitch" in h_html
-        assert "ob-city-pitch" not in h_html
-        assert h_html.count("https://vk.com/open_bel") == 1
-        assert h_html.count("https://t.me/open_bel") == 1
+        assert "ob-footer-banner" in h_html
+        assert h_html.split("<body", 1)[1].count("https://vk.com/open_bel") == 1
+        assert h_html.split("<body", 1)[1].count("https://t.me/open_bel") == 1
 
     # Robots.txt disallows indexing on demo stand
     r_rob = client.get("/robots.txt", HTTP_HOST="ob.infolabs.ru")
@@ -241,6 +240,7 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
     assert r_art.status_code == 200
     body_art = r_art.content.decode("utf-8")
     assert "Текст большого городского репортажа" in body_art
+    assert "ob-footer-banner" not in body_art
     assert "geo-capsule" not in body_art
     assert "мин чтения" in body_art
 
@@ -373,10 +373,10 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     assert "Мне повезёт!" in html_art
     assert "{#" not in html_art and "#}" not in html_art
 
-    # Verify homepage omits panorama & «Мне повезёт!» while keeping global footer pitch
+    # Verify homepage omits panorama & «Мне повезёт!» while rendering footer_top pitch only on homepage
     r_home_sky = client.get("/", HTTP_HOST="ob.infolabs.ru").content.decode("utf-8")
     assert "data-ob-sky-ribbon" not in r_home_sky
-    assert "ob-footer-pitch" in r_home_sky
+    assert "ob-footer-banner" in r_home_sky
     assert "Мне повезёт!" not in r_home_sky
     assert "{#" not in r_home_sky and "#}" not in r_home_sky
 

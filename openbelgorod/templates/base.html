@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="{% static 'openbelgorod/fonts/fonts.css' %}?v=1">
 <link rel="stylesheet" href="{% static 'lib/font-awesome/css/font-awesome.min.css' %}">
 <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}">
-<link rel="stylesheet" href="{% static 'openbelgorod/ob-editorial.css' %}?v=18">
+<link rel="stylesheet" href="{% static 'openbelgorod/ob-editorial.css' %}?v=19">
 {% endblock %}
 
 {% block header %}
@@ -186,6 +186,7 @@
 
 {% block footer %}
 <footer class="ob-footer">
+  {% block footer_top %}{% endblock %}
   <div class="container">
     <div class="row g-4">
       <div class="col-lg-4">
@@ -200,20 +201,6 @@
         <p class="small mb-0" style="opacity:0.65;">
           Возрастная категория информационной продукции: {{ ob_age_badge }}
         </p>
-        <div class="ob-footer-pitch">
-          <p class="ob-footer-pitch__text">
-            Знаете важную городскую историю или героя для рубрики «Земляк дня»?
-          </p>
-          <div class="ob-footer-pitch__actions">
-            <a class="ob-footer-pitch__cta" href="/contacts/">Предложить тему →</a>
-            {% for soc_url, soc_title, soc_icon in ob_social_links %}
-            <a class="ob-footer-social" href="{{ soc_url }}" target="_blank" rel="noopener noreferrer">
-              <i class="fa {{ soc_icon }}" aria-hidden="true"></i>
-              <span>{{ soc_title }}</span>
-            </a>
-            {% endfor %}
-          </div>
-        </div>
       </div>
 
       <div class="col-6 col-md-4 col-lg-3">
@@ -246,7 +233,10 @@
           <li><a href="/avtory/">Авторы</a></li>
           <li><a href="/contacts/">Контакты</a></li>
           <li><a href="/personal-data/">Персональные данные</a></li>
-          <li><a href="/pravila-ispolzovaniya/">Правила использования</a></li>
+          {% for soc_url, soc_title, soc_icon in ob_social_links %}
+          <li><a href="{{ soc_url }}" target="_blank" rel="noopener"><i class="fa {{ soc_icon }} me-1"
+                aria-hidden="true"></i>{{ soc_title }}</a></li>
+          {% endfor %}
         </ul>
       </div>
     </div>

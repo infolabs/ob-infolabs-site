@@ -3875,75 +3875,87 @@ html[data-ob-theme="blue"] .ob-opinion-card {
   color: var(--ob-accent);
 }
 
-/* 8.5 Footer Editorial Pitch & Single Social Links Bar */
-.ob-footer-pitch {
-  margin-top: 1.05rem;
-  padding: 0.9rem 1rem;
-  max-width: 356px;
+/* 8.5 Homepage-Only Top Footer Editorial Pitch ({% block footer_top %}) */
+.ob-footer__top {
+  margin-bottom: 2.25rem;
+  padding-bottom: 2.15rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+html[data-ob-theme="bw"] .ob-footer__top {
+  border-bottom-color: #000000;
+}
+.ob-footer-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  padding: 1.35rem 1.65rem;
   border-radius: var(--ob-radius);
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.13);
 }
-.ob-footer-pitch__text {
-  font-size: 0.83rem;
-  line-height: 1.45;
+.ob-footer-banner__copy {
+  flex: 1 1 440px;
+  min-width: 0;
+}
+.ob-footer-banner__kicker {
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #7BD4F0;
+  margin-bottom: 0.28rem;
+}
+.ob-footer-banner__title {
+  font-family: var(--ob-font-serif);
+  font-size: clamp(1.22rem, 2vw, 1.52rem);
+  font-weight: 700;
+  line-height: 1.24;
+  color: #FFFFFF;
+  margin: 0 0 0.35rem;
+}
+.ob-footer-banner__text {
+  font-size: 0.9rem;
+  line-height: 1.48;
   color: var(--ob-footer-ink);
-  opacity: 0.9;
-  margin: 0 0 0.7rem;
+  opacity: 0.84;
+  margin: 0;
 }
-.ob-footer-pitch__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.42rem;
+.ob-footer-banner__action {
+  flex-shrink: 0;
 }
-.ob-footer-pitch__cta {
+.ob-footer-banner__btn {
   display: inline-flex;
   align-items: center;
-  padding: 0.34rem 0.82rem;
+  padding: 0.62rem 1.28rem;
   border-radius: 999px;
   background: var(--ob-eyes);
   color: #FFFFFF !important;
-  font-size: 0.79rem;
+  font-size: 0.88rem;
   font-weight: 700;
+  white-space: nowrap;
   text-decoration: none !important;
-  transition: background-color 0.18s ease, opacity 0.18s ease;
+  transition: background-color 0.18s ease, transform 0.18s ease;
 }
-.ob-footer-pitch__cta:hover {
+.ob-footer-banner__btn:hover {
   background: #3DA7DA;
   color: #FFFFFF !important;
+  transform: translateY(-1px);
 }
-.ob-footer-social {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.34rem;
-  padding: 0.32rem 0.68rem;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: var(--ob-footer-ink) !important;
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-decoration: none !important;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
-}
-.ob-footer-social:hover {
-  border-color: #7BD4F0;
-  background: rgba(123, 212, 240, 0.14);
-  color: #FFFFFF !important;
-}
-html[data-ob-theme="bw"] .ob-footer-pitch {
+html[data-ob-theme="bw"] .ob-footer-banner {
   background: transparent;
-  border: 1px solid #000000;
+  border: 2px solid #000000;
 }
-html[data-ob-theme="bw"] .ob-footer-pitch__cta {
+html[data-ob-theme="bw"] .ob-footer-banner__kicker,
+html[data-ob-theme="bw"] .ob-footer-banner__title,
+html[data-ob-theme="bw"] .ob-footer-banner__text {
+  color: #000000;
+  opacity: 1;
+}
+html[data-ob-theme="bw"] .ob-footer-banner__btn {
   background: #000000;
   color: #FFFFFF !important;
-}
-html[data-ob-theme="bw"] .ob-footer-social {
-  background: transparent;
-  border: 1px solid #000000;
-  color: #000000 !important;
 }
 
 /* 8.6 Distinct Article Layout Skins: Fast News (news.html) vs Magazine Longread (longread.html) */
