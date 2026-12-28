@@ -163,6 +163,17 @@ class Person(PersonMixin, Entity):
             if anon_term is not None:
                 self.terms.add(anon_term.pk)
 
+    def get_summary_extra(self, context=None):
+        data = super().get_summary_extra(context=context)
+        if self.pk and not data.get("competencies"):
+            try:
+                from openbelgorod.templatetags.ob_tags import ob_author_rubrics
+
+                data["competencies"] = [r["label"] for r in ob_author_rubrics(self, limit=5) if r.get("label")]
+            except Exception:
+                pass
+        return data
+
 
 class LayoutTemplate(LayoutTemplateMixin, Entity):
     objects = EntityManager()

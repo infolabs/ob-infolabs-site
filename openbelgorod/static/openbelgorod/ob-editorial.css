@@ -3539,6 +3539,57 @@ html[data-ob-theme="wb"] .ex-data-mart-container ul.pagination>li.active>span {
   color: var(--ob-accent) !important;
 }
 
+.ex-data-mart-container .ex-person-tags {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 5px !important;
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 10px 0 4px !important;
+  width: 100% !important;
+}
+
+.ex-data-mart-container .entities.ex-tiles .ex-person-tags {
+  justify-content: center !important;
+}
+
+.ex-data-mart-container .entities.list-items .ex-person-tags--list {
+  justify-content: flex-start !important;
+  margin: 8px 0 6px !important;
+}
+
+.ex-data-mart-container .ex-person-tag {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 2px 8px !important;
+  margin: 0 !important;
+  list-style: none !important;
+  border-radius: var(--ob-radius-sm) !important;
+  background: var(--ob-paper) !important;
+  border: 1px solid var(--ob-rule) !important;
+  color: var(--ob-navy) !important;
+  font-family: var(--ob-font-ui) !important;
+  font-size: 0.73rem !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  white-space: nowrap !important;
+  transition: border-color 0.16s ease, background-color 0.16s ease !important;
+}
+
+.ex-data-mart-container .ex-catalog-item:hover .ex-person-tag:not(.ex-person-tag--more),
+.ex-data-mart-container .list-item:hover .ex-person-tag:not(.ex-person-tag--more) {
+  border-color: var(--ob-eyes) !important;
+  background: var(--ob-eyes-soft) !important;
+}
+
+.ex-data-mart-container .ex-person-tag--more {
+  font-weight: 700 !important;
+  color: var(--ob-muted) !important;
+  background: var(--ob-paper-alt) !important;
+  cursor: help;
+}
+
 /* DataMart Editorial List View (.entities.list-items — side-by-side thumbnail & zero-shift EDW overlay hover) */
 .ex-data-mart-container .entities.list-items {
   list-style: none !important;
