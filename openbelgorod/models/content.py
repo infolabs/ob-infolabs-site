@@ -61,6 +61,56 @@ class Publication(PublicationMixin, Entity):
         elif origin is not None and origin.status != "published" and self.status == "published":
             self.active = True
 
+    def get_summary_extra(self, context=None):
+        data = super().get_summary_extra(context=context)
+        if self.pk and hasattr(self, "terms"):
+            try:
+                primary_rubrics: list[str] = []
+                genre_rubrics: list[str] = []
+                origin_rubrics: list[str] = []
+                seen: set[str] = set()
+                for t in self.terms.all():
+                    if not getattr(t, "active", True) or getattr(t, "parent_id", None) is None:
+                        continue
+                    t_path = str(getattr(t, "path", "") or "")
+                    if t_path.startswith((
+                        "entity/",
+                        "added-year",
+                        "added-month",
+                        "added-day",
+                        "person-",
+                        "view-layout/",
+                        "content-shape/",
+                        "publication-rel/",
+                        "gradient/",
+                        "publication-genre/bannery",
+                    )):
+                        continue
+                    if t_path in (
+                        "emocionalnaya-okraska/default",
+                        "publication-genre/instagram",
+                        "publication-genre/custom-logo",
+                    ):
+                        continue
+                    vc_tokens = set(str(getattr(t, "view_class", "") or "").split())
+                    if vc_tokens & {"hidden", "hide-in-tags"}:
+                        continue
+                    t_name = str(getattr(t, "name", "") or "").strip()
+                    if not t_name or t_name in seen:
+                        continue
+                    seen.add(t_name)
+                    if t_path.startswith("publication-origin/"):
+                        if not t_path.endswith("/own"):
+                            origin_rubrics.append(t_name)
+                    elif t_path.startswith("publication-genre/"):
+                        genre_rubrics.append(t_name)
+                    else:
+                        primary_rubrics.append(t_name)
+                data["rubrics"] = (primary_rubrics + genre_rubrics + origin_rubrics)[:3]
+            except Exception:
+                pass
+        return data
+
 
 class Person(PersonMixin, Entity):
     ORDERING_MODES = (
@@ -112,12 +162,6 @@ class Person(PersonMixin, Entity):
                 self.terms.remove(*stale_anon)
             if anon_term is not None:
                 self.terms.add(anon_term.pk)
-
-        if self.is_published and not self.is_anonymous and not self.is_service_agent:
-            for root_path in ("publication-genre", "publication-subject"):
-                root_term = TermModel.objects.filter(path=root_path).first()
-                if root_term is not None and not self.terms.filter(path__startswith=root_path).exists():
-                    self.terms.add(root_term.pk)
 
 
 class LayoutTemplate(LayoutTemplateMixin, Entity):

@@ -2395,6 +2395,14 @@ a.mk-cv-tag--link:focus-visible .mk-cv-tag__count {
   color: rgba(255, 255, 255, 0.78);
 }
 
+.ex-tag[data-view-class~="hide-in-tags"],
+.ex-tag[data-view-class~="hidden"],
+.ex-tag[data-view-class~="emotion-default"],
+.ex-wrap-ribbon[data-view-class~="hide-in-ribbon"],
+.ex-wrap-ribbon[data-view-class~="emotion-default"] {
+  display: none !important;
+}
+
 /* ==========================================================================
    5. django-edw React DataMart Catalog & SSR Snapshot Styling
    ========================================================================== */

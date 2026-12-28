@@ -633,8 +633,12 @@ class Command(BaseCommand):
                     ],
                 )
         TermModel.objects.rebuild()
-        # Technical entity-wrapper & visual mood/gradient roots must not emit public ATTR_MARK badges
-        TermModel.objects.filter(slug__in=("person_wrapper", "emocionalnaya-okraska", "gradient")).update(attributes=0)
+        # Technical entity-wrapper & visual gradient roots must not emit public ATTR_MARK badges;
+        # fallback 'Стандартная' emotion must stay hidden in list/hover tags and ribbons.
+        TermModel.objects.filter(slug__in=("person_wrapper", "gradient")).update(attributes=0)
+        TermModel.objects.filter(path="emocionalnaya-okraska/default").update(
+            view_class="emotion-default hide-in-tags hide-in-ribbon hide-in-baloon hide-in-characteristics hidden"
+        )
         _reset_pg_sequences(min_entity_seq=5000)
 
         ent_root, _ = TermModel.objects.get_or_create(

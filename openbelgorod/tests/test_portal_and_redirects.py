@@ -333,7 +333,20 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
         canonical_hosts=["ob.infolabs.ru"],
         allow_search_bots=False,
     )
-    emo_root = Term.objects.create(slug="emocionalnaya-okraska", name="Эмоция", semantic_rule=Term.XOR_RULE)
+    emo_root = Term.objects.create(
+        slug="emocionalnaya-okraska",
+        name="Эмоция",
+        semantic_rule=Term.XOR_RULE,
+        attributes=Term.attributes.is_mark,
+        view_class="hide-in-ribbon",
+    )
+    emo_def = Term.objects.create(
+        slug="default",
+        parent=emo_root,
+        name="Стандартная",
+        semantic_rule=Term.OR_RULE,
+        view_class="emotion-default hide-in-tags hide-in-ribbon hide-in-baloon hide-in-characteristics hidden",
+    )
     emo_fun = Term.objects.create(slug="fun", parent=emo_root, name="Веселый", semantic_rule=Term.OR_RULE)
     grad_root = Term.objects.create(slug="gradient", name="Градиент", semantic_rule=Term.XOR_RULE)
     grad_orange = Term.objects.create(slug="gradient-2", parent=grad_root, name="2 Оранжевый", semantic_rule=Term.OR_RULE)
@@ -367,6 +380,13 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
         section_path="/gorod/",
     )
     pub.terms.add(emo_fun, grad_orange)
+    assert "Веселый" in pub.get_summary_extra()["rubrics"]
+    assert "2 Оранжевый" not in pub.get_summary_extra()["rubrics"]
+    pub.terms.remove(emo_fun)
+    pub.terms.add(emo_def)
+    assert "Стандартная" not in pub.get_summary_extra()["rubrics"]
+    pub.terms.remove(emo_def)
+    pub.terms.add(emo_fun)
     ContentBlock.objects.create(
         entity=pub,
         position=0,
