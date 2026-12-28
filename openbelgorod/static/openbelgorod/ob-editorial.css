@@ -955,7 +955,7 @@ html[data-ob-calm="1"] .ob-skyline-svg .ob-skyline__wheel {
 .ob-skyline-tile {
   height: 100%;
   width: auto;
-  aspect-ratio: 1800 / 208;
+  aspect-ratio: 3280 / 208;
   flex: 0 0 auto;
   display: block;
 }

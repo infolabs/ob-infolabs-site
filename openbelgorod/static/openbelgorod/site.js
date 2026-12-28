@@ -450,14 +450,11 @@
     return true;
   }
 
-  // 1. Seamless 360° Looped Belgorod Panorama Ribbon:
-  //    - Inner headers (data-ob-sky-mode="random-static"): picks a non-repeating random
-  //      Belgorod landmark (0: Vladimir, 1: Shchepkin Theatre, 2: Ferris Wheel,
-  //      3: Rotonda & Balloons, 4: Diorama & Chalk Hills) and centers it in the open header zone.
-  //    - Front page (data-ob-sky-mode="drift"): starts at a random phase and glides
-  //      seamlessly in a continuous circle (~4.5 px/s) + gentle balloon buoyancy.
+  // 1. Seamless 360° Looped Belgorod Panorama Ribbon (8 landmarks, 3280x208 per tile):
+  //    0: Vladimir, 1: Shchepkin Theatre, 2: Prokhorovka Bell Tower, 3: Ferris Wheel,
+  //    4: Art Museum, 5: Rotonda & Balloons, 6: Vezyolka & BelSU, 7: Diorama & Chalk Hills.
   var skyRibbons = Array.prototype.slice.call(document.querySelectorAll("[data-ob-sky-ribbon]"));
-  var SCENE_COUNT = 5;
+  var SCENE_COUNT = 8;
 
   function pickNonRepeatingScene() {
     var prev = -1;
@@ -488,7 +485,7 @@
       var w = firstTile.getBoundingClientRect().width;
       if (!w) {
         var h = ribbon.getBoundingClientRect().height || 140;
-        w = h * (1800 / 208);
+        w = h * (3280 / 208);
       }
       return w;
     }

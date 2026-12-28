@@ -365,7 +365,16 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     assert r_art.status_code == 200
     html_art = r_art.content.decode("utf-8")
     assert 'data-ob-sky-mode="random-static"' in html_art
-    for scene_cls in ("ob-scene-vladimir", "ob-scene-shchepkin", "ob-scene-wheel", "ob-scene-rotonda", "ob-scene-diorama"):
+    for scene_cls in (
+        "ob-scene-vladimir",
+        "ob-scene-shchepkin",
+        "ob-scene-zvonnitsa",
+        "ob-scene-wheel",
+        "ob-scene-artmuseum",
+        "ob-scene-rotonda",
+        "ob-scene-belgu",
+        "ob-scene-diorama",
+    ):
         assert scene_cls in html_art
     assert "ob-emo-svg--fun" in html_art
     assert "ob-emo-standalone__label" not in html_art
