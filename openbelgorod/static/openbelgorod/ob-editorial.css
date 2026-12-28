@@ -147,8 +147,14 @@ html[data-ob-calm="1"] .ob-special-card__media,
 html[data-ob-calm="1"] .ob-related-mini__thumb,
 html[data-ob-calm="1"] .ex-wrap-thumbnail,
 html[data-ob-calm="1"] .blk-figure,
-html[data-ob-calm="1"] .edw-gallery__backdrop {
+html[data-ob-calm="1"] .blk-gallery,
+html[data-ob-calm="1"] .edw-gallery__backdrop,
+html[data-ob-calm="1"] .ob-pre-footer-skyline {
   display: none !important;
+}
+
+html[data-ob-calm="1"] .ob-lead-card {
+  grid-template-columns: minmax(0, 1fr) !important;
 }
 
 img,
@@ -5532,4 +5538,18 @@ html[data-ob-theme="bw"] .ob-longread-header .ob-byline-pill {
   .ob-archive-pill--all {
     margin-left: 0;
   }
+}
+
+/* DataMarts in Text-Only Mode ("Без иллюстраций") — Collapse Tile & List Media Stages + Floating Photo Ribbons */
+html[data-ob-calm="1"] .ex-data-mart-container .entities.ex-tiles .ex-media-stage,
+html[data-ob-calm="1"] .ex-data-mart-container .entities.ex-tiles .ex-ribbons,
+html[data-ob-calm="1"] .ex-data-mart-container .entities.list-items .wrap-list-item__image,
+html[data-ob-calm="1"] .ex-data-mart-container .entities.list-items .ex-ribbons,
+html[data-ob-calm="1"] .ex-data-mart-container .ex-wrap-thumbnail,
+html[data-ob-calm="1"] .ex-data-mart-container .ex-media {
+  display: none !important;
+}
+
+html[data-ob-calm="1"] .ex-data-mart-container .entities.ex-tiles .ex-wrap-title {
+  padding: 0.95rem 0.85rem 0.85rem !important;
 }

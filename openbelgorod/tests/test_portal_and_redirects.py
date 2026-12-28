@@ -289,6 +289,8 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
     assert ".ex-data-mart-container .ex-person-tags {" in css_text
     a11y_hero_block = css_text.split('html[data-ob-theme="blue"] .ob-city-hero {', 1)[1].split("}", 1)[0]
     assert "border-bottom: 0;" in a11y_hero_block
+    assert 'html[data-ob-calm="1"] .ex-data-mart-container .entities.list-items .wrap-list-item__image,' in css_text
+    assert 'html[data-ob-calm="1"] .ex-data-mart-container .entities.ex-tiles .ex-media-stage,' in css_text
     mono_block = css_text.split("\n.ob-person-monogram {", 1)[1].split("}", 1)[0]
     assert "min-height: 0;" in mono_block
     assert "line-height: 1;" in mono_block
