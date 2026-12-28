@@ -37,7 +37,7 @@
           {% ob_rubric_info fp.lead as lead_rub %}
           {% ob_cover_file fp.lead as lead_img %}
           {% ob_pub_mood fp.lead as lead_mood %}
-          <article class="ob-lead-card{% if lead_mood.gradient %} ob-card--{{ lead_mood.gradient }}{% endif %} mb-4">
+          <article class="ob-lead-card{% if lead_mood.gradient %} ob-card--{{ lead_mood.gradient }}{% endif %} mb-4" data-ob-tilt="1.6">
             <a class="ob-lead-card__media" href="{{ fp.lead.get_detail_url }}">
               {% if lead_img %}
                 {% thumbnail lead_img "960x540" crop="center" upscale="True" as th %}
@@ -79,7 +79,7 @@
               {% ob_cover_file item as c_img %}
               {% ob_pub_mood item as c_mood %}
               <div class="col-md-6">
-                <article class="ob-card{% if c_mood.gradient %} ob-card--{{ c_mood.gradient }}{% endif %}">
+                <article class="ob-card ob-sublead-card{% if c_mood.gradient %} ob-card--{{ c_mood.gradient }}{% endif %}" data-ob-tilt="3.2">
                   <a class="ob-card__media" href="{{ item.get_detail_url }}">
                     {% if c_img %}
                       {% thumbnail c_img "640x400" crop="center" upscale="True" as th %}

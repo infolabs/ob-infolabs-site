@@ -219,6 +219,8 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
     assert "edw-publisher" in body_home
     for h_html in (body_home, body_home_cached):
         assert "ob-columnist-card" in h_html
+        assert 'data-ob-tilt="1.6"' in h_html
+        assert 'data-ob-tilt="3.2"' in h_html
         assert "1 материал" in h_html
         assert "/gorod/1521.html" in h_html
         assert "Свежая публикация" not in h_html
@@ -287,10 +289,11 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
     assert "min-height: 0;" in mono_block
     assert "line-height: 1;" in mono_block
     assert "rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))" in css_text
-    assert "object-position: var(--lead-ox, 50%) var(--lead-oy, 22%);" in css_text
+    assert "rotateX(var(--card-rx, 0deg)) rotateY(var(--card-ry, 0deg))" in css_text
     js_text = (Path(__file__).resolve().parents[1] / "static" / "openbelgorod" / "site.js").read_text("utf-8")
     assert "MAX_VIGNETTE_TILT" in js_text
-    assert "tickLeadPan" in js_text
+    assert "is-card-tilting" in js_text
+    assert "tickLeadPan" not in js_text
 
     r_red = client.get("/extra/gorod/", HTTP_HOST="ob.infolabs.ru")
     assert r_red.status_code == 301
