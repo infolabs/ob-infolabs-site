@@ -704,11 +704,21 @@ class Command(BaseCommand):
                 )
         DataMartModel.objects.rebuild()
         valid_dm_ids = set(DataMartModel.objects.values_list("id", flat=True))
+        person_dm_ids = {
+            int(dm["id"])
+            for dm in legacy_dms
+            if bool(person_type_tids & set(dm_terms_map.get(int(dm["id"]), []))) or dm["slug"] == "avtory"
+        }
+        genre_branch_tids = set(
+            TermModel.objects.filter(path__startswith="publication-genre").values_list("id", flat=True)
+        )
         dm_terms_tbl = DataMartModel.materialized.terms.through._meta.db_table
         with connection.cursor() as pg:
             for dmid, tids in dm_terms_map.items():
                 if dmid in valid_dm_ids:
                     for tid in sorted(set(tids)):
+                        if dmid in person_dm_ids and tid in genre_branch_tids:
+                            continue
                         pg.execute(
                             f'INSERT INTO "{dm_terms_tbl}" (datamart_id, term_id) VALUES (%s, %s) ON CONFLICT DO NOTHING',
                             [dmid, tid],
@@ -1115,6 +1125,26 @@ class Command(BaseCommand):
             if fe in valid_entity_ids and te in valid_entity_ids and tid in valid_term_ids and (fe, te, tid) not in rel_seen:
                 EntityRelationModel.objects.create(from_entity_id=fe, to_entity_id=te, term_id=tid)
                 rel_seen.add((fe, te, tid))
+
+        # Attach each author's real published thematic rubrics (publication-subject/*, level >= 1)
+        # so the «Тематика» sidebar filter on /avtory/ filters authors by rubric.
+        from edw_publisher import related as pub_related
+
+        for person_obj in Person.objects.filter(is_published=True, is_anonymous=False, active=True):
+            authored_ids = [p.pk for p in pub_related.person_related_publications(person_obj, blocks=[], limit=500)]
+            if authored_ids:
+                subj_tids = list(
+                    TermModel.objects.filter(
+                        entities__id__in=authored_ids,
+                        path__startswith="publication-subject/",
+                        level__gte=1,
+                        active=True,
+                    )
+                    .values_list("id", flat=True)
+                    .distinct()
+                )
+                if subj_tids:
+                    person_obj.terms.add(*subj_tids)
 
         char_count = 0
         for r in tables.get("alder_additionalentitycharacteristicormark", []):

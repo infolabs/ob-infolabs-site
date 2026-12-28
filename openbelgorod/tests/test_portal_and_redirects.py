@@ -1,6 +1,8 @@
 """Integration tests for «Открытый Белгород» (ob.infolabs.ru) portal, redirects, DataMart orderings, and ETL helpers."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 from django.utils import timezone
 
@@ -279,6 +281,11 @@ def test_portal_pages_publications_authors_a11y_and_noindex(client):
     assert 'href="/gorod/"' in au_html
     for bad_tag in (">Категория<", ">Тематика<", ">Персона<"):
         assert bad_tag not in au_html
+
+    css_text = (Path(__file__).resolve().parents[1] / "static" / "openbelgorod" / "ob-editorial.css").read_text("utf-8")
+    mono_block = css_text.split(".ob-person-monogram {", 1)[1].split("}", 1)[0]
+    assert "min-height: 0;" in mono_block
+    assert "line-height: 1;" in mono_block
 
     r_red = client.get("/extra/gorod/", HTTP_HOST="ob.infolabs.ru")
     assert r_red.status_code == 301

@@ -905,6 +905,7 @@ html[data-ob-theme="wb"] .ob-icon-btn.is-active {
   justify-content: center;
   font-weight: 700;
   font-size: 1rem;
+  line-height: 1;
 }
 .ob-author-chip__name {
   font-weight: 700;
@@ -1577,6 +1578,9 @@ html[data-ob-calm="1"] .ob-hero-vignette {
   font-family: var(--ob-font-serif);
   font-size: 2.15rem;
   font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-indent: 0.02em;
   flex-shrink: 0;
 }
 .ob-author-hero__body {
@@ -3290,17 +3294,25 @@ html[data-ob-theme="wb"] .ex-data-mart-container ul.pagination > li.active > spa
 }
 
 .ob-person-monogram {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  min-height: 180px;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--ob-navy);
   color: #FFFFFF;
   font-family: var(--ob-font-serif);
-  font-size: 2.4rem;
+  font-size: 2.05rem;
   font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-indent: 0.02em;
+}
+.ex-data-mart-container .entities.list-items .wrap-list-item--person .ob-person-monogram {
+  font-size: 1.45rem;
 }
 
 .ob-ext-badge {
@@ -4241,6 +4253,7 @@ html[data-ob-theme="blue"] .ob-opinion-card {
   justify-content: center;
   font-weight: 700;
   font-size: 1rem;
+  line-height: 1;
 }
 .ob-columnist-card__who {
   min-width: 0;
