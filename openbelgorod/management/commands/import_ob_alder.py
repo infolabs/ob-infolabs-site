@@ -1658,10 +1658,27 @@ class Command(BaseCommand):
             routed_counts[chosen] += 1
 
         # 12. SiteSettings & SyndicationFeeds
+        wm_filer_img = None
+        wm_static_p = base_dir / "openbelgorod" / "static" / "openbelgorod" / "brand" / "og-watermark-white.png"
+        if wm_static_p.is_file():
+            from django.core.files.base import ContentFile
+            from filer.models import Folder as FilerFolder, Image as FilerImage
+
+            brand_folder, _ = FilerFolder.objects.get_or_create(name="Брендинг и Open Graph")
+            wm_filer_img = FilerImage.objects.create(
+                folder=brand_folder,
+                original_filename="og-watermark-white.png",
+                name="Водяной знак логотипа «Открытый Белгород» (OG)",
+                file=ContentFile(wm_static_p.read_bytes(), name="og-watermark-white.png"),
+            )
+
         SiteSettings.objects.create(
             site_name=site_name,
             site_url=site_url,
             canonical_hosts=[site_domain],
+            og_style="photo_overlay",
+            og_page_cards_enabled=True,
+            og_watermark=wm_filer_img,
             organization_json={
                 "@type": "NewsMediaOrganization",
                 "name": "Сетевое издание «Открытый Белгород»",
@@ -1703,6 +1720,7 @@ class Command(BaseCommand):
         from django.core.management import call_command
 
         call_command("restructure_publication_media")
+        call_command("generate_og_covers")
 
         return {
             "filer_folders": len(folders),

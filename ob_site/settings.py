@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -169,7 +170,11 @@ STATIC_URL = "/static/"
 STATIC_ROOT = Path(os.environ.get("STATIC_ROOT", BASE_DIR / "staticfiles"))
 STATICFILES_DIRS = [BASE_DIR / "openbelgorod" / "static"]
 MEDIA_URL = "/media/"
-MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))
+MEDIA_ROOT = (
+    Path(tempfile.gettempdir()) / "openbelgorod-pytest-media"
+    if _IS_PYTEST
+    else Path(os.environ.get("MEDIA_ROOT", BASE_DIR / "media"))
+)
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 FILE_UPLOAD_PERMISSIONS = 0o644
 DATA_UPLOAD_MAX_MEMORY_SIZE = 28 * 1024 * 1024
@@ -280,6 +285,13 @@ EDW_PUBLISHER = {
     "ALLOW_DB_TEMPLATES": _env_bool("ALLOW_DB_TEMPLATES", True),
     "ARTICLE_TYPE": "NewsArticle",
     "MCP_PUBLISH_POLICY": os.environ.get("MCP_PUBLISH_POLICY", "draft_only"),
+    "OG_IMAGE": {
+        "enabled": True,
+        "style": "photo_overlay",
+        "page_cards_enabled": True,
+        "brand_label": "Открытый Белгород",
+        "watermark_static": "openbelgorod/brand/og-watermark-white.png",
+    },
     "DESIGN_SYSTEM": {
         "theme_name": "openbelgorod-editorial-bs5",
         "css_framework": "Bootstrap 5.3.3 (MIT) + CSS Grid newspaper layer",

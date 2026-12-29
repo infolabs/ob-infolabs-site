@@ -2,7 +2,12 @@
 {% load static publisher_tags ob_tags %}
 
 {% block extra_head %}
+{% site_branding as ob_site_brand %}
+{% if ob_site_brand.favicon_url %}
+<link rel="icon" href="{{ ob_site_brand.favicon_url }}"{% if ob_site_brand.favicon_mime %} type="{{ ob_site_brand.favicon_mime }}"{% endif %}>
+{% else %}
 <link rel="icon" href="{% static 'openbelgorod/brand/favicon-ob.svg' %}?v=1" type="image/svg+xml">
+{% endif %}
 <link rel="shortcut icon" href="/media/favicon.ico" type="image/x-icon">
 <script>
   (function () {
@@ -74,7 +79,11 @@
 
   <div class="ob-navbar">
     <div class="container ob-navbar__inner">
+      {% site_branding as ob_site_brand %}
       <a class="ob-brand" href="/" aria-label="Открытый Белгород — на главную">
+        {% if ob_site_brand.logo_url %}
+        <img class="ob-brand__svg" src="{{ ob_site_brand.logo_url }}" alt="{{ site_name|default:'Открытый Белгород' }}">
+        {% else %}
         <svg class="ob-brand__svg" viewBox="0 0 460 156" role="img" aria-label="Открытый Белгород" focusable="false">
           <circle cx="52" cy="84" r="36" fill="none" stroke="var(--ob-eyes)" stroke-width="17" />
           <circle class="ob-pupil" cx="52" cy="84" r="10.5" fill="var(--ob-eyes)" />
@@ -86,6 +95,7 @@
             stroke-linecap="round" />
           {% include "partials/ob_brand_wordmark_svg.html" %}
         </svg>
+        {% endif %}
       </a>
 
       <nav aria-label="Основные рубрики">
@@ -187,8 +197,9 @@
   <div class="container">
     <div class="row g-4">
       <div class="col-lg-4">
+        {% site_branding as ob_site_brand %}
         <a href="/" class="d-inline-block">
-          <img class="ob-footer__logo" src="{% static 'openbelgorod/brand/logo-openbelgorod-white.svg' %}?v=2"
+          <img class="ob-footer__logo" src="{% if ob_site_brand.logo_inverse_url %}{{ ob_site_brand.logo_inverse_url }}{% else %}{% static 'openbelgorod/brand/logo-openbelgorod-white.svg' %}?v=2{% endif %}"
             alt="Открытый Белгород">
         </a>
         <p class="small mb-2" style="opacity:0.84;max-width:340px;">

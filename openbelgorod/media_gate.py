@@ -23,6 +23,7 @@ from openbelgorod.models import (
     Page,
     Person,
     Publication,
+    SiteSettings,
 )
 
 _ALLOWED_RELPATH_RE = re.compile(
@@ -72,12 +73,35 @@ def _is_public_live_asset(relpath: str) -> bool:
                 is_service_agent=False,
             ).exists()
     elif relpath.startswith("og_covers/"):
-        allowed = Publication.objects.filter(active=True).filter(live_q()).filter(og_image_path=full_media_url).exists()
+        allowed = (
+            Publication.objects.filter(active=True).filter(live_q()).filter(og_image_path=full_media_url).exists()
+            or Page.objects.filter(active=True, is_published=True, og_image_path=full_media_url).exists()
+        )
     else:
         orig_rel = _extract_original_filer_relpath(relpath)
         file_ids = list(FilerFile.objects.filter(file=orig_rel).values_list("pk", flat=True))
         if file_ids and LegacyRedirect.objects.filter(is_active=True, target_file_id__in=file_ids).exists():
             allowed = True
+
+        if not allowed and file_ids:
+            ss = SiteSettings.objects.first()
+            if ss is not None:
+                ss_fids = {
+                    fid
+                    for fid in (
+                        ss.favicon_id,
+                        ss.logo_id,
+                        ss.logo_inverse_id,
+                        ss.og_watermark_id,
+                        ss.og_overlay_id,
+                        ss.default_og_image_id,
+                    )
+                    if fid
+                }
+                if ss_fids.intersection(file_ids):
+                    allowed = True
+            if not allowed and Page.objects.filter(active=True, is_published=True, og_image_id__in=file_ids).exists():
+                allowed = True
 
         if not allowed:
             live_pub_ids = list(Publication.objects.filter(active=True).filter(live_q()).values_list("pk", flat=True))

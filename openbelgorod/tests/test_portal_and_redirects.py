@@ -596,3 +596,47 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     assert "insta_volontery_kovid" not in body_part
     assert 'data-orientation="portrait"' in body_part
     assert 'loading="eager" decoding="async"' in body_part
+
+    # Verify branded 1200x630 OG covers for Publications (photo_overlay) and Anchor Pages (Variant A),
+    # clean raw photo preservation in Schema.org JSON-LD, ope_media_gate access, and Site->SiteSettings bridge
+    pub_dup.refresh_from_db()
+    assert pub_dup.og_image_path.startswith("/media/og_covers/pub_1902_") and pub_dup.og_image_path.endswith(".jpg")
+    assert f'<meta property="og:image" content="https://ob.infolabs.ru{pub_dup.og_image_path}">' in html_dup
+    assert '<meta property="og:image:width" content="1200">' in html_dup
+    assert '<meta property="og:image:height" content="630">' in html_dup
+    assert '<meta name="twitter:card" content="summary_large_image">' in html_dup
+    # Schema.org NewsArticle image must remain the clean unwatermarked horizontal photo
+    jsonld_chunk = html_dup.split('type="application/ld+json">', 1)[1].split("</script>", 1)[0]
+    assert "volontery_kovid_gl" in jsonld_chunk
+
+    home.refresh_from_db()
+    sec.refresh_from_db()
+    assert home.og_image_path.startswith("/media/og_covers/page_") and home.og_image_path.endswith(".jpg")
+    assert sec.og_image_path.startswith("/media/og_covers/page_") and sec.og_image_path.endswith(".jpg")
+    assert f'<meta property="og:image" content="https://ob.infolabs.ru{home.og_image_path}">' in r_home_sky
+    assert f'<meta property="og:image" content="https://ob.infolabs.ru{sec.og_image_path}">' in html_sec
+    assert '<meta property="og:image:width" content="1200">' in html_sec
+
+    # Anonymous crawlers (Telegram / VK / MAX) must pass ope_media_gate for both page and publication OG covers
+    r_gate_pub = client.get(pub_dup.og_image_path, HTTP_HOST="ob.infolabs.ru", HTTP_X_OPE_MEDIA_GATE="1")
+    assert r_gate_pub.status_code == 200
+    assert r_gate_pub["X-Accel-Redirect"].startswith("/_internal_media/og_covers/pub_1902_")
+    r_gate_page = client.get(sec.og_image_path, HTTP_HOST="ob.infolabs.ru", HTTP_X_OPE_MEDIA_GATE="1")
+    assert r_gate_page.status_code == 200
+    assert r_gate_page["X-Accel-Redirect"].startswith("/_internal_media/og_covers/page_")
+
+    # Changing SiteSettings.og_style / site_url invalidates cached og_image_path automatically
+    ss_obj = SiteSettings.objects.first()
+    ss_obj.og_style = "photo_overlay"
+    ss_obj.save()
+    pub_dup.refresh_from_db()
+    assert pub_dup.og_image_path == ""
+
+    # Admin Site -> SiteSettings 1-click branding bridge
+    from django.contrib.auth import get_user_model
+
+    su = get_user_model().objects.create_superuser("admin_og_test", "a@b.local", "pw12345!")
+    client.force_login(su)
+    r_site_adm = client.get("/admin/sites/site/1/change/", HTTP_HOST="ob.infolabs.ru")
+    assert r_site_adm.status_code == 200
+    assert "Перейти в «Настройки сайта»" in r_site_adm.content.decode("utf-8")
