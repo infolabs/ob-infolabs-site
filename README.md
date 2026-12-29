@@ -21,6 +21,8 @@
 4. **Локальный ИИ-контур `edw.ai` (`Laya-EDW-S1`) и гибридный смысловой поиск (`⌘K` / `/search/`)**:
    - интеграция с локальным ONNX-классификатором [`EagerBeager/laya-edw-s1`](https://huggingface.co/EagerBeager/laya-edw-s1) для авторазметки рубрик и `S1`-антиспама редакционной формы обратной связи (`/contacts/`, защита `WebCrypto SHA-256 Micro-PoW` + политика 152-ФЗ `/personal-data/`);
    - гибридный RAG-поиск (`PostgreSQL FTS + Qwen3-Embedding-0.6B ONNX`) по всему редакционному архиву;
+   - централизованный брендинг издания в `SiteSettings` (`{% site_branding %}`, векторные логотипы, `favicon`, вотермарка) и автогенерация брендированных Open Graph карточек `1200×630` (`photo_overlay` с совместимостью пресетов Alder `NV1` / `NV2` / `BP1`) для всех публикаций и 39 опорных рубричных страниц (`Page`, с центрированной `1:1` композицией на главной `/`);
+   - потоковая Zero-Base64 загрузка фото, документов (`PDF`/`DOCX`/`XLSX`/`PPTX`) и видеороликов до `50 МБ` через `publisher_attach_media(source_path=...)` (`EDW_MCP_UPLOAD_ROOTS`, `client_max_body_size 60m`, дедупликация по `client_sha256`) и криптографический превью-доступ к вложениям черновиков без сессии `/admin/` через подписанную `HttpOnly` cookie `edw_preview_access` в `openbelgorod/media_gate.py` (`Cache-Control: private, no-store`);
    - режим демо-стенда по умолчанию (`EDW_PUBLISHER_ALLOW_INDEX=False` → `X-Robots-Tag: noindex, nofollow, noarchive` и `Disallow: /` в `/robots.txt`), исключающий дублирование демонстрационного архива в поисковых системах.
 
 ## Структура репозитория
@@ -44,8 +46,9 @@ python manage.py migrate
 # При наличии локального среза архива в dev/legacy/alder_ob_bundle.json.gz:
 python manage.py import_ob_alder
 
-# Статический анализ и автотесты:
+# Статический анализ (Astral Ruff + ty) и автотесты:
 uvx ruff check --no-cache .
+uvx ty check
 pytest
 ```
 
