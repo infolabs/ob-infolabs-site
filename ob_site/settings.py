@@ -29,7 +29,6 @@ def _env_bool(name: str, default: bool = False) -> bool:
 
 
 CANONICAL_PRODUCTION_HOST = os.environ.get("CANONICAL_PRODUCTION_HOST", "ob.infolabs.ru").strip().lower()
-STAGING_MIRROR_HOST = os.environ.get("STAGING_MIRROR_HOST", "openbelgorod.infolabs.ru").strip().lower()
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "0") == "1"
 _IS_PYTEST = "pytest" in sys.modules or "PYTEST_CURRENT_TEST" in os.environ
@@ -43,30 +42,21 @@ ALLOWED_HOSTS = [
     for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
     if h.strip()
 ]
-for _required_host in (
-    CANONICAL_PRODUCTION_HOST,
-    f"www.{CANONICAL_PRODUCTION_HOST}" if CANONICAL_PRODUCTION_HOST else "",
-    STAGING_MIRROR_HOST,
-    f"www.{STAGING_MIRROR_HOST}" if STAGING_MIRROR_HOST else "",
-):
-    if _required_host and _required_host not in ALLOWED_HOSTS and "*" not in ALLOWED_HOSTS:
-        ALLOWED_HOSTS.append(_required_host)
+if CANONICAL_PRODUCTION_HOST and CANONICAL_PRODUCTION_HOST not in ALLOWED_HOSTS and "*" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(CANONICAL_PRODUCTION_HOST)
 
 CSRF_TRUSTED_ORIGINS = [
     o.strip()
     for o in os.environ.get("DJANGO_CSRF_TRUSTED", "http://127.0.0.1:8094").split(",")
     if o.strip()
 ]
-for _host in (CANONICAL_PRODUCTION_HOST, STAGING_MIRROR_HOST):
-    if _host:
-        for _origin in (
-            f"https://{_host}",
-            f"http://{_host}",
-            f"https://www.{_host}",
-            f"http://www.{_host}",
-        ):
-            if _origin not in CSRF_TRUSTED_ORIGINS:
-                CSRF_TRUSTED_ORIGINS.append(_origin)
+if CANONICAL_PRODUCTION_HOST:
+    for _origin in (
+        f"https://{CANONICAL_PRODUCTION_HOST}",
+        f"http://{CANONICAL_PRODUCTION_HOST}",
+    ):
+        if _origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(_origin)
 
 USE_X_FORWARDED_HOST = os.environ.get("USE_X_FORWARDED_HOST", "1") == "1"
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

@@ -1,4 +1,4 @@
-"""Canonical www->apex 301 router, /kultura/vystavki/ alias router, demo noindex guard, & ob_a11y cookie refresh."""
+"""Historical /kultura/vystavki/ alias router, demo noindex guard, & ob_a11y cookie refresh."""
 from __future__ import annotations
 
 import re
@@ -14,23 +14,13 @@ _VYSTAVKI_RE = re.compile(r"^/kultura/vystavki(/(?:\d+\.html(?:\.md)?)?)?/?$")
 
 
 class DemoIndexingAndCanonicalMiddleware:
-    """Handle ``www.*`` -> apex 301 redirects, ``/kultura/vystavki/`` spelling alias, demo ``noindex``, and ``ob_a11y``."""
+    """Handle ``/kultura/vystavki/`` spelling alias, demo ``noindex``, and ``ob_a11y`` cookie refresh."""
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        raw_host = (request.get_host() or "").split(":", 1)[0].strip().lower()
-        canonical_host = str(getattr(settings, "CANONICAL_PRODUCTION_HOST", "ob.infolabs.ru") or "").strip().lower()
-        staging_host = str(getattr(settings, "STAGING_MIRROR_HOST", "openbelgorod.infolabs.ru") or "").strip().lower()
-
-        # 1. Redirect 3rd-level www.<host> -> 2nd-level <host> preserving scheme, path, and query
-        for apex in (canonical_host, staging_host):
-            if apex and raw_host == f"www.{apex}":
-                scheme = "https" if request.is_secure() else "http"
-                return HttpResponsePermanentRedirect(f"{scheme}://{apex}{request.get_full_path()}")
-
-        # 2. Support corrected spelling /kultura/vystavki/[<id>.html] alongside historical /kultura/vysyavki/
+        # Support corrected spelling /kultura/vystavki/[<id>.html] alongside historical /kultura/vysyavki/
         req_path = request.path or "/"
         m_vyst = _VYSTAVKI_RE.match(req_path)
         if m_vyst:

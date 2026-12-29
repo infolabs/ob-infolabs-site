@@ -1661,7 +1661,7 @@ class Command(BaseCommand):
         SiteSettings.objects.create(
             site_name=site_name,
             site_url=site_url,
-            canonical_hosts=[site_domain, f"www.{site_domain}", "openbelgorod.infolabs.ru"],
+            canonical_hosts=[site_domain],
             organization_json={
                 "@type": "NewsMediaOrganization",
                 "name": "Сетевое издание «Открытый Белгород»",

@@ -1,6 +1,6 @@
 # AGENTS.md — Регламент разработки и ИИ-вебмастера медиапортала «Открытый Белгород» (`ob-infolabs-site`)
 
-Открытый референсный демонстрационный портал (`BSD-3-Clause`) городского сетевого издания **«Открытый Белгород»** (`ob.infolabs.ru` / зеркало `openbelgorod.infolabs.ru`), работающий на стеке **Django 6.1 + [`django-edw 0.2.0`](https://github.com/infolabs/django-edw) + [`edw-publisher 0.5.0`](https://github.com/infolabs/edw-publisher) + PostgreSQL 16 + Redis 8 + Bootstrap 5.3**.
+Открытый референсный демонстрационный портал (`BSD-3-Clause`) городского сетевого издания **«Открытый Белгород»** (https://ob.infolabs.ru/), работающий на стеке **Django 6.1 + [`django-edw 0.2.0`](https://github.com/infolabs/django-edw) + [`edw-publisher 0.5.0`](https://github.com/infolabs/edw-publisher) + PostgreSQL 16 + Redis 8 + Bootstrap 5.3**.
 
 > **Статус проекта:** портал является публичным референсным демо-стендом издательской платформы `edw-publisher` на архиве материалов 2018–2022 гг., а не действующим средством массовой информации. На страницах `/contacts/` и `/about/` размещены явные дисклеймеры демо-стенда (`callout` `warning`), которые необходимо сохранять при любых редакционных правках.
 
@@ -44,6 +44,6 @@
 
 ## 2. Инварианты кода и инфраструктуры репозитория
 
-- **Демо-режим индексации (`noindex`)**: `ob.infolabs.ru` / `openbelgorod.infolabs.ru` является публичным демо-стендом платформы, поэтому `EDW_PUBLISHER_ALLOW_INDEX` по умолчанию равен `False` (`Disallow: /` в `/robots.txt` и заголовок `X-Robots-Tag: noindex, nofollow, noarchive`). Не включайте поисковую индексацию демо-стенда без явного указания владельца проекта.
+- **Демо-режим индексации (`noindex`)**: https://ob.infolabs.ru/ является публичным демо-стендом платформы, поэтому `EDW_PUBLISHER_ALLOW_INDEX` по умолчанию равен `False` (`Disallow: /` в `/robots.txt` и заголовок `X-Robots-Tag: noindex, nofollow, noarchive`). Не включайте поисковую индексацию демо-стенда без явного указания владельца проекта.
 - **Доступность ГОСТ Р 52872**: все стили в `openbelgorod/static/openbelgorod/ob-editorial.css` и интерактивы в `site.js` обязаны поддерживать масштабирование шрифта `data-ob-scale="85|100|125|150"`, контрастные схемы `data-ob-theme="bw|wb|blue"` и режим **«Без иллюстраций»** (`html[data-ob-calm="1"]` — скрывает иллюстрации статей, миниатюры витрин `.ex-media-stage` / `.wrap-list-item__image`, фото-риббоны, галереи `.blk-gallery` и отключает 3D-наклон карточек).
-- **Исторические маршруты и Zero-Secrets**: сохраняйте `LegacyRedirect` (`RedirectNode`), редиректы `www → apex` и алиас `/kultura/vystavki/ → /kultura/vysyavki/` в `openbelgorod/middleware.py`. Никогда не коммитьте в Git дампы `dev/`, локальные медиафайлы `media/`, секреты `.env`, внутренние IP-адреса и персональные данные.
+- **Исторические маршруты и Zero-Secrets**: сохраняйте `LegacyRedirect` (`RedirectNode`) и алиас `/kultura/vystavki/ → /kultura/vysyavki/` в `openbelgorod/middleware.py`. Никогда не коммитьте в Git дампы `dev/`, локальные медиафайлы `media/`, секреты `.env`, внутренние IP-адреса и персональные данные.

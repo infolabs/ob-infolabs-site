@@ -82,14 +82,10 @@ def test_datamart_ordering_mapping():
 
 
 @pytest.mark.django_db
-def test_canonical_www_redirects_and_vystavki_alias(client):
-    resp = client.get("/gorod/?page=2", HTTP_HOST="www.ob.infolabs.ru", secure=True)
-    assert resp.status_code == 301
-    assert resp["Location"] == "https://ob.infolabs.ru/gorod/?page=2"
-
-    resp_st = client.get("/novosti/", HTTP_HOST="www.openbelgorod.infolabs.ru", secure=True)
-    assert resp_st.status_code == 301
-    assert resp_st["Location"] == "https://openbelgorod.infolabs.ru/novosti/"
+def test_vystavki_alias_and_single_canonical_domain(client, settings):
+    assert "ob.infolabs.ru" in settings.ALLOWED_HOSTS
+    assert "www.ob.infolabs.ru" not in settings.ALLOWED_HOSTS
+    assert "openbelgorod.infolabs.ru" not in settings.ALLOWED_HOSTS
 
     resp_typo = client.get("/kultura/vystavki/1240.html", HTTP_HOST="ob.infolabs.ru")
     assert resp_typo.status_code == 301
