@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from typing import Any
 
 from django import template
 from django.core.cache import cache
@@ -347,7 +348,7 @@ def ob_split_header_media(context, pub, blocks) -> dict:
                 }
 
     used_fids = {
-        int((getattr(b, "data", None) or {}).get("file_id"))
+        int((getattr(b, "data", None) or {}).get("file_id") or 0)
         for b in block_list
         if getattr(b, "block_type", "") in ("figure", "gallery")
         and str((getattr(b, "data", None) or {}).get("file_id", "")).isdigit()
