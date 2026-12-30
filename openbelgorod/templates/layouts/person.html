@@ -90,7 +90,7 @@
         {% ob_author_rubrics person as author_rubrics %}
         {% if author_rubrics %}
           <div class="ob-sidebar-box">
-            <h3 class="ob-sidebar-box__title">Темы и рубрики</h3>
+            <h2 class="ob-sidebar-box__title">Темы и рубрики</h2>
             <div class="d-flex flex-wrap gap-2">
               {% for rub in author_rubrics %}
                 {% if rub.url %}
@@ -106,7 +106,7 @@
           </div>
         {% endif %}
         <div class="ob-sidebar-box">
-          <h3 class="ob-sidebar-box__title">Редакция</h3>
+          <h2 class="ob-sidebar-box__title">Редакция</h2>
           <p class="small text-muted mb-3">
             Все журналисты, фотографы и колумнисты городского издания «Открытый Белгород».
           </p>

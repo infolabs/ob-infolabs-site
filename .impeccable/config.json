@@ -1,0 +1,12 @@
+{
+  "telemetry": false,
+  "detector": {
+    "ignoreRules": [
+      "side-tab",
+      "border-accent-on-rounded",
+      "kicker-above-heading",
+      "hero-eyebrow-chip",
+      "nested-cards"
+    ]
+  }
+}

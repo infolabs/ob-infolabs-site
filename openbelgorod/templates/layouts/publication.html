@@ -146,7 +146,7 @@
       <div class="ob-sticky-rail">
         {% if authors %}
           <div class="ob-sidebar-box">
-            <h3 class="ob-sidebar-box__title">Над материалом работали</h3>
+            <h2 class="ob-sidebar-box__title">Над материалом работали</h2>
             <div class="d-flex flex-column gap-2">
               {% for au in authors %}
                 {% person_avatar_url au 120 as av_url %}
@@ -180,7 +180,7 @@
 
         {% if story %}
           <div class="ob-sidebar-box">
-            <h3 class="ob-sidebar-box__title">Сюжет</h3>
+            <h2 class="ob-sidebar-box__title">Сюжет</h2>
             {% for rel in story %}
               {% ob_cover_file rel as rel_img %}
               <a class="ob-related-mini{% if not forloop.last %} ob-related-mini--bordered{% endif %}" href="{{ rel.get_detail_url }}">
@@ -199,7 +199,7 @@
 
         {% if read_also %}
           <div class="ob-sidebar-box">
-            <h3 class="ob-sidebar-box__title">Читайте также</h3>
+            <h2 class="ob-sidebar-box__title">Читайте также</h2>
             {% for rel in read_also %}
               {% ob_cover_file rel as rel_img %}
               <a class="ob-related-mini{% if not forloop.last %} ob-related-mini--bordered{% endif %}" href="{{ rel.get_detail_url }}">
@@ -218,7 +218,7 @@
 
         {% if more_in_section %}
           <div class="ob-sidebar-box">
-            <h3 class="ob-sidebar-box__title">Ещё в рубрике</h3>
+            <h2 class="ob-sidebar-box__title">Ещё в рубрике</h2>
             {% for rel in more_in_section %}
               {% ob_cover_file rel as rel_img %}
               <a class="ob-related-mini{% if not forloop.last %} ob-related-mini--bordered{% endif %}" href="{{ rel.get_detail_url }}">
@@ -236,7 +236,7 @@
         {% endif %}
 
         <div class="ob-sidebar-box mb-0">
-          <h3 class="ob-sidebar-box__title">Предложить тему</h3>
+          <h2 class="ob-sidebar-box__title">Предложить тему</h2>
           <p class="small text-muted mb-3">
             Знаете важную городскую историю, героя для «Земляка дня» или повод для журналистского разбора? Напишите в редакцию.
           </p>

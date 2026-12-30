@@ -151,7 +151,7 @@
 
         {% if read_also or more_in_section %}
           <div class="ob-sidebar-box mb-0">
-            <h3 class="ob-sidebar-box__title">Ещё по теме</h3>
+            <h2 class="ob-sidebar-box__title">Ещё по теме</h2>
             {% for rel in read_also|default:more_in_section|slice:":4" %}
               {% ob_cover_file rel as rel_img %}
               <a class="ob-related-mini{% if not forloop.last %} ob-related-mini--bordered{% endif %}" href="{{ rel.get_detail_url }}">
