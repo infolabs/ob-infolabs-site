@@ -2886,6 +2886,17 @@ a.mk-cv-tag--link:focus-visible .mk-cv-tag__count {
   padding: 0 !important;
 }
 
+.ex-data-mart-container {
+  --edw-accent: var(--ob-navy);
+  --edw-accent-hover: var(--ob-navy-hover);
+  --edw-accent-soft: var(--ob-eyes-soft);
+  --edw-sidebar-bg: var(--ob-card);
+  --edw-sidebar-border: var(--ob-rule);
+  --edw-text: var(--ob-ink);
+  --edw-text-muted: var(--ob-muted);
+  --edw-row-hover: var(--ob-paper);
+}
+
 .ex-data-mart-container .ex-datamart__col--small.sidebar-filter {
   flex: 0 0 280px;
   max-width: 280px;
@@ -2894,7 +2905,8 @@ a.mk-cv-tag--link:focus-visible .mk-cv-tag__count {
   margin-bottom: 24px;
 }
 
-.ex-data-mart-container .ex-datamart__col--big.main-col {
+.ex-data-mart-container .ex-datamart__col--big.main-col,
+.ex-data-mart-container .ex-datamart__col--full.main-col {
   flex: 1 1 0%;
   min-width: 0 !important;
   max-width: none !important;
@@ -2921,7 +2933,8 @@ a.mk-cv-tag--link:focus-visible .mk-cv-tag__count {
 @media (max-width: 991.98px) {
 
   .ex-data-mart-container .ex-datamart__col--small.sidebar-filter,
-  .ex-data-mart-container .ex-datamart__col--big.main-col {
+  .ex-data-mart-container .ex-datamart__col--big.main-col,
+  .ex-data-mart-container .ex-datamart__col--full.main-col {
     flex: 0 0 100% !important;
     max-width: 100% !important;
     width: 100% !important;
@@ -3256,8 +3269,14 @@ a.mk-cv-tag--link:focus-visible .mk-cv-tag__count {
 }
 
 .ex-data-mart-container .ex-dropdown .ex-dropdown-menu>li>a,
-.ex-data-mart-container .ex-sort-dropdown .ex-dropdown-menu2>li>a {
+.ex-data-mart-container .ex-dropdown .ex-dropdown-menu>li>.ex-dropdown-opt,
+.ex-data-mart-container .ex-sort-dropdown .ex-dropdown-menu2>li>a,
+.ex-data-mart-container .ex-sort-dropdown .ex-dropdown-menu2>li>.ex-dropdown-opt {
   display: block !important;
+  width: 100% !important;
+  text-align: left !important;
+  background: transparent !important;
+  border: 0 !important;
   padding: 7px 11px !important;
   border-radius: 4px !important;
   font-family: var(--ob-font-ui) !important;
@@ -3265,15 +3284,34 @@ a.mk-cv-tag--link:focus-visible .mk-cv-tag__count {
   font-weight: 500 !important;
   color: var(--ob-ink) !important;
   text-decoration: none !important;
+  cursor: pointer;
 }
 
 .ex-data-mart-container .ex-dropdown .ex-dropdown-menu>li.active>a,
+.ex-data-mart-container .ex-dropdown .ex-dropdown-menu>li.active>.ex-dropdown-opt,
 .ex-data-mart-container .ex-dropdown .ex-dropdown-menu>li>a:hover,
+.ex-data-mart-container .ex-dropdown .ex-dropdown-menu>li>.ex-dropdown-opt:hover,
 .ex-data-mart-container .ex-sort-dropdown .ex-dropdown-menu2>li.active>a,
+.ex-data-mart-container .ex-sort-dropdown .ex-dropdown-menu2>li.active>.ex-dropdown-opt,
 .ex-data-mart-container .ex-sort-dropdown .ex-dropdown-menu2>li>a:hover,
-.ex-data-mart-container .ex-sort-dropdown .ex-dropdown-menu2>li>a:focus {
+.ex-data-mart-container .ex-sort-dropdown .ex-dropdown-menu2>li>.ex-dropdown-opt:hover,
+.ex-data-mart-container .ex-sort-dropdown .ex-dropdown-menu2>li>a:focus,
+.ex-data-mart-container .ex-sort-dropdown .ex-dropdown-menu2>li>.ex-dropdown-opt:focus {
   background: var(--ob-paper) !important;
   color: var(--ob-accent) !important;
+}
+
+html[data-ob-theme] .ex-data-mart-container .dm-term-info-btn,
+html[data-ob-theme] .ex-data-mart-container .dm-facet-excl-btn,
+html[data-ob-theme] .ex-data-mart-container .dm-facet-clear {
+  background-color: var(--ob-paper) !important;
+  border-color: var(--ob-rule) !important;
+  color: var(--ob-ink) !important;
+}
+
+html[data-ob-theme] .ex-data-mart-container .dm-caret,
+html[data-ob-theme] .ex-data-mart-container .dm-branch-toggle {
+  color: var(--ob-muted) !important;
 }
 
 .ex-data-mart-container .maincol-top .ex-statistic {
