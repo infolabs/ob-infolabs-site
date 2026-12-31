@@ -399,8 +399,11 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
     genre_root = Term.objects.create(slug="publication-genre", name="Категория", semantic_rule=Term.OR_RULE, attributes=Term.attributes.is_mark)
     genre_zhanr = Term.objects.create(slug="zhanr", parent=genre_root, name="Жанр", semantic_rule=Term.XOR_RULE)
     genre_article = Term.objects.create(slug="article", parent=genre_zhanr, name="Статья", semantic_rule=Term.OR_RULE)
-    pub.terms.add(emo_fun, grad_orange, genre_article)
-    assert "Веселый" in pub.get_summary_extra()["rubrics"]
+    subj_root = Term.objects.create(slug="publication-subject", name="Тематика", semantic_rule=Term.OR_RULE)
+    subj_gorod = Term.objects.create(slug="gorod", parent=subj_root, name="Город", semantic_rule=Term.OR_RULE)
+    pub.terms.add(subj_gorod, emo_fun, grad_orange, genre_article)
+    assert "Город" in pub.get_summary_extra()["rubrics"]
+    assert "Веселый" not in pub.get_summary_extra()["rubrics"]
     assert "2 Оранжевый" not in pub.get_summary_extra()["rubrics"]
     assert "Статья" not in pub.get_summary_extra()["rubrics"]
     pub.terms.remove(emo_fun)

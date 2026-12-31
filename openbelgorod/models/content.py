@@ -89,9 +89,8 @@ class Publication(PublicationMixin, Entity):
                         "publication-rel/",
                         "gradient/",
                         "publication-genre/",
+                        "emocionalnaya-okraska/",
                     )):
-                        continue
-                    if t_path == "emocionalnaya-okraska/default":
                         continue
                     vc_tokens = set(str(getattr(t, "view_class", "") or "").split())
                     if vc_tokens & {"hidden", "hide-in-tags"}:

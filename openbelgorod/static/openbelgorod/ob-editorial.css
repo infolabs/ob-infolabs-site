@@ -3390,12 +3390,12 @@ html[data-ob-theme="wb"] .ex-data-mart-container ul.pagination>li.active>span {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 7px !important;
+  padding: 8px !important;
   background-color: var(--ob-card) !important;
   color: var(--ob-ink) !important;
   border: 1px solid var(--ob-rule) !important;
   border-radius: var(--ob-radius) !important;
-  overflow: hidden;
+  overflow: visible;
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease !important;
 }
 
@@ -3458,7 +3458,7 @@ html[data-ob-theme="wb"] .ex-data-mart-container ul.pagination>li.active>span {
 }
 
 .ex-data-mart-container .ex-ribbons .ex-ribbon {
-  border-radius: 0 var(--ob-radius-sm) var(--ob-radius-sm) 0 !important;
+  border-radius: 2px var(--ob-radius-sm) var(--ob-radius-sm) 0 !important;
 }
 
 .ex-data-mart-container .entities.ex-tiles .ex-catalog-item:hover .ex-wrap-thumbnail img {
@@ -3855,33 +3855,36 @@ html[data-ob-theme="wb"] .ex-data-mart-container ul.pagination>li.active>span {
 }
 
 .ex-data-mart-container .entities.list-items .wrap-list-item .ex-ribbons {
-  left: 14px !important;
-  top: 24px !important;
-  max-width: 196px !important;
+  left: -6px !important;
+  top: 10px !important;
+  max-width: calc(100% + 4px) !important;
 }
 
 .ex-data-mart-container .entities.list-items .ex-pub-list-meta {
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: center !important;
-  gap: 6px 8px !important;
+  gap: 6px !important;
   margin-bottom: 6px !important;
 }
 
 .ex-data-mart-container .entities.list-items .ex-pub-list-date {
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.76rem;
+  font-weight: 500;
   color: var(--ob-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .ex-data-mart-container .entities.list-items .ex-pub-list-rubric {
-  padding: 2px 9px;
+  padding: 2px 8px;
   border-radius: 4px;
   background: var(--ob-accent-soft);
   color: var(--ob-accent);
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
 }
 
 .ex-data-mart-container .entities.list-items .wrap-list-item__description h4 {

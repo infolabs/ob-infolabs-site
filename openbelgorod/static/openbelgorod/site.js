@@ -313,7 +313,7 @@
       document.body.appendChild(s);
     };
     loadScript("/static/edw/lib/spin/spin.min.js", function () {
-      loadScript("/static/edw/js/bundle.js?v=29");
+      loadScript("/static/edw/js/bundle.js?v=30");
     });
   }
 
