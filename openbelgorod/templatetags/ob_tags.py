@@ -527,6 +527,9 @@ def ob_cover_file(pub):
     return None
 
 
+_CATALOG_COVER_URL_CACHE: dict[tuple[int, str, str], str] = {}
+
+
 @register.simple_tag
 def ob_catalog_cover_url(pub) -> str:
     """Return a 640x400 DataMart thumbnail URL using clean horizontal cover (or top-third crop for portrait-only entries)."""
@@ -538,9 +541,19 @@ def ob_catalog_cover_url(pub) -> str:
     w = float(getattr(im, "_width", 0) or getattr(im.file, "width", 0) or 0)
     h = float(getattr(im, "_height", 0) or getattr(im.file, "height", 0) or 0)
     crop_mode = ",15" if (w > 0 and h > 0 and w <= h * 1.18) else "center"
+    fname = str(getattr(im.file, "name", "") or "")
+    ckey = (int(getattr(im, "pk", 0) or 0), fname, crop_mode)
+    if fname:
+        cached_url = _CATALOG_COVER_URL_CACHE.get(ckey)
+        if cached_url:
+            return cached_url
     try:
         th = get_thumbnailer(im.file).get_thumbnail({"size": (640, 400), "crop": crop_mode, "upscale": True})
         if th and th.url:
+            if fname:
+                if len(_CATALOG_COVER_URL_CACHE) >= 4096:
+                    _CATALOG_COVER_URL_CACHE.clear()
+                _CATALOG_COVER_URL_CACHE[ckey] = th.url
             return th.url
     except Exception:
         pass

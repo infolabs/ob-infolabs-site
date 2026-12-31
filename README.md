@@ -34,7 +34,7 @@
   - `management/commands/import_ob_alder.py` — идемпотентный перенос архива Alder `3.1.1` в PostgreSQL 16;
   - `middleware.py`, `media_gate.py`, `policy.py` — канонические `301`-редиректы, защита от индексации демо-стенда, шлюз `X-Accel-Redirect` для `django-filer` и политика записи `PublisherEdwWriteBackend`;
   - `tests/` — интеграционные автотесты портала, редиректов, режимов сортировки витрин и функций ETL (`pytest`).
-- `Dockerfile.ope` и `deploy/ope/` — многостадийная сборка фронтенда `django-edw` + Python 3.12 и конфигурация `docker-compose.yml` / `nginx` для продакшен-контура `infolabs-ope`.
+- `Dockerfile.ope` и `deploy/ope/` — многостадийная сборка фронтенда `django-edw` + Python 3.12 (с опциональной офлайн-установкой нативного Rust/PyO3-ускорителя `edw_accel 0.3.0` из `django-edw/rust/edw-core-rs/dist/` для `TermICIndex` `<yandex:related>`, резидентного `Float16VectorIndex` RAG-поиска и однопроходной Aho-Corasick автоперелинковки `SurfaceAutolinker` по всему архиву издания) и конфигурация `docker-compose.yml` / `nginx` для продакшен-контура `infolabs-ope`.
 
 ## Быстрый старт и проверка качества
 
