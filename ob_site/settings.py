@@ -95,6 +95,7 @@ INSTALLED_APPS = [
     "openbelgorod.apps.OpenBelgorodConfig",
     "edw",
     "edw_publisher",
+    "edw_intelligence",
 ]
 
 MIDDLEWARE = [
@@ -244,8 +245,10 @@ EDW_AI = {
     "job_model": "openbelgorod.AIJob",
     "trace_model": "openbelgorod.AIDecisionTrace",
     "artifact_model": "openbelgorod.AIModelArtifact",
-    "decision_chain": [c for c in os.environ.get("AI_CHAIN", "pull_worker,stub").split(",") if c],
-    "laya_url": os.environ.get("LAYA_URL", "http://127.0.0.1:8911"),
+    "decision_chain": [c.strip() for c in os.environ.get("AI_CHAIN", "laya_http,pull_worker,stub").split(",") if c.strip()],
+    "laya_url": os.environ.get("LAYA_URL", "http://s1-infolabs-ope:8916"),
+    "laya_model": os.environ.get("LAYA_MODEL", "s1-v0.6.0"),
+    "laya_timeout": float(os.environ.get("LAYA_TIMEOUT", "15.0")),
     "jev_enabled": False,
     "tag_roots": ["publication-subject", "microrubric", "publication-genre", "region"],
     "person_tag_roots": ["entity"],
@@ -354,10 +357,27 @@ EDW_PUBLISHER = {
     },
 }
 
+EDW_INTELLIGENCE = {
+    "REPLAY_FEED_PATH": os.environ.get(
+        "INTEL_REPLAY_FEED_PATH",
+        "/app/incoming/belnovosti_replay_feed.jsonl.gz"
+        if Path("/app/incoming/belnovosti_replay_feed.jsonl.gz").is_file()
+        else str(BASE_DIR / "dev" / "belnovosti_replay_feed.jsonl.gz"),
+    ),
+    "MAX_PUBLICATIONS_PER_RUN": int(os.environ.get("INTEL_MAX_PUBS_PER_RUN", "3") or "3"),
+    "MCP_ASSIGNMENT_POLICY": os.environ.get("INTEL_MCP_POLICY", "allow_publish"),
+    "ALLOWED_SOURCE_MEDIA_HOSTS": ("www.belnovosti.ru", "belnovosti.ru"),
+    "LLM_PROVIDER": os.environ.get("INTEL_LLM_PROVIDER", "openai_compatible"),
+    "LLM_BASE_URL": os.environ.get("INTEL_LLM_BASE_URL", "http://127.0.0.1:8000/v1"),
+    "LLM_API_KEY": _secret("INTEL_LLM_API_KEY"),
+    "LLM_MODEL": os.environ.get("INTEL_LLM_MODEL", "qwen3.8-27b-awq"),
+    "GIGACHAT_SCOPE": os.environ.get("INTEL_GIGACHAT_SCOPE", "GIGACHAT_API_PERS"),
+}
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": "WARNING"},
-    "loggers": {"edw_publisher": {"level": "INFO"}},
+    "loggers": {"edw_publisher": {"level": "INFO"}, "edw_intelligence": {"level": "INFO"}},
 }

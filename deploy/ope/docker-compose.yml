@@ -28,6 +28,7 @@ services:
     volumes:
       - ./media:/app/media
       - ./static:/app/static
+      - ./incoming:/app/incoming:ro
       - ./secrets:/run/secrets/ob_infolabs:ro
       - ob-ope-socket:/app/socket
     networks:

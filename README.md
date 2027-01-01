@@ -24,6 +24,9 @@
    - централизованный брендинг издания в `SiteSettings` (`{% site_branding %}`, векторные логотипы, `favicon`, вотермарка) и автогенерация брендированных Open Graph карточек `1200×630` (`photo_overlay` с совместимостью пресетов Alder `NV1` / `NV2` / `BP1`) для всех публикаций и 39 опорных рубричных страниц (`Page`, с центрированной `1:1` композицией на главной `/`);
    - потоковая Zero-Base64 загрузка фото, документов (`PDF`/`DOCX`/`XLSX`/`PPTX`) и видеороликов до `50 МБ` через `publisher_attach_media(source_path=...)` (`EDW_MCP_UPLOAD_ROOTS`, `client_max_body_size 60m`, дедупликация по `client_sha256`) и криптографический превью-доступ к вложениям черновиков без сессии `/admin/` через подписанную `HttpOnly` cookie `edw_preview_access` в `openbelgorod/media_gate.py` (`Cache-Control: private, no-store`);
    - режим демо-стенда по умолчанию (`EDW_PUBLISHER_ALLOW_INDEX=False` → `X-Robots-Tag: noindex, nofollow, noarchive` и `Disallow: /` в `/robots.txt`), исключающий дублирование демонстрационного архива в поисковых системах.
+5. **Контур мониторинга и исполняемой редакционной политики `edw-intelligence` (RnD Итерация 1 Regional Media OS)**:
+   - подключён платформенный модуль **`edw-intelligence`** (`/api/intelligence/mcp/` и MCP-расширение `edw_intelligence.mcp_ext` — 8 инструментов `intel_*`);
+   - версионируемая булева редакционная политика `EditorialPolicy` («глянец о культуре, истории и городской среде») на трёхзонном каскаде **`Laya S1` → `Qwen 3.8 27B`** (с поддержкой переключения через `INTEL_LLM_*` на любой OpenAI-compatible API вроде `DeepSeek` или `GigaChat`): автоматический отсев ЧП, ДТП, криминала, телепрограммы и рекламы (`erid`), арбитраж спорной «серой зоны» с записью эталонов в `AIDecisionTrace` и выпуск адаптированных статей со скачиванием иллюстраций в `django-filer` и обязательным шлюзом ссылки на первоисточник.
 
 ## Структура репозитория
 

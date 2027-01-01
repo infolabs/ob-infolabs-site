@@ -13,6 +13,7 @@ admin.site.site_title = "Открытый Белгород"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("edw/", include("edw.urls")),
+    path("api/intelligence/", include("edw_intelligence.urls")),
     path("random/", random_publication_redirect, name="ob-random-publication"),
 ]
 if settings.DEBUG:

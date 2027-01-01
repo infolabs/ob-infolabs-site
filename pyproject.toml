@@ -42,7 +42,7 @@ select = [
 
 [tool.ty.environment]
 python-version = "3.12"
-extra-paths = [".", "../edw-publisher/src", "../django-edw/backend"]
+extra-paths = [".", "../edw-intelligence/src", "../edw-publisher/src", "../django-edw/backend"]
 
 [tool.ty.src]
 include = ["openbelgorod", "ob_site"]
