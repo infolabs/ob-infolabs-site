@@ -19,7 +19,7 @@ from edw_intelligence.pipeline import (
 )
 from edw_intelligence.publisher_bridge import AttributionGateError, publish_adapted_assignment
 from edw_intelligence.taxonomy import ensure_openbelgorod_seed
-from openbelgorod.models import AIDecisionTrace, ContentBlock, Entity, Page, Publication, Term
+from openbelgorod.models import AIDecisionTrace, ContentBlock, Entity, LayoutTemplate, Page, Publication, Term
 
 
 def _seed_entity_type_terms() -> None:
@@ -123,6 +123,51 @@ def test_openbelgorod_policy_filters_incidents_and_ads_and_publishes_with_attrib
         path="/kultura/",
         defaults={"title": "Культура", "slug": "kultura", "is_published": True, "active": True},
     )
+    from edw_publisher.ai import structural
+
+    shape_map = structural.ensure_shape_terms()
+    subj_root, _ = Term.objects.get_or_create(
+        slug="publication-subject",
+        parent=None,
+        defaults={"name": "Тематика", "semantic_rule": Term.OR_RULE},
+    )
+    culture_term, _ = Term.objects.get_or_create(
+        slug="culture",
+        parent=subj_root,
+        defaults={"name": "Культура", "semantic_rule": Term.OR_RULE},
+    )
+    genre_root, _ = Term.objects.get_or_create(
+        slug="publication-genre",
+        parent=None,
+        defaults={"name": "Категория", "semantic_rule": Term.OR_RULE},
+    )
+    zhanr_folder, _ = Term.objects.get_or_create(
+        slug="zhanr",
+        parent=genre_root,
+        defaults={"name": "Жанр", "semantic_rule": Term.XOR_RULE},
+    )
+    novost_term, _ = Term.objects.get_or_create(
+        slug="news",
+        parent=zhanr_folder,
+        defaults={"name": "Новость", "semantic_rule": Term.OR_RULE},
+    )
+    statya_term, _ = Term.objects.get_or_create(
+        slug="article",
+        parent=zhanr_folder,
+        defaults={"name": "Статья", "semantic_rule": Term.OR_RULE},
+    )
+    longrid_term, _ = Term.objects.get_or_create(
+        slug="longrid",
+        parent=zhanr_folder,
+        defaults={"name": "Лонгрид", "semantic_rule": Term.OR_RULE},
+    )
+    lt_art = LayoutTemplate.objects.create(key="article", title="Статья", target="publication", is_default=True)
+    lt_art.terms.add(statya_term.pk, shape_map["shape-article"], shape_map["has-figure"])
+    lt_lr = LayoutTemplate.objects.create(key="longread", title="Лонгрид", target="publication", is_default=False)
+    lt_lr.terms.add(longrid_term.pk, shape_map["shape-longread"], shape_map["has-gallery"])
+    lt_news = LayoutTemplate.objects.create(key="news", title="Новость", target="publication", is_default=False)
+    lt_news.terms.add(novost_term.pk, shape_map["shape-short"], shape_map["has-figure"])
+
     newsroom, source, policy = ensure_openbelgorod_seed()
     assert policy.version == 1
 
@@ -234,10 +279,17 @@ def test_openbelgorod_policy_filters_incidents_and_ads_and_publishes_with_attrib
     )
     assert rel["status"] == "published"
     assert rel["is_live"] is True
+    assert rel["editorial_format"] == "news"
+    assert rel["layout_key"] == "news"
 
     pub = Publication.objects.get(pk=rel["publication_id"])
+    assert pub.layout_key == "news"
+    pub_term_slugs = set(pub.terms.values_list("slug", flat=True))
+    assert "culture" in pub_term_slugs
+    assert "news" in pub_term_slugs
     blocks = list(ContentBlock.objects.filter(entity_id=pub.pk).order_by("position"))
     combined_html = "\n".join(str(b.data.get("html") or "") for b in blocks)
+    assert "<h2>" not in combined_html
     assert 'href="https://www.belnovosti.ru/kultura/900001.html"' in combined_html
     assert "БелНовости" in combined_html
 
@@ -245,6 +297,8 @@ def test_openbelgorod_policy_filters_incidents_and_ads_and_publishes_with_attrib
     assert resp.status_code == 200
     body_html = resp.content.decode("utf-8")
     assert "https://www.belnovosti.ru/kultura/900001.html" in body_html
+    assert "layout-news" in body_html
+    assert "ob-longread-pill" not in body_html
 
     # Cron-mode HTTP header blocks policy mutation via HTTP API (403)
     client.force_login(chief)

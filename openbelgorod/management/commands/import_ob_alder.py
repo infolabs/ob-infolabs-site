@@ -1618,11 +1618,11 @@ class Command(BaseCommand):
         # 11. LayoutTemplates + structural shape routing over all 965 Publications
         layout_specs = [
             ("article", "Статья / репортаж издания", "publication", True,
-             ["gorod", "territoriya", "istoriya", "culture", "obyasnyaem", "shape-medium"]),
+             ["article", "razbor", "interview", "shape-article", "has-figure"]),
             ("longread", "Лонгрид / спецформат с галереей", "publication", False,
-             ["zemlyak-dnya", "infografika", "yazyk-simvolov", "has-gallery", "shape-longread"]),
+             ["longrid", "fotoreportazh", "kartochki", "zemlyak-dnya", "infografika", "yazyk-simvolov", "has-gallery", "shape-longread"]),
             ("news", "Новость / короткая заметка", "publication", False,
-             ["cifra-dnya", "shape-short"]),
+             ["news", "cifra-dnya", "shape-short", "has-figure"]),
             ("home", "Главная полоса интернет-газеты", "page", False, []),
             ("page", "Типовая рубрика издания", "page", True, []),
         ]
