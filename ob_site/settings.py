@@ -16,6 +16,9 @@ def _secret(name: str, default: str = "") -> str:
     val = os.environ.get(name, "")
     if val:
         return val
+    ope_file = Path("/run/secrets/ob_infolabs") / name.lower()
+    if ope_file.is_file():
+        return ope_file.read_text(encoding="utf-8").strip()
     local_file = BASE_DIR / "dev" / "secrets" / name.lower()
     if local_file.is_file():
         return local_file.read_text(encoding="utf-8").strip()
@@ -358,6 +361,13 @@ EDW_PUBLISHER = {
 }
 
 EDW_INTELLIGENCE = {
+    "NODE_SLUG": os.environ.get("INTEL_NODE_SLUG", "openbelgorod"),
+    "BUS_ENABLED": _env_bool("INTEL_BUS_ENABLED", bool(_secret("INTEL_MATRIX_ACCESS_TOKEN"))),
+    "MATRIX_HOMESERVER_URL": os.environ.get("INTEL_MATRIX_HOMESERVER_URL", "https://mrx.infolabs.ru:18443"),
+    "MATRIX_USER_ID": _secret("INTEL_MATRIX_USER_ID"),
+    "MATRIX_ACCESS_TOKEN": _secret("INTEL_MATRIX_ACCESS_TOKEN"),
+    "MATRIX_ROOM_ID": _secret("INTEL_MATRIX_ROOM_ID"),
+    "MATRIX_GOVERNOR_MXIDS": _secret("INTEL_MATRIX_GOVERNOR_MXIDS"),
     "REPLAY_FEED_PATH": os.environ.get(
         "INTEL_REPLAY_FEED_PATH",
         "/app/incoming/belnovosti_replay_feed.jsonl.gz"
