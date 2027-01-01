@@ -630,6 +630,7 @@ def test_emotion_medallions_belgorod_skyline_and_random_lucky_jump(client):
 
     # Changing SiteSettings.og_style / site_url invalidates cached og_image_path automatically
     ss_obj = SiteSettings.objects.first()
+    assert ss_obj is not None
     ss_obj.og_style = "photo_overlay"
     ss_obj.save()
     pub_dup.refresh_from_db()
