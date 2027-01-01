@@ -891,7 +891,9 @@ class Command(BaseCommand):
                 published_at=created_dt if status_val == "published" else None,
                 publish_at=created_dt if status_val == "published" else None,
                 unpublish_at=unpub_dt,
-                pinned=bool(row.get("pinned")),
+                # Legacy Alder used `pinned=1` on 476 archival articles as a general feed flag;
+                # clear on import so `glavnoe` rotates chronologically unless pinned by a live editor.
+                pinned=False,
                 erid=(row.get("erid") or "").strip()[:64],
                 origin_source="legacy_alder",
                 statistic=max(0, int(row.get("statistic") or 0)),

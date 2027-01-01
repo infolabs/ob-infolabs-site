@@ -702,7 +702,7 @@ def _select_frontpage_authors(limit: int = 8) -> list[dict]:
 @register.simple_tag
 def ob_frontpage_data() -> dict:
     """Assemble and cache (60s) the newspaper front-page zones from semantic DataMarts."""
-    cache_key = "ob:frontpage:v5"
+    cache_key = "ob:frontpage:v6"
     cached_ids = cache.get(cache_key)
     if cached_ids is not None:
         all_pub_ids: set[int] = set()
@@ -785,7 +785,7 @@ def ob_frontpage_data() -> dict:
         }
 
     seen: set[int] = set()
-    heroes = _dm_pubs("glavnoe", 4) or _dm_pubs("luchshee", 4)
+    heroes = _dm_pubs("glavnoe", 6) or _dm_pubs("luchshee", 6)
     if len(heroes) < 3:
         extra_h = list(
             Publication.objects.filter(active=True)
@@ -796,10 +796,15 @@ def ob_frontpage_data() -> dict:
         )
         heroes.extend(extra_h)
 
-    lead = heroes[0] if heroes else None
+    # Keep explicit editor-pinned stories first, otherwise prefer illustrated stories for the visual hero lead/subleads.
+    illustrated_heroes = [p for p in heroes if p.pinned or ob_cover_file(p) is not None]
+    plain_heroes = [p for p in heroes if not p.pinned and ob_cover_file(p) is None]
+    ordered_heroes = illustrated_heroes + plain_heroes
+
+    lead = ordered_heroes[0] if ordered_heroes else None
     if lead:
         seen.add(lead.pk)
-    subleads = heroes[1:3]
+    subleads = ordered_heroes[1:3]
     seen.update(p.pk for p in subleads)
 
     news = _dm_pubs("novosti", 7, exclude_ids=seen)
@@ -856,8 +861,8 @@ def ob_frontpage_data() -> dict:
     authors_out = _select_frontpage_authors(limit=8)
 
     archive_dm = (
-        DataMart.objects.filter(slug="lenta", active=True).first()
-        or DataMart.objects.filter(slug="vse-pkblikacii", active=True).first()
+        DataMart.objects.filter(slug="vse-pkblikacii", active=True).first()
+        or DataMart.objects.filter(slug="lenta", active=True).first()
     )
 
     payload_ids = {
