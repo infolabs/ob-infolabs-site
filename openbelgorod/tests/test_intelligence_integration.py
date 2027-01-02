@@ -741,3 +741,18 @@ def test_matrix_bus_signal_press_clipping_and_governor_red_lines():
     admin_html = admin_resp.content.decode("utf-8")
     assert "Лог RNI" in admin_html
     assert "is-matrix" in admin_html or "is-danger" in admin_html
+
+    # 5. Ring-buffer & TTL audit pruning enforces hard row ceiling while prioritizing security incidents
+    from edw_intelligence.audit import log_intel_operation, prune_audit_logs
+
+    for idx in range(12):
+        log_intel_operation(
+            category="ingest",
+            action="ingest_batch",
+            newsroom_slug="openbelgorod",
+            summary=f"Тестовая запись буфера #{idx}",
+        )
+    prune_stats = prune_audit_logs(max_rows=6, retention_days=90, security_retention_days=365)
+    assert prune_stats["remaining_operation_logs"] <= 6
+    assert prune_stats["remaining_bus_audit_entries"] <= 6
+    assert IntelOperationLog.objects.filter(level="security").count() >= 2
