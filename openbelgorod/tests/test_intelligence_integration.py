@@ -713,3 +713,31 @@ def test_matrix_bus_signal_press_clipping_and_governor_red_lines():
     eligible, loop_reason = check_outbound_eligibility(clip_draft, infolabs_newsroom)
     assert eligible is False
     assert "loop_guard" in loop_reason
+
+    # 4. Verify IntelOperationLog captured security blocks, Matrix bus intake, press clipping, and governor actions
+    from django.test import Client
+    from edw_intelligence.models import IntelOperationLog
+
+    logged_actions = set(IntelOperationLog.objects.values_list("action", flat=True))
+    assert "untrusted_sender_blocked" in logged_actions
+    assert "red_line_blocked" in logged_actions
+    assert "gov_ping" in logged_actions
+    assert "gov_pause_node" in logged_actions
+    assert "retract_signal" in logged_actions
+    assert "press_clipping" in logged_actions
+    assert IntelOperationLog.objects.filter(level="security").count() >= 2
+
+    api_client = Client()
+    api_client.force_login(User.objects.get(username="bus_editor"))
+    logs_resp = api_client.get("/api/intelligence/mcp/logs/?level=security")
+    assert logs_resp.status_code == 200
+    logs_json = logs_resp.json()
+    assert logs_json["ok"] is True
+    assert logs_json["count"] >= 2
+
+    # Admin Command Center dashboard merges RNI & Matrix operational logs into «Последние действия»
+    admin_resp = api_client.get("/admin/")
+    assert admin_resp.status_code == 200
+    admin_html = admin_resp.content.decode("utf-8")
+    assert "Лог RNI" in admin_html
+    assert "is-matrix" in admin_html or "is-danger" in admin_html
